@@ -8,8 +8,6 @@ interface Props {
   onChange: (partial: Partial<UserInput>) => void;
 }
 
-// Bias autocomplete suggestions toward Greater Boston so users see local
-// addresses first instead of identical street names elsewhere in the US.
 const BOSTON_BOUNDS: google.maps.LatLngBoundsLiteral = {
   north: 42.45,
   south: 42.2,
@@ -17,25 +15,36 @@ const BOSTON_BOUNDS: google.maps.LatLngBoundsLiteral = {
   west: -71.2,
 };
 
-const DISPLAY_OPTIONS = [
-  { value: 0 as OfficeDays, label: "Fully Remote" },
-  { value: 2 as OfficeDays, label: "1-2 days" },
-  { value: 3 as OfficeDays, label: "3-4 days" },
-  { value: 5 as OfficeDays, label: "5 days" },
+const DISPLAY_OPTIONS: { value: OfficeDays; label: string; sub: string }[] = [
+  { value: 0, label: "Fully Remote", sub: "Work from home & local cafes" },
+  { value: 2, label: "Hybrid · 1–2 days", sub: "Campus or flexible office" },
+  { value: 3, label: "3–4 days / week", sub: "Transit convenience counts" },
+  { value: 5, label: "5 days on-site", sub: "Keep the daily T ride short" },
+];
+
+const POPULAR_DESTINATIONS = [
+  "Kendall Square / MIT",
+  "Back Bay / Prudential",
+  "Financial District",
+  "Seaport District",
+  "Northeastern University",
+  "Boston University",
+  "Longwood Medical Area",
+  "Harvard Square",
 ];
 
 const MBTA_LINES: { value: MbtaLine; label: string; color: string }[] = [
-  { value: "red", label: "Red", color: "#da291c" },
-  { value: "green", label: "Green", color: "#00843d" },
-  { value: "blue", label: "Blue", color: "#003da5" },
-  { value: "orange", label: "Orange", color: "#ed8b00" },
-  { value: "silver", label: "Silver", color: "#7c878e" },
-  { value: "bus", label: "Bus", color: "#f5b400" },
-  { value: "ferry", label: "Ferry", color: "#00b4d8" },
+  { value: "red", label: "Red Line", color: "#da291c" },
+  { value: "green", label: "Green Line", color: "#00843d" },
+  { value: "orange", label: "Orange Line", color: "#ed8b00" },
+  { value: "blue", label: "Blue Line", color: "#003da5" },
+  { value: "silver", label: "Silver Line", color: "#64748b" },
+  { value: "bus", label: "Bus", color: "#d97706" },
+  { value: "ferry", label: "Ferry", color: "#0284c7" },
 ];
 
 export default function StepCommute({ input, onChange }: Props) {
-  const showAddress = input.officeDays > 2;
+  const hasMapsKey = Boolean(process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY);
 
   const { isLoaded: placesLoaded } = useJsApiLoader({
     googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || "",
@@ -64,99 +73,164 @@ export default function StepCommute({ input, onChange }: Props) {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-2xl font-bold text-white tracking-tight">
-          Your Commute
+        <h2 className="text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#1D1F21]">
+          Daily commute &amp; T routing
         </h2>
-        <p className="text-white text-sm mt-1">
-          Where do you need to get to, and how often?
+        <p className="text-sm text-[#5C6166] mt-1">
+          Add an office or campus and we&apos;ll calculate walk times to your
+          boarding station, exact line transfers, and exit stop.
         </p>
       </div>
 
-      <div>
-        <label className="block text-xs font-semibold text-white uppercase tracking-widest mb-2">
-          Office days per week
-        </label>
-        <div className="grid grid-cols-2 gap-3">
-          {DISPLAY_OPTIONS.map((opt) => (
+      <div className="grid grid-cols-2 gap-2.5">
+        {DISPLAY_OPTIONS.map((opt) => {
+          const active = input.officeDays === opt.value;
+          return (
             <button
               key={opt.value}
+              type="button"
               onClick={() => onChange({ officeDays: opt.value })}
-              className={`py-3 px-4 rounded-lg text-sm font-medium text-center transition-all ${
-                input.officeDays === opt.value
-                  ? "bg-white text-black"
-                  : "border border-white/15 text-white hover:text-white hover:border-white/30"
+              className={`p-3.5 rounded-xl border text-left transition-all ${
+                active
+                  ? "border-[#1B4965] bg-[#EDF4F8] ring-1 ring-[#1B4965]"
+                  : "border-[#E8E8E5] bg-white hover:border-[#C5C7C9]"
               }`}
             >
-              {opt.label}
+              <div className="text-sm font-semibold text-[#1D1F21]">
+                {opt.label}
+              </div>
+              <div className="text-xs text-[#5C6166] mt-0.5">{opt.sub}</div>
             </button>
-          ))}
+          );
+        })}
+      </div>
+
+      <div className="rounded-xl bg-white border border-[#E8E8E5] p-4 space-y-3">
+        <div className="flex items-baseline justify-between">
+          <label
+            htmlFor="office-address"
+            className="text-xs font-semibold text-[#5C6166]"
+          >
+            Office or campus destination{" "}
+            {input.officeDays <= 2 && (
+              <span className="text-[#8A8F94] font-normal">(optional)</span>
+            )}
+          </label>
+          {input.officeAddress && (
+            <button
+              type="button"
+              onClick={() => onChange({ officeAddress: null })}
+              className="text-[11px] font-semibold text-[#1B4965] hover:underline"
+            >
+              Clear
+            </button>
+          )}
+        </div>
+
+        {hasMapsKey && placesLoaded ? (
+          <Autocomplete
+            onLoad={setAutocomplete}
+            onPlaceChanged={handlePlaceChanged}
+            options={{
+              componentRestrictions: { country: "us" },
+              fields: ["formatted_address", "name", "geometry"],
+              types: ["address"],
+              bounds: BOSTON_BOUNDS,
+              strictBounds: false,
+            }}
+          >
+            <input
+              id="office-address"
+              type="text"
+              value={input.officeAddress || ""}
+              onChange={(e) =>
+                onChange({ officeAddress: e.target.value || null })
+              }
+              placeholder="Enter an office, hospital, university, or street address…"
+              className="w-full px-3.5 py-2.5 rounded-lg bg-[#F4F4F2] border border-[#E8E8E5] text-sm font-medium text-[#1D1F21] placeholder:text-[#8A8F94] focus:outline-none focus:border-[#1B4965] focus:bg-white"
+            />
+          </Autocomplete>
+        ) : (
+          <input
+            id="office-address"
+            type="text"
+            value={input.officeAddress || ""}
+            onChange={(e) =>
+              onChange({ officeAddress: e.target.value || null })
+            }
+            placeholder="Enter an office, hospital, university, or street address…"
+            className="w-full px-3.5 py-2.5 rounded-lg bg-[#F4F4F2] border border-[#E8E8E5] text-sm font-medium text-[#1D1F21] placeholder:text-[#8A8F94] focus:outline-none focus:border-[#1B4965] focus:bg-white"
+          />
+        )}
+
+        <div className="flex flex-wrap gap-1.5">
+          {POPULAR_DESTINATIONS.map((spot) => {
+            const active = input.officeAddress === spot;
+            return (
+              <button
+                key={spot}
+                type="button"
+                onClick={() =>
+                  onChange({
+                    officeAddress: spot,
+                    officeDays: input.officeDays === 0 ? 3 : input.officeDays,
+                  })
+                }
+                className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all ${
+                  active
+                    ? "bg-[#1B4965] text-white"
+                    : "bg-[#F4F4F2] text-[#5C6166] hover:text-[#1D1F21]"
+                }`}
+              >
+                {spot}
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {showAddress && (
-        <div>
-          <label className="block text-xs font-semibold text-white uppercase tracking-widest mb-2">
-            Office Address
-          </label>
-          {placesLoaded ? (
-            <Autocomplete
-              onLoad={setAutocomplete}
-              onPlaceChanged={handlePlaceChanged}
-              options={{
-                componentRestrictions: { country: "us" },
-                fields: ["formatted_address", "name", "geometry"],
-                types: ["address"],
-                bounds: BOSTON_BOUNDS,
-                strictBounds: false,
-              }}
-            >
-              <input
-                type="text"
-                value={input.officeAddress || ""}
-                onChange={(e) => onChange({ officeAddress: e.target.value })}
-                placeholder="Start typing an address…"
-                className="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/15 text-white placeholder:text-white/50 focus:outline-none focus:border-white/40 focus:ring-1 focus:ring-white/20 transition-all"
-              />
-            </Autocomplete>
-          ) : (
-            <input
-              type="text"
-              value={input.officeAddress || ""}
-              onChange={(e) => onChange({ officeAddress: e.target.value })}
-              placeholder="Loading address suggestions…"
-              className="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/15 text-white placeholder:text-white/50 focus:outline-none focus:border-white/40 focus:ring-1 focus:ring-white/20 transition-all"
-            />
-          )}
-          <p className="mt-2 text-xs text-white">
-            We&apos;ll calculate transit commute times from each neighborhood.
-          </p>
-        </div>
-      )}
-
       <div>
-        <label className="block text-xs font-semibold text-white uppercase tracking-widest mb-2">
-          Preferred MBTA Lines
-        </label>
-        <p className="text-xs text-white mb-3">
-          Select lines you prefer — we&apos;ll boost neighborhoods on those
-          lines.
-        </p>
+        <div className="flex items-baseline justify-between mb-2">
+          <label className="text-xs font-semibold text-[#5C6166]">
+            Preferred MBTA lines
+          </label>
+          <a
+            href="https://www.mbta.com/schedules/subway"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-xs font-medium text-[#111111] underline underline-offset-4 hover:opacity-70"
+          >
+            Official MBTA Map ↗
+          </a>
+        </div>
         <div className="flex flex-wrap gap-2">
           {MBTA_LINES.map((line) => {
             const selected = input.mbtaPreference.includes(line.value);
             return (
               <button
                 key={line.value}
+                type="button"
                 onClick={() => toggleMbtaLine(line.value)}
-                className={`px-4 py-2.5 rounded-lg text-sm font-medium flex items-center gap-2 transition-all ${
+                style={
                   selected
-                    ? "bg-white text-black"
-                    : "border border-white/15 text-white hover:text-white hover:border-white/30"
+                    ? {
+                        backgroundColor: line.color,
+                        borderColor: line.color,
+                        color: "#ffffff",
+                      }
+                    : undefined
+                }
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 border transition-all ${
+                  selected
+                    ? "shadow-xs"
+                    : "border-[#E8E8E5] bg-white text-[#1D1F21] hover:border-[#C5C7C9]"
                 }`}
               >
                 <span
-                  className="w-3 h-3 rounded-full flex-shrink-0"
-                  style={{ backgroundColor: line.color }}
+                  className="w-2 h-2 rounded-full flex-shrink-0"
+                  style={{
+                    backgroundColor: selected ? "#ffffff" : line.color,
+                  }}
                 />
                 {line.label}
               </button>

@@ -2,16 +2,6 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import type { User } from "@supabase/supabase-js";
 
-/**
- * Server-side Supabase client factory. Works in Server Components, Route
- * Handlers, and Middleware. Writing cookies is only legal in Route Handlers
- * and Server Actions — when called from a Server Component, the setAll
- * call will throw and we silently no-op (middleware will refresh on the
- * next request).
- *
- * NOTE: In Next.js 16, cookies() from next/headers is async and must be
- * awaited. This factory is therefore async.
- */
 export async function createClient() {
   const cookieStore = await cookies();
   return createServerClient(
@@ -37,12 +27,24 @@ export async function createClient() {
 }
 
 /**
- * Convenience wrapper: returns the authenticated user or null.
- * Use getUser() (not getSession()) because getUser() verifies the JWT
- * with the Supabase auth server — getSession() reads the cookie without
- * verifying, which is a security hole.
+ * Returns the authenticated Supabase user, or a local guest user when
+ * Supabase credentials are not configured so the app and live feeds work
+ * without an auth wall.
  */
 export async function getUser(): Promise<User | null> {
+  if (
+    !process.env.NEXT_PUBLIC_SUPABASE_URL ||
+    !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  ) {
+    return {
+      id: "local-guest",
+      email: "",
+      app_metadata: {},
+      user_metadata: {},
+      aud: "authenticated",
+      created_at: "",
+    } as User;
+  }
   const supabase = await createClient();
   const {
     data: { user },

@@ -16,6 +16,14 @@ export interface SliderValues {
 
 export type BudgetPriority = "save" | "balanced" | "spend";
 
+export type HobbyId =
+  | "running"
+  | "arts"
+  | "fitness"
+  | "foodie"
+  | "waterfront"
+  | "outdoors";
+
 export interface UserInput {
   ageGroup: AgeGroup;
   monthlyIncome: number;
@@ -29,6 +37,7 @@ export interface UserInput {
   mbtaPreference: MbtaLine[];
   sliders: SliderValues;
   selectedVibes: string[];
+  hobbies?: HobbyId[];
   vibeStrength?: number; // max lifestyle deviation across selected vibes (0-1)
   avoidCollegeArea: boolean;
   needsParking: boolean;

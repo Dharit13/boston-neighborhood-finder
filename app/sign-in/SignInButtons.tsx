@@ -5,13 +5,12 @@ import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
 function GoogleIcon() {
-  // Official Google "G" mark. Paths from Google Identity brand guidelines.
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 48 48"
       aria-hidden="true"
-      className="w-5 h-5"
+      className="w-4 h-4"
     >
       <path
         fill="#FFC107"
@@ -41,7 +40,9 @@ export default function SignInButtons() {
   const signIn = async () => {
     setLoading(true);
     const supabase = createClient();
-    const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
+    const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(
+      next
+    )}`;
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo },
@@ -53,15 +54,14 @@ export default function SignInButtons() {
   };
 
   return (
-    <div className="flex flex-col gap-3">
-      <button
-        onClick={signIn}
-        disabled={loading}
-        className="w-full px-5 py-3 rounded-lg bg-white text-black text-sm font-semibold hover:bg-white/90 disabled:opacity-50 transition-all flex items-center justify-center gap-3 shadow-lg shadow-white/10"
-      >
-        <GoogleIcon />
-        {loading ? "Redirecting…" : "Continue with Google"}
-      </button>
-    </div>
+    <button
+      type="button"
+      onClick={signIn}
+      disabled={loading}
+      className="w-full px-5 py-3.5 bg-[#141311] text-[#FCFBF8] hover:bg-[#2a2824] disabled:opacity-50 font-mono text-xs font-semibold uppercase tracking-wider transition-colors flex items-center justify-center gap-3"
+    >
+      <GoogleIcon />
+      {loading ? "Redirecting…" : "Continue with Google"}
+    </button>
   );
 }

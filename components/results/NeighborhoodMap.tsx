@@ -1,282 +1,358 @@
 "use client";
 
-import { GoogleMap, useJsApiLoader, MarkerF, InfoWindowF } from "@react-google-maps/api";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import L from "leaflet";
 import type { TieredRecommendation, ScoredNeighborhood } from "@/lib/types";
-import { GOOGLE_MAPS_LIBRARIES } from "@/lib/googleMapsLoader";
+import {
+  MBTA_BRANCHES,
+  MBTA_LINE_HEX,
+  MBTA_LINE_NAME,
+  type MbtaTripPlan,
+} from "@/lib/mbtaTransit";
 
 interface Props {
   recommendations: TieredRecommendation[];
   allNeighborhoods: ScoredNeighborhood[];
   selectedId: string | null;
+  hoveredId?: string | null;
   onSelect: (id: string) => void;
-  officeAddress: string | null;
+  activeTripPlan?: MbtaTripPlan | null;
 }
-
-const BOSTON_CENTER = { lat: 42.3601, lng: -71.0589 };
-
-const TIER_COLORS: Record<string, string> = {
-  green: "#10b981",
-  blue: "#3b82f6",
-  orange: "#f59e0b",
-};
-
-// Modern teardrop pin shape (centered at 0,0, tip at bottom)
-const PIN_PATH =
-  "M 0,-24 C -8,-24 -14,-18 -14,-10 C -14,-2 0,8 0,8 C 0,8 14,-2 14,-10 C 14,-18 8,-24 0,-24 Z";
-
-const mapStyle: google.maps.MapTypeStyle[] = [];
 
 export default function NeighborhoodMap({
   recommendations,
   allNeighborhoods,
   selectedId,
+  hoveredId,
   onSelect,
-  officeAddress,
+  activeTripPlan,
 }: Props) {
-  const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const [officeHovered, setOfficeHovered] = useState(false);
-  const [officeLoc, setOfficeLoc] = useState<{ lat: number; lng: number } | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<L.Map | null>(null);
+  const tMapLayerRef = useRef<L.LayerGroup | null>(null);
+  const routeLayerRef = useRef<L.LayerGroup | null>(null);
+  const markerLayerRef = useRef<L.LayerGroup | null>(null);
+  const [showTMap, setShowTMap] = useState(true);
 
-  const { isLoaded } = useJsApiLoader({
-    googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || "",
-    libraries: GOOGLE_MAPS_LIBRARIES,
-  });
-
-  // Map recommendation id → { color, label } for quick lookup
-  const recById = useMemo(() => {
-    const map = new Map<string, { color: string; label: string }>();
-    for (const rec of recommendations) {
+  const recIndexById = useMemo(() => {
+    const map = new Map<string, { rank: number; label: string }>();
+    recommendations.forEach((rec, idx) => {
       map.set(rec.neighborhood.neighborhood.id, {
-        color: rec.color,
+        rank: idx + 1,
         label: rec.label,
       });
-    }
+    });
     return map;
   }, [recommendations]);
 
-  // Non-recommended neighborhoods (rendered as small neutral pins)
-  const otherNeighborhoods = useMemo(
-    () => allNeighborhoods.filter((n) => !recById.has(n.neighborhood.id)),
-    [allNeighborhoods, recById]
-  );
+  useEffect(() => {
+    if (!containerRef.current || mapRef.current) return;
+
+    const map = L.map(containerRef.current, {
+      center: [42.356, -71.078],
+      zoom: 12,
+      scrollWheelZoom: true,
+      attributionControl: true,
+    });
+
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · MBTA',
+      maxZoom: 18,
+    }).addTo(map);
+
+    tMapLayerRef.current = L.layerGroup().addTo(map);
+    routeLayerRef.current = L.layerGroup().addTo(map);
+    markerLayerRef.current = L.layerGroup().addTo(map);
+    mapRef.current = map;
+
+    return () => {
+      map.remove();
+      mapRef.current = null;
+      tMapLayerRef.current = null;
+      routeLayerRef.current = null;
+      markerLayerRef.current = null;
+    };
+  }, []);
+
+  // Official MBTA Subway Overlay (Red, Orange, Green, Blue, Silver) over Desaturated Grayscale Map
+  useEffect(() => {
+    const tGroup = tMapLayerRef.current;
+    if (!tGroup) return;
+    tGroup.clearLayers();
+    if (!showTMap) return;
+
+    const drawnStations = new Set<string>();
+
+    for (const branch of MBTA_BRANCHES) {
+      const color = MBTA_LINE_HEX[branch.line];
+      const latlngs = branch.stops.map(
+        (s) => [s.lat, s.lng] as [number, number]
+      );
+
+      L.polyline(latlngs, {
+        color: "#FFFFFF",
+        weight: 5,
+        opacity: 0.9,
+        interactive: false,
+      }).addTo(tGroup);
+
+      L.polyline(latlngs, {
+        color,
+        weight: 2.8,
+        opacity: 0.78,
+        interactive: false,
+      }).addTo(tGroup);
+
+      for (const stop of branch.stops) {
+        const key = `${stop.name}:${stop.lat.toFixed(3)}`;
+        if (drawnStations.has(key)) continue;
+        drawnStations.add(key);
+
+        L.circleMarker([stop.lat, stop.lng], {
+          radius: 3.2,
+          fillColor: "#FFFFFF",
+          color,
+          weight: 1.8,
+          fillOpacity: 1,
+        })
+          .bindTooltip(
+            `<div style="font-size:11px;font-weight:700;">(T) ${stop.name}</div><div style="font-size:10px;color:#D1D5DB;">${MBTA_LINE_NAME[branch.line]}</div>`,
+            { direction: "top", className: "clean-map-tooltip" }
+          )
+          .addTo(tGroup);
+      }
+    }
+  }, [showTMap]);
+
+  // Active Commute Route (Board -> Transfer -> Exit -> Walk)
+  useEffect(() => {
+    const rGroup = routeLayerRef.current;
+    if (!rGroup) return;
+    rGroup.clearLayers();
+    if (!activeTripPlan) return;
+
+    for (const leg of activeTripPlan.legs) {
+      if (leg.coords.length < 2) continue;
+      const hex = MBTA_LINE_HEX[leg.line];
+      L.polyline(leg.coords, {
+        color: "#FFFFFF",
+        weight: 8,
+        opacity: 0.95,
+      }).addTo(rGroup);
+      L.polyline(leg.coords, {
+        color: hex,
+        weight: 4.5,
+        opacity: 1,
+      }).addTo(rGroup);
+    }
+
+    L.polyline(
+      [
+        [activeTripPlan.exitStation.lat, activeTripPlan.exitStation.lng],
+        [activeTripPlan.destination.lat, activeTripPlan.destination.lng],
+      ],
+      {
+        color: "#1B4965",
+        weight: 2.5,
+        dashArray: "5, 6",
+        opacity: 0.9,
+      }
+    ).addTo(rGroup);
+
+    for (const tr of activeTripPlan.transfers) {
+      const trIcon = L.divIcon({
+        className: "",
+        iconSize: [140, 26],
+        iconAnchor: [70, 30],
+        html: `<div style="display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:9999px;background:#1D1F21;color:#FFFFFF;font-size:10px;font-weight:700;border:1.5px solid #FFFFFF;box-shadow:0 3px 10px rgba(29,31,33,0.22);white-space:nowrap;">⇄ Transfer: ${tr.station}</div>`,
+      });
+      L.marker([tr.lat, tr.lng], { icon: trIcon, zIndexOffset: 1100 }).addTo(
+        rGroup
+      );
+    }
+
+    const exitHex = MBTA_LINE_HEX[activeTripPlan.exitStation.line];
+    const exitIcon = L.divIcon({
+      className: "",
+      iconSize: [170, 26],
+      iconAnchor: [85, -6],
+      html: `<div style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:9999px;background:${exitHex};color:#FFFFFF;font-size:10px;font-weight:700;border:1.5px solid #FFFFFF;box-shadow:0 3px 10px rgba(29,31,33,0.22);white-space:nowrap;">Exit: ${activeTripPlan.exitStation.name} (~${activeTripPlan.exitStation.walkMinutes}m walk)</div>`,
+    });
+    L.marker(
+      [activeTripPlan.exitStation.lat, activeTripPlan.exitStation.lng],
+      { icon: exitIcon, zIndexOffset: 1150 }
+    ).addTo(rGroup);
+
+    const destIcon = L.divIcon({
+      className: "",
+      iconSize: [160, 28],
+      iconAnchor: [80, 32],
+      html: `<div style="display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:9999px;background:#1B4965;color:#FFFFFF;font-size:11px;font-weight:700;border:2px solid #FFFFFF;box-shadow:0 4px 12px rgba(27,73,101,0.35);white-space:nowrap;">★ ${activeTripPlan.destination.label.slice(0, 22)}</div>`,
+    });
+    L.marker(
+      [activeTripPlan.destination.lat, activeTripPlan.destination.lng],
+      { icon: destIcon, zIndexOffset: 1200 }
+    ).addTo(rGroup);
+  }, [activeTripPlan]);
 
   useEffect(() => {
-    if (!officeAddress || !isLoaded) return;
-    const geocoder = new google.maps.Geocoder();
-    geocoder.geocode({ address: officeAddress }, (results, status) => {
-      if (status === "OK" && results && results[0]) {
-        const loc = results[0].geometry.location;
-        setOfficeLoc({ lat: loc.lat(), lng: loc.lng() });
-      }
-    });
-  }, [officeAddress, isLoaded]);
-
-  if (!isLoaded) {
-    return (
-      <div className="h-[450px] bg-white/5 border border-white/10 rounded-xl flex items-center justify-center">
-        <p className="text-white">Loading map...</p>
-      </div>
+    if (!selectedId || !mapRef.current) return;
+    const found = allNeighborhoods.find(
+      (n) => n.neighborhood.id === selectedId
     );
-  }
+    if (found) {
+      mapRef.current.panTo(
+        [found.neighborhood.centroid.lat, found.neighborhood.centroid.lng],
+        { animate: true }
+      );
+    }
+  }, [selectedId, allNeighborhoods]);
+
+  // Airbnb / StreetEasy Capsule Price Markers
+  useEffect(() => {
+    const group = markerLayerRef.current;
+    if (!group) return;
+    group.clearLayers();
+
+    const pillIds = new Set(
+      allNeighborhoods
+        .filter((item) => !item.overBudget)
+        .slice(0, 14)
+        .map((item) => item.neighborhood.id)
+    );
+    if (selectedId) pillIds.add(selectedId);
+    if (hoveredId) pillIds.add(hoveredId);
+
+    allNeighborhoods.forEach((item) => {
+      const n = item.neighborhood;
+      const recInfo = recIndexById.get(n.id);
+      const isSelected = n.id === selectedId;
+      const isHovered = n.id === hoveredId;
+      const isActive = isSelected || isHovered;
+
+      let icon: L.DivIcon;
+
+      if (recInfo || pillIds.has(n.id)) {
+        const bg = isActive ? "#1B4965" : recInfo ? "#1D1F21" : "#FFFFFF";
+        const fg = isActive || recInfo ? "#FFFFFF" : "#1D1F21";
+        const border =
+          isActive || recInfo ? "1.5px solid #FFFFFF" : "1px solid #D5D7DA";
+        const scale = isActive ? "transform:scale(1.08);" : "";
+        const rankPrefix = recInfo ? `#${recInfo.rank} · ` : "";
+
+        icon = L.divIcon({
+          className: "",
+          iconSize: [86, 28],
+          iconAnchor: [43, 14],
+          html: `<div class="map-price-pill" style="background:${bg};color:${fg};border:${border};${scale}">${rankPrefix}$${item.perPersonRent.toLocaleString()}</div>`,
+        });
+      } else {
+        icon = L.divIcon({
+          className: "",
+          iconSize: [9, 9],
+          iconAnchor: [4.5, 4.5],
+          html: `<div style="width:9px;height:9px;border-radius:9999px;background:${
+            item.overBudget ? "#9CA3AF" : "#5C6166"
+          };border:1.5px solid #FFFFFF;box-shadow:0 1px 4px rgba(29,31,33,0.2);cursor:pointer;"></div>`,
+        });
+      }
+
+      const marker = L.marker([n.centroid.lat, n.centroid.lng], {
+        icon,
+        zIndexOffset: isActive
+          ? 950
+          : recInfo
+          ? 600 - recInfo.rank * 20
+          : pillIds.has(n.id)
+          ? 200
+          : 10,
+      });
+
+      const badgeText = recInfo
+        ? `#${recInfo.rank} ${recInfo.label} · ${Math.round(
+            item.matchScore
+          )}% match`
+        : item.overBudget
+        ? "Over target budget"
+        : `${Math.round(item.matchScore)}% match`;
+
+      marker.bindTooltip(
+        `<div style="line-height:1.35;">
+          <div style="font-size:10px;font-weight:700;color:#93C5FD;text-transform:uppercase;letter-spacing:0.04em;">${badgeText}</div>
+          <div style="font-weight:700;font-size:13px;color:#FFFFFF;margin-top:1px;">${n.name}</div>
+          <div style="font-size:11px;color:#D1D5DB;margin-top:2px;">$${item.perPersonRent.toLocaleString()}/mo · Walk ${
+          n.walkScore
+        } · Safety ${item.scores.safety}</div>
+        </div>`,
+        {
+          direction: "top",
+          offset: [0, -12],
+          className: "clean-map-tooltip",
+        }
+      );
+
+      marker.on("click", () => onSelect(n.id));
+      marker.addTo(group);
+    });
+  }, [allNeighborhoods, recIndexById, selectedId, hoveredId, onSelect]);
 
   return (
-    <div>
-      <div className="rounded-xl overflow-hidden border border-white/10">
-        <GoogleMap
-          mapContainerStyle={{ height: "450px", width: "100%" }}
-          center={BOSTON_CENTER}
-          zoom={12}
-          options={{
-            disableDefaultUI: false,
-            zoomControl: true,
-            mapTypeControl: false,
-            streetViewControl: false,
-            fullscreenControl: true,
-            styles: mapStyle,
-          }}
-        >
-          {officeLoc && (
-            <MarkerF
-              position={officeLoc}
-              onMouseOver={() => setOfficeHovered(true)}
-              onMouseOut={() => setOfficeHovered(false)}
-              icon={{
-                path: google.maps.SymbolPath.CIRCLE,
-                scale: 0,
-                labelOrigin: new google.maps.Point(0, 0),
-              }}
-              label={{
-                text: "\uD83C\uDFE2",
-                fontSize: "28px",
-              }}
-            >
-              {officeHovered && (
-                <InfoWindowF
-                  position={officeLoc}
-                  onCloseClick={() => setOfficeHovered(false)}
-                >
-                  <div className="p-1">
-                    <p className="font-semibold text-sm text-gray-900">Your Work Location</p>
-                    {officeAddress && (
-                      <p className="text-xs text-gray-500 mt-0.5">{officeAddress}</p>
-                    )}
-                  </div>
-                </InfoWindowF>
-              )}
-            </MarkerF>
+    <div className="relative w-full h-full min-h-[420px] overflow-hidden">
+      <div ref={containerRef} className="w-full h-full min-h-[420px] z-0" />
+
+      {/* Quiet MBTA Subway Lines Toggle + Legend + Direct MBTA.com Link */}
+      <div className="absolute top-3 left-14 right-3 z-[400] flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+        <div className="flex flex-wrap items-center gap-2 pointer-events-auto">
+          <button
+            type="button"
+            onClick={() => setShowTMap((v) => !v)}
+            className={`px-3 py-1.5 rounded-full text-[11px] font-medium shadow-xs border transition-all flex items-center gap-1.5 ${
+              showTMap
+                ? "bg-[#111111] text-white border-[#111111]"
+                : "bg-white/95 text-[#111111] border-[#E5E5E5]"
+            }`}
+          >
+            <span className="w-4 h-4 rounded-full bg-white text-[#111111] text-[9px] font-bold flex items-center justify-center">
+              T
+            </span>
+            MBTA Lines {showTMap ? "On" : "Off"}
+          </button>
+
+          {showTMap && (
+            <div className="hidden sm:flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-white/95 backdrop-blur-sm shadow-xs border border-[#E5E5E5] text-[10px] font-medium text-[#111111]">
+              <span className="inline-flex items-center gap-1">
+                <span className="w-2 h-2 rounded-full bg-[#DA291C]" />
+                Red
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span className="w-2 h-2 rounded-full bg-[#ED8B00]" />
+                Orange
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span className="w-2 h-2 rounded-full bg-[#00843D]" />
+                Green
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span className="w-2 h-2 rounded-full bg-[#003DA5]" />
+                Blue
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span className="w-2 h-2 rounded-full bg-[#7C878E]" />
+                Silver
+              </span>
+            </div>
           )}
+        </div>
 
-          {/* Non-recommended neighborhoods — small neutral dots, below recommended pins */}
-          {otherNeighborhoods.map((n) => {
-            const isSelected = n.neighborhood.id === selectedId;
-            const isHovered = n.neighborhood.id === hoveredId;
-            return (
-              <MarkerF
-                key={n.neighborhood.id}
-                position={{
-                  lat: n.neighborhood.centroid.lat,
-                  lng: n.neighborhood.centroid.lng,
-                }}
-                onClick={() => onSelect(n.neighborhood.id)}
-                onMouseOver={() => setHoveredId(n.neighborhood.id)}
-                onMouseOut={() => setHoveredId(null)}
-                zIndex={isSelected || isHovered ? 50 : 1}
-                icon={{
-                  path: google.maps.SymbolPath.CIRCLE,
-                  scale: isSelected ? 7 : 5,
-                  fillColor: "#ef4444",
-                  fillOpacity: isSelected ? 1 : 0.85,
-                  strokeColor: "#ffffff",
-                  strokeWeight: isSelected ? 2 : 1.5,
-                }}
-              >
-                {isHovered && (
-                  <InfoWindowF
-                    position={{
-                      lat: n.neighborhood.centroid.lat,
-                      lng: n.neighborhood.centroid.lng,
-                    }}
-                    onCloseClick={() => setHoveredId(null)}
-                  >
-                    <div className="p-1 min-w-[180px]">
-                      <h3 className="font-bold text-sm text-gray-900">
-                        {n.neighborhood.name}
-                      </h3>
-                      {n.overBudget && (
-                        <span className="inline-block mt-1 px-2 py-0.5 rounded text-xs font-medium text-white bg-red-500">
-                          Out of budget
-                        </span>
-                      )}
-                      <div className="mt-2 text-xs space-y-0.5 text-gray-700">
-                        <div>
-                          Match: <strong>{Math.round(n.matchScore)}%</strong>
-                        </div>
-                        <div>
-                          Rent:{" "}
-                          <strong>
-                            ${n.perPersonRent.toLocaleString()}/mo
-                          </strong>
-                        </div>
-                        {n.commuteMinutes !== null && (
-                          <div>
-                            Commute: <strong>{n.commuteMinutes} min</strong>
-                          </div>
-                        )}
-                        <div>
-                          Safety: <strong>{n.scores.safety}/100</strong>
-                        </div>
-                      </div>
-                      <button
-                        onClick={() => onSelect(n.neighborhood.id)}
-                        className="mt-2 text-xs text-blue-600 font-medium hover:underline"
-                      >
-                        View Details
-                      </button>
-                    </div>
-                  </InfoWindowF>
-                )}
-              </MarkerF>
-            );
-          })}
-
-          {recommendations.map((rec) => {
-            const n = rec.neighborhood;
-            const isSelected = n.neighborhood.id === selectedId;
-            const isHovered = n.neighborhood.id === hoveredId;
-
-            return (
-              <MarkerF
-                key={n.neighborhood.id}
-                position={{
-                  lat: n.neighborhood.centroid.lat,
-                  lng: n.neighborhood.centroid.lng,
-                }}
-                onClick={() => onSelect(n.neighborhood.id)}
-                onMouseOver={() => setHoveredId(n.neighborhood.id)}
-                onMouseOut={() => setHoveredId(null)}
-                zIndex={isSelected ? 200 : 100}
-                icon={{
-                  path: PIN_PATH,
-                  scale: isSelected ? 1.5 : 1.2,
-                  fillColor: TIER_COLORS[rec.color] || "#3b82f6",
-                  fillOpacity: isSelected ? 1 : 0.9,
-                  strokeColor: "#ffffff",
-                  strokeWeight: isSelected ? 2.5 : 1.5,
-                  anchor: new google.maps.Point(0, 8),
-                }}
-              >
-                {isHovered && (
-                  <InfoWindowF
-                    position={{
-                      lat: n.neighborhood.centroid.lat,
-                      lng: n.neighborhood.centroid.lng,
-                    }}
-                    onCloseClick={() => setHoveredId(null)}
-                  >
-                    <div className="p-1 min-w-[180px]">
-                      <h3 className="font-bold text-sm text-gray-900">
-                        {n.neighborhood.name}
-                      </h3>
-                      <span
-                        className="inline-block mt-1 px-2 py-0.5 rounded text-xs font-medium text-white"
-                        style={{ backgroundColor: TIER_COLORS[rec.color] }}
-                      >
-                        {rec.label}
-                      </span>
-                      <div className="mt-2 text-xs space-y-0.5 text-gray-700">
-                        <div>
-                          Match: <strong>{Math.round(n.matchScore)}%</strong>
-                        </div>
-                        <div>
-                          Rent:{" "}
-                          <strong>
-                            ${n.perPersonRent.toLocaleString()}/mo
-                          </strong>
-                        </div>
-                        {n.commuteMinutes !== null && (
-                          <div>
-                            Commute:{" "}
-                            <strong>{n.commuteMinutes} min</strong>
-                          </div>
-                        )}
-                        <div>
-                          Safety: <strong>{n.scores.safety}/100</strong>
-                        </div>
-                      </div>
-                      <button
-                        onClick={() => onSelect(n.neighborhood.id)}
-                        className="mt-2 text-xs text-blue-600 font-medium hover:underline"
-                      >
-                        View Details
-                      </button>
-                    </div>
-                  </InfoWindowF>
-                )}
-              </MarkerF>
-            );
-          })}
-        </GoogleMap>
+        <a
+          href="https://www.mbta.com/trip-planner"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="pointer-events-auto px-3 py-1.5 rounded-full bg-white/95 hover:bg-white backdrop-blur-sm shadow-xs border border-[#E5E5E5] hover:border-[#111111] text-[11px] font-medium text-[#111111] transition-colors"
+        >
+          MBTA Trip Planner ↗
+        </a>
       </div>
     </div>
   );

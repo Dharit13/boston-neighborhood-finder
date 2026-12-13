@@ -17,8 +17,6 @@ export default function RecommendationOverview({
   const [loading, setLoading] = useState(true);
   const { error, handleResponse, reauth } = useAiErrorState();
 
-  // Derive a stable key from the recommendation IDs so we only refetch
-  // when the actual neighborhoods change, not on every parent re-render.
   const recKey = recommendations
     .map((r) => r.neighborhood.neighborhood.id)
     .join(",");
@@ -62,7 +60,7 @@ export default function RecommendationOverview({
           if (!cancelled && data?.overview) setOverview(data.overview);
         }
       } catch {
-        // network error — leave error state as null, stay silent
+        // silent fallback
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -74,62 +72,68 @@ export default function RecommendationOverview({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [recKey]);
 
+  const actionableError =
+    error?.kind === "unauthorized" || error?.kind === "rateLimited";
   if (recommendations.length === 0) return null;
-  if (!loading && !overview && !error) return null;
+  if (!loading && !overview && !actionableError) return null;
 
   return (
-    <div className="rounded-xl border border-white/20 bg-black/60 backdrop-blur-xl p-5">
-      <div className="flex items-start gap-3">
-        <span className="text-2xl flex-shrink-0">🏘️</span>
-        <div>
-          <h2 className="text-base font-semibold text-white mb-1">
-            Why These Neighborhoods?
-          </h2>
-          {loading ? (
-            <p className="text-sm text-white animate-pulse">
-              Analyzing your top picks...
-            </p>
-          ) : error?.kind === "unauthorized" ? (
-            <div className="px-4 py-2 bg-red-500/30 border border-red-500 text-red-200 text-xs rounded-lg">
-              Your session expired.{" "}
-              <button onClick={reauth} className="underline">Sign in again</button>
-            </div>
-          ) : error?.kind === "rateLimited" ? (
-            <div className="px-4 py-2 bg-amber-500/30 border border-amber-500 text-amber-200 text-xs rounded-lg">
-              You&apos;ve used all 20 of your hourly AI requests. {formatResetAt(error.resetAt)}
-            </div>
-          ) : (() => {
-            const lines = (overview ?? "")
-              .replace(/\*\*/g, "")
-              .split(/\n/)
-              .map((l) => l.trim())
-              .filter((l) => l.length > 0);
-            const intro = lines.filter((l) => !l.startsWith("- "));
-            const bullets = lines
-              .filter((l) => l.startsWith("- "))
-              .map((l) => l.replace(/^-\s*/, ""));
-            return (
-              <div className="space-y-3">
-                {intro.length > 0 && (
-                  <p className="text-sm text-white leading-relaxed">
-                    {intro.join(" ")}
-                  </p>
-                )}
-                {bullets.length > 0 && (
-                  <ul className="space-y-2">
-                    {bullets.map((point, i) => (
-                      <li key={i} className="flex items-start gap-2 text-sm text-white leading-relaxed">
-                        <span className="text-blue-300 mt-0.5 flex-shrink-0">▸</span>
-                        <span>{point}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            );
-          })()}
-        </div>
+    <section className="rounded-xl bg-[#EDF4F8] border border-[#1B4965]/15 p-4">
+      <div className="text-xs font-semibold text-[#1B4965] mb-1.5">
+        Shortlist Summary
       </div>
-    </div>
+
+      {loading ? (
+        <div className="space-y-2 py-1">
+          <div className="h-3 w-3/4 rounded-full bg-[#1B4965]/10 animate-pulse" />
+          <div className="h-3 w-full rounded-full bg-[#1B4965]/10 animate-pulse" />
+        </div>
+      ) : error?.kind === "unauthorized" ? (
+        <p className="text-xs text-[#B42318]">
+          Session expired.{" "}
+          <button onClick={reauth} className="underline font-bold">
+            Sign in again
+          </button>
+        </p>
+      ) : error?.kind === "rateLimited" ? (
+        <p className="text-xs text-[#5C6166]">
+          Hourly AI limit reached. {formatResetAt(error.resetAt)}
+        </p>
+      ) : (
+        (() => {
+          const lines = (overview ?? "")
+            .replace(/\*\*/g, "")
+            .split(/\n/)
+            .map((l) => l.trim())
+            .filter((l) => l.length > 0);
+          const intro = lines.filter((l) => !l.startsWith("- "));
+          const bullets = lines
+            .filter((l) => l.startsWith("- "))
+            .map((l) => l.replace(/^-\s*/, ""));
+          return (
+            <div className="space-y-2">
+              {intro.length > 0 && (
+                <p className="text-sm text-[#1D1F21] leading-relaxed">
+                  {intro.join(" ")}
+                </p>
+              )}
+              {bullets.length > 0 && (
+                <ul className="space-y-1.5">
+                  {bullets.map((point, i) => (
+                    <li
+                      key={i}
+                      className="flex items-start gap-2 text-sm text-[#1D1F21] leading-relaxed"
+                    >
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#1B4965] mt-2 flex-shrink-0" />
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          );
+        })()
+      )}
+    </section>
   );
 }

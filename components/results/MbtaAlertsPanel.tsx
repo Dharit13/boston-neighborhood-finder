@@ -9,14 +9,14 @@ interface Props {
 
 type Status = "loading" | "ok" | "empty" | "error";
 
-const LINE_BADGE_COLORS: Record<MbtaLine, string> = {
-  red: "bg-red-600",
-  orange: "bg-orange-500",
-  blue: "bg-blue-600",
-  green: "bg-green-600",
-  silver: "bg-gray-500",
-  bus: "bg-yellow-600",
-  ferry: "bg-cyan-600",
+const LINE_COLORS: Record<MbtaLine, string> = {
+  red: "#da291c",
+  orange: "#ed8b00",
+  blue: "#003da5",
+  green: "#00843d",
+  silver: "#64748b",
+  bus: "#d97706",
+  ferry: "#0284c7",
 };
 
 const LINE_LABELS: Record<MbtaLine, string> = {
@@ -42,10 +42,7 @@ export default function MbtaAlertsPanel({ lines }: Props) {
   const [alerts, setAlerts] = useState<MbtaAlert[]>([]);
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
-  // Only render for queryable lines (skip bus/ferry-only neighborhoods)
-  const queryableLines = lines.filter(
-    (l) => l !== "bus" && l !== "ferry"
-  );
+  const queryableLines = lines.filter((l) => l !== "bus" && l !== "ferry");
 
   useEffect(() => {
     if (queryableLines.length === 0) return;
@@ -82,27 +79,44 @@ export default function MbtaAlertsPanel({ lines }: Props) {
   if (queryableLines.length === 0) return null;
 
   return (
-    <div className="rounded-lg border border-white/20 bg-black/60 backdrop-blur-xl p-4">
-      <h3 className="text-sm font-bold text-white mb-3">MBTA Service Alerts</h3>
-
-      {status === "loading" && (
-        <p className="text-xs text-white">Checking alerts…</p>
-      )}
-
-      {status === "empty" && (
-        <p className="text-xs text-emerald-400">
-          No service-impacting alerts right now ✓
-        </p>
-      )}
-
-      {status === "error" && (
-        <p className="text-xs text-white">
-          Couldn&apos;t load alerts right now.
-        </p>
-      )}
+    <div className="rounded-xl bg-[#F7F7F5] border border-[#E8E8E5] p-4">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <span
+            className={`w-2 h-2 rounded-full ${
+              status === "empty"
+                ? "bg-emerald-600"
+                : status === "ok"
+                ? "bg-amber-500 animate-pulse"
+                : "bg-[#8A8F94]"
+            }`}
+          />
+          <span className="text-xs font-semibold text-[#111111]">
+            Live MBTA Status
+          </span>
+        </div>
+        <div className="flex items-center gap-3">
+          {status === "empty" && (
+            <span className="text-xs font-medium text-emerald-700">
+              Normal service
+            </span>
+          )}
+          {status === "loading" && (
+            <span className="text-xs text-[#767676]">Checking alerts…</span>
+          )}
+          <a
+            href="https://www.mbta.com/alerts/subway"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-xs font-medium text-[#111111] underline underline-offset-4 hover:opacity-70"
+          >
+            MBTA Alerts ↗
+          </a>
+        </div>
+      </div>
 
       {status === "ok" && (
-        <ul className="space-y-3">
+        <ul className="space-y-2 mt-3">
           {alerts.map((alert) => {
             const isExpanded = expandedId === alert.id;
             const truncated =
@@ -112,46 +126,40 @@ export default function MbtaAlertsPanel({ lines }: Props) {
             return (
               <li
                 key={alert.id}
-                className="border-l-2 border-white/20 pl-3"
+                className="p-3 rounded-lg bg-white border border-[#E8E8E5] space-y-1"
               >
-                <div className="flex items-center gap-1.5 flex-wrap mb-1">
+                <div className="flex items-center gap-1.5 flex-wrap">
                   {alert.routes.map((route) => (
                     <span
                       key={route}
-                      className={`text-[10px] font-bold text-white px-1.5 py-0.5 rounded ${LINE_BADGE_COLORS[route]}`}
+                      className="text-[10px] font-semibold text-white px-2 py-0.5 rounded"
+                      style={{ backgroundColor: LINE_COLORS[route] }}
                     >
                       {LINE_LABELS[route]}
                     </span>
                   ))}
-                  <span className="text-[10px] text-white uppercase tracking-wide">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-amber-800">
                     {effectLabel(alert.effect)}
                   </span>
                 </div>
-                <div className="text-xs font-medium text-white">
+                <div className="text-xs font-semibold text-[#1D1F21]">
                   {alert.header}
                 </div>
-                <div className="text-xs text-white mt-0.5">
-                  {truncated}
-                  {alert.description.length > 140 && (
-                    <button
-                      onClick={() =>
-                        setExpandedId(isExpanded ? null : alert.id)
-                      }
-                      className="ml-1 text-blue-300 hover:underline"
-                    >
-                      {isExpanded ? "less" : "more"}
-                    </button>
-                  )}
-                </div>
-                {alert.url && (
-                  <a
-                    href={alert.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[11px] text-blue-300 hover:underline mt-1 inline-block"
-                  >
-                    View on mbta.com →
-                  </a>
+                {alert.description && (
+                  <div className="text-xs text-[#5C6166] leading-relaxed">
+                    {truncated}
+                    {alert.description.length > 140 && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpandedId(isExpanded ? null : alert.id)
+                        }
+                        className="ml-1.5 text-[#1B4965] font-semibold hover:underline"
+                      >
+                        {isExpanded ? "Less" : "More"}
+                      </button>
+                    )}
+                  </div>
                 )}
               </li>
             );

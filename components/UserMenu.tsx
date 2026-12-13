@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
 interface Props {
@@ -8,9 +10,30 @@ interface Props {
 }
 
 export default function UserMenu({ email }: Props) {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const [bostonTime, setBostonTime] = useState<string>("");
   const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const updateClock = () => {
+      try {
+        const formatted = new Intl.DateTimeFormat("en-US", {
+          timeZone: "America/New_York",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+        }).format(new Date());
+        setBostonTime(formatted);
+      } catch {
+        setBostonTime("");
+      }
+    };
+    updateClock();
+    const id = setInterval(updateClock, 30_000);
+    return () => clearInterval(id);
+  }, []);
 
   useEffect(() => {
     const onMouseDown = (e: MouseEvent) => {
@@ -35,107 +58,107 @@ export default function UserMenu({ email }: Props) {
     } catch (err) {
       console.error("[UserMenu] signOut failed", err);
     }
-    // Hard navigation: guarantees the browser re-requests /sign-in with the
-    // (now cleared) Supabase cookies and the proxy re-evaluates from scratch.
-    // router.push can race the cookie clear and bounce the user back to /.
     window.location.href = "/sign-in";
   };
 
+  const navItems = [
+    { href: "/", label: "Matchmaker" },
+    { href: "/results", label: "Shortlist & Map" },
+    { href: "/dashboard", label: "Index (44)" },
+  ];
+
   return (
-    <div ref={menuRef} className="fixed top-4 right-4 z-50">
-      <button
-        onClick={() => setOpen((v) => !v)}
-        className="w-11 h-11 rounded-full bg-gradient-to-br from-blue-500 to-blue-700 text-white shadow-2xl hover:scale-105 transition-transform flex items-center justify-center"
-        aria-label="User menu"
-        aria-expanded={open}
-      >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="w-5 h-5"
-          aria-hidden="true"
-        >
-          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-          <polyline points="16 17 21 12 16 7" />
-          <line x1="21" y1="12" x2="9" y2="12" />
-        </svg>
-      </button>
-      {open && (
-        <div className="absolute right-0 mt-2 w-60 rounded-xl border border-white/15 bg-black/30 backdrop-blur-2xl shadow-2xl overflow-hidden">
-          <div className="px-4 py-3 border-b border-white/10">
-            <p className="text-[11px] uppercase tracking-wider text-white/50">
-              Signed in as
-            </p>
-            <p className="text-sm text-white truncate mt-0.5">{email}</p>
-          </div>
-          <a
-            href="/dashboard"
-            className="w-full text-left px-4 py-3 text-sm text-white hover:bg-white/10 transition-colors flex items-center gap-2.5"
+    <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-[#EAEAEA]">
+      <div className="max-w-[1440px] mx-auto px-5 sm:px-10 h-[60px] flex items-center justify-between gap-6">
+        {/* Halvor Minimalist Wordmark + Live Local Time */}
+        <div className="flex items-center gap-4">
+          <Link
+            href="/"
+            className="text-[17px] font-semibold tracking-[-0.03em] text-[#111111]"
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="w-4 h-4 text-white/70"
-              aria-hidden="true"
-            >
-              <rect x="3" y="3" width="7" height="7" />
-              <rect x="14" y="3" width="7" height="7" />
-              <rect x="3" y="14" width="7" height="7" />
-              <rect x="14" y="14" width="7" height="7" />
-            </svg>
-            Dashboard
-          </a>
+            Greater Boston
+          </Link>
+          {bostonTime && (
+            <span className="hidden lg:inline-flex items-center gap-1.5 font-mono text-[11px] text-[#767676]">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+              BOS {bostonTime}
+            </span>
+          )}
+        </div>
+
+        {/* Clean Halvor Navigation */}
+        <nav className="flex items-center gap-6 sm:gap-8 h-full">
+          {navItems.map((item) => {
+            const active =
+              pathname === item.href ||
+              (item.href === "/dashboard" &&
+                pathname.startsWith("/neighborhood/"));
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`relative h-full flex items-center text-[13px] font-medium transition-colors ${
+                  active
+                    ? "text-[#111111]"
+                    : "text-[#767676] hover:text-[#111111]"
+                }`}
+              >
+                {item.label}
+                {active && (
+                  <span className="absolute inset-x-0 bottom-0 h-[1.5px] bg-[#111111]" />
+                )}
+              </Link>
+            );
+          })}
+        </nav>
+
+        {/* Direct Official MBTA.com Link + Account */}
+        <div className="flex items-center gap-3">
           <a
-            href="https://github.com/Dharit13/boston-neighborhood-finder"
+            href="https://www.mbta.com/schedules/subway"
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full text-left px-4 py-3 text-sm text-white hover:bg-white/10 transition-colors flex items-center gap-2.5"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#E5E5E5] hover:border-[#111111] text-xs font-medium text-[#111111] transition-colors"
+            title="Official MBTA Schedules, Fares & System Map"
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-              className="w-4 h-4 text-white/70"
-              aria-hidden="true"
-            >
-              <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z" />
-            </svg>
-            GitHub — Report Issue
+            <span className="w-4 h-4 rounded-full bg-[#111111] text-white text-[9px] font-bold flex items-center justify-center">
+              T
+            </span>
+            <span className="hidden sm:inline">MBTA.com</span>
+            <span className="text-[#767676]">↗</span>
           </a>
-          <button
-            onClick={signOut}
-            disabled={signingOut}
-            className="w-full text-left px-4 py-3 text-sm text-white hover:bg-white/10 transition-colors flex items-center gap-2.5 disabled:opacity-50"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="w-4 h-4 text-white/70"
-              aria-hidden="true"
-            >
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-              <polyline points="16 17 21 12 16 7" />
-              <line x1="21" y1="12" x2="9" y2="12" />
-            </svg>
-            {signingOut ? "Signing out…" : "Sign out"}
-          </button>
+
+          {email && (
+            <div ref={menuRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setOpen((v) => !v)}
+                className="h-8 px-3 rounded-full border border-[#E5E5E5] bg-white hover:border-[#111111] text-xs font-medium text-[#111111] transition-colors"
+              >
+                {email.split("@")[0]}
+              </button>
+              {open && (
+                <div className="absolute right-0 mt-2 w-52 rounded-xl bg-white border border-[#E5E5E5] shadow-lg py-1.5 z-50">
+                  <div className="px-3.5 py-2 border-b border-[#F2F2F2]">
+                    <p className="text-[11px] text-[#767676]">Signed in</p>
+                    <p className="text-xs font-medium text-[#111111] truncate">
+                      {email}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={signOut}
+                    disabled={signingOut}
+                    className="w-full text-left px-3.5 py-2 text-xs font-medium text-[#B42318] hover:bg-[#F7F7F7]"
+                  >
+                    {signingOut ? "Signing out…" : "Sign out"}
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
         </div>
-      )}
-    </div>
+      </div>
+    </header>
   );
 }

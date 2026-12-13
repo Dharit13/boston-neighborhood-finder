@@ -49,60 +49,60 @@ export default function NewsPanel() {
     };
   }, []);
 
+  if (status === "empty" || status === "error") return null;
+
   return (
-    <div className="rounded-xl border border-sky-500/40 bg-black/60 backdrop-blur-xl p-6">
-      <h2 className="text-lg font-bold text-sky-300 mb-4 flex items-center gap-2">
-        <span>📰</span> Boston News
-      </h2>
+    <section className="pt-6 border-t border-[#E8E8E5]">
+      <div className="mb-3.5">
+        <h2 className="text-base font-bold text-[#1D1F21]">
+          Local Housing &amp; Transit News
+        </h2>
+        <p className="text-xs text-[#8A8F94]">
+          Recent Greater Boston housing, MBTA, and neighborhood updates
+        </p>
+      </div>
 
       {status === "loading" && (
-        <div className="space-y-3">
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="h-4 bg-white/10 rounded animate-pulse" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {[0, 1, 2, 3].map((i) => (
+            <div
+              key={i}
+              className="h-20 rounded-xl bg-[#F7F7F5] border border-[#E8E8E5] animate-pulse"
+            />
           ))}
         </div>
       )}
 
-      {status === "empty" && (
-        <p className="text-sm text-white">No recent Boston headlines.</p>
-      )}
-
-      {status === "error" && (
-        <p className="text-sm text-white">Couldn&apos;t load news right now.</p>
-      )}
-
       {status === "ok" && (
-        <ul className="space-y-1 max-h-72 overflow-y-auto pr-1">
-          {items.slice(0, 5).map((item) => (
-            <li
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {items.slice(0, 4).map((item) => (
+            <a
               key={item.url}
-              className="p-3 rounded-lg hover:bg-white/5 transition-colors"
+              href={item.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group p-3.5 rounded-xl bg-[#F7F7F5] border border-[#E8E8E5] hover:border-[#1B4965] transition-colors flex flex-col justify-between gap-2"
             >
-              <a
-                href={item.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-start gap-2.5"
-              >
-                <span className="text-sky-400 mt-0.5 flex-shrink-0">▸</span>
-                <div>
-                  <span className="text-sm text-white hover:text-sky-300 transition-colors">
-                    {item.title}
+              <div>
+                {item.category && (
+                  <span className="inline-block text-[10px] font-semibold uppercase tracking-wider text-[#1B4965] mb-1">
+                    {item.category}
                   </span>
-                  <div className="text-xs text-white/70 mt-1 flex items-center gap-1.5">
-                    {item.category && (
-                      <span className="text-[10px] uppercase tracking-wider text-sky-400/80 bg-sky-400/10 px-1.5 py-0.5 rounded">
-                        {item.category}
-                      </span>
-                    )}
-                    {item.source} · {relativeTime(item.publishedAt)}
-                  </div>
-                </div>
-              </a>
-            </li>
+                )}
+                <h3 className="text-xs sm:text-sm font-semibold text-[#1D1F21] group-hover:text-[#1B4965] transition-colors line-clamp-2 leading-snug">
+                  {item.title}
+                </h3>
+              </div>
+              <div className="flex items-center justify-between text-[11px] text-[#8A8F94]">
+                <span className="truncate">
+                  {item.source} · {relativeTime(item.publishedAt)}
+                </span>
+                <span>↗</span>
+              </div>
+            </a>
           ))}
-        </ul>
+        </div>
       )}
-    </div>
+    </section>
   );
 }

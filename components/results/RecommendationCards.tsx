@@ -1,153 +1,235 @@
-import type { TieredRecommendation, MbtaLine, UserInput } from "@/lib/types";
+"use client";
 
-const MBTA_COLORS: Record<MbtaLine, string> = {
-  red: "#da291c",
-  green: "#00843d",
-  blue: "#003da5",
-  orange: "#ed8b00",
-  silver: "#7c878e",
-  bus: "#f5b400",
-  ferry: "#00b4d8",
-};
+import Link from "next/link";
+import type {
+  TieredRecommendation,
+  ScoredNeighborhood,
+  UserInput,
+  HobbyId,
+} from "@/lib/types";
+import {
+  estimateStationWalkMinutes,
+  type MbtaTripPlan,
+} from "@/lib/mbtaTransit";
+import { getNeighborhoodCulture } from "@/lib/neighborhoodCulture";
+import TransitDepartureBadge from "@/components/ui/TransitDepartureBadge";
 
 interface Props {
   recommendations: TieredRecommendation[];
+  extraMatches?: ScoredNeighborhood[];
+  tripPlans?: Map<string, MbtaTripPlan>;
+  selectedHobbies?: HobbyId[];
+  selectedId?: string | null;
+  compareIds?: string[];
+  onToggleCompare?: (id: string) => void;
+  onHover?: (id: string | null) => void;
   onSelect: (id: string) => void;
   livingArrangement: UserInput["livingArrangement"];
 }
 
-const COLOR_MAP: Record<string, { border: string; badge: string }> = {
-  green: {
-    border: "border-emerald-500 hover:border-emerald-400",
-    badge: "bg-emerald-600 text-white",
-  },
-  blue: {
-    border: "border-blue-500 hover:border-blue-400",
-    badge: "bg-blue-600 text-white",
-  },
-  orange: {
-    border: "border-amber-500 hover:border-amber-400",
-    badge: "bg-amber-600 text-white",
-  },
-};
+export function splitAmenityWalk(raw: string): {
+  place: string;
+  shortPlace: string;
+  walk: string | null;
+} {
+  const match = raw.match(/^(.*?)\s*\((~?\d+\s*min\s*walk)\)\s*$/i);
+  if (!match) {
+    const short = raw.split("·")[0].trim();
+    return { place: raw, shortPlace: short, walk: null };
+  }
+  const fullPlace = match[1].trim();
+  const shortPlace = fullPlace.split("·")[0].trim();
+  return {
+    place: fullPlace,
+    shortPlace,
+    walk: match[2].replace(/\s*min\s*walk/i, "m"),
+  };
+}
 
 export default function RecommendationCards({
   recommendations,
-  onSelect,
+  extraMatches = [],
+  tripPlans,
+  selectedId,
+  compareIds = [],
+  onToggleCompare,
+  onHover,
   livingArrangement,
 }: Props) {
-  if (recommendations.length === 0) return null;
+  if (recommendations.length === 0) {
+    return (
+      <div className="rounded-xl border border-[#EAEAEA] bg-[#FAFAFA] p-8 text-center">
+        <h3 className="text-base font-semibold text-[#111111]">
+          No neighborhoods fit under that exact rent cap
+        </h3>
+        <p className="text-sm text-[#666666] mt-1 max-w-md mx-auto">
+          Try nudging your monthly target up slightly, switching to a roommate
+          split, or clicking any price marker on the map.
+        </p>
+      </div>
+    );
+  }
 
-  const rentLabel =
-    livingArrangement === "own-room" || livingArrangement === "shared-room"
-      ? "Rent (per person)"
-      : "Rent";
+  const isSplit =
+    livingArrangement === "own-room" || livingArrangement === "shared-room";
+
+  const unifiedCards: {
+    scored: ScoredNeighborhood;
+    rank: number;
+    topLabel: string | null;
+  }[] = [
+    ...recommendations.map((rec, i) => ({
+      scored: rec.neighborhood,
+      rank: i + 1,
+      topLabel: rec.label,
+    })),
+    ...extraMatches.map((s, i) => ({
+      scored: s,
+      rank: recommendations.length + i + 1,
+      topLabel: null,
+    })),
+  ];
 
   return (
-    <div>
-      <div
-        className={`grid gap-4 ${
-          recommendations.length === 1
-            ? "grid-cols-1 max-w-md"
-            : recommendations.length === 2
-            ? "grid-cols-1 sm:grid-cols-2"
-            : "grid-cols-1 sm:grid-cols-3"
-        }`}
-      >
-        {recommendations.map((rec) => {
-          const colors = COLOR_MAP[rec.color] || COLOR_MAP.blue;
-          const n = rec.neighborhood;
-          return (
-            <button
-              key={n.neighborhood.id}
-              onClick={() => onSelect(n.neighborhood.id)}
-              className={`text-left p-5 rounded-xl border-2 ${colors.border} bg-black/60 backdrop-blur-xl transition-all hover:bg-black/70`}
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-7 gap-y-10">
+      {unifiedCards.map(({ scored: n, rank, topLabel }) => {
+        const id = n.neighborhood.id;
+        const isSelected = selectedId === id;
+        const isComparing = compareIds.includes(id);
+        const plan = tripPlans?.get(id) ?? null;
+
+        const primaryStation = n.neighborhood.mbtaStations[0] ?? null;
+        const primaryBus = n.neighborhood.busRoutes[0] ?? null;
+        const stationWalkMin = primaryStation
+          ? estimateStationWalkMinutes(
+              n.neighborhood.centroid.lat,
+              n.neighborhood.centroid.lng,
+              primaryStation.name
+            )
+          : undefined;
+
+        const culture = getNeighborhoodCulture(id, n.neighborhood.name);
+
+        return (
+          <article
+            key={id}
+            onMouseEnter={() => onHover?.(id)}
+            onMouseLeave={() => onHover?.(null)}
+            className="group flex flex-col"
+          >
+            {/* Unobstructed 4:3 Gallery Frame */}
+            <div
+              className={`relative aspect-[4/3] w-full rounded-xl overflow-hidden bg-[#F2F2F0] transition-all duration-300 ${
+                isSelected ? "ring-2 ring-[#111111]" : ""
+              }`}
             >
-              <span
-                className={`inline-block px-2.5 py-1 rounded-md text-xs font-medium ${colors.badge} mb-3`}
+              <Link
+                href={`/neighborhood/${id}`}
+                className="block w-full h-full focus:outline-none"
               >
-                {rec.label}
-              </span>
-              <h3 className="text-xl font-bold text-white">
-                {n.neighborhood.name}
-              </h3>
-              <div className="mt-3 space-y-1.5 text-sm">
-                <div className="flex justify-between">
-                  <span className="text-white">Match Score</span>
-                  <span className="font-semibold text-white">
-                    {Math.round(n.matchScore)}%
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-white">{rentLabel}</span>
-                  <span className="font-semibold text-white">
-                    ${n.perPersonRent.toLocaleString()}/mo
-                  </span>
-                </div>
-                {n.commuteMinutes !== null && (
-                  <div className="flex justify-between">
-                    <span className="text-white">Commute</span>
-                    <span className="font-semibold text-white">
-                      {n.commuteMinutes} min
-                      {n.commuteRoute && (
-                        <span className="font-normal text-white ml-1">
-                          ({n.commuteRoute})
-                        </span>
-                      )}
-                    </span>
-                  </div>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={`/images/neighborhoods/${id}.jpg`}
+                  alt={n.neighborhood.name}
+                  loading={rank <= 4 ? "eager" : "lazy"}
+                  className="neighborhood-photo w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500 ease-out"
+                />
+              </Link>
+
+              <div className="absolute top-3 inset-x-3 flex items-center justify-between gap-2 pointer-events-none">
+                <span
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-medium backdrop-blur-sm ${
+                    rank === 1
+                      ? "bg-[#111111] text-white"
+                      : "bg-white/95 text-[#111111]"
+                  }`}
+                >
+                  #{rank}
+                  {topLabel ? ` · ${topLabel}` : ""} ·{" "}
+                  {Math.round(n.matchScore)}%
+                </span>
+
+                {onToggleCompare && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      onToggleCompare(id);
+                    }}
+                    className={`pointer-events-auto px-2.5 py-1 rounded-full text-[11px] font-medium backdrop-blur-sm transition-colors ${
+                      isComparing
+                        ? "bg-[#111111] text-white"
+                        : "bg-white/92 text-[#111111] hover:bg-white"
+                    }`}
+                  >
+                    {isComparing ? "✓ Saved" : "+ Compare"}
+                  </button>
                 )}
-                <div className="flex justify-between">
-                  <span className="text-white">Safety</span>
-                  <span className="font-semibold text-white">
-                    {n.scores.safety}/100
+              </div>
+            </div>
+
+            {/* Clean Un-Squeezed Halvor Caption (Opens Full Neighborhood Page) */}
+            <Link
+              href={`/neighborhood/${id}`}
+              className="pt-3.5 space-y-1.5 focus:outline-none"
+            >
+              <div className="flex items-baseline justify-between gap-2">
+                <h3 className="text-[17px] font-semibold tracking-[-0.02em] text-[#111111] truncate group-hover:opacity-70 transition-opacity">
+                  {n.neighborhood.name}
+                </h3>
+                <div className="flex-shrink-0 text-right">
+                  <span className="font-mono text-sm font-medium text-[#111111]">
+                    ${n.perPersonRent.toLocaleString()}
                   </span>
-                </div>
-                {/* Transit */}
-                <div className="pt-2 border-t border-white/10 mt-2">
-                  <span className="text-xs font-medium text-white uppercase tracking-wide">
-                    Transit
+                  <span className="text-xs text-[#767676]">
+                    /mo{isSplit ? " share" : ""}
                   </span>
-                  {n.neighborhood.mbtaStations.length > 0 && (
-                    <div className="flex flex-wrap gap-1 mt-1">
-                      {n.neighborhood.mbtaStations.map((s) => (
-                          <span
-                            key={`${s.line}-${s.name}`}
-                            className="inline-flex items-center gap-1 text-xs bg-white/10 rounded px-1.5 py-0.5 text-white"
-                          >
-                            <span
-                              className="w-2 h-2 rounded-full flex-shrink-0"
-                              style={{
-                                backgroundColor: MBTA_COLORS[s.line],
-                              }}
-                            />
-                            {s.name}
-                          </span>
-                        ))}
-                    </div>
-                  )}
-                  {n.neighborhood.busRoutes.length > 0 && (
-                    <div className="text-xs text-white mt-1">
-                      <span className="inline-flex items-center gap-1">
-                        <span
-                          className="w-2 h-2 rounded-full"
-                          style={{ backgroundColor: MBTA_COLORS.bus }}
-                        />
-                        Bus {n.neighborhood.busRoutes.join(", ")}
-                      </span>
-                    </div>
-                  )}
                 </div>
               </div>
-              {rec.tradeoffVsPrev && (
-                <p className="mt-3 text-xs text-white italic">
-                  vs previous: {rec.tradeoffVsPrev}
-                </p>
-              )}
-            </button>
-          );
-        })}
-      </div>
+
+              <p className="text-[13px] text-[#666666] truncate">
+                {culture.persona}
+              </p>
+
+              <div className="flex items-center justify-between gap-2 pt-0.5">
+                {plan ? (
+                  <TransitDepartureBadge
+                    line={plan.boardStation.line}
+                    stationName={plan.boardStation.name}
+                    walkMinutes={plan.walkToBoardMinutes}
+                    compact
+                  />
+                ) : primaryStation ? (
+                  <TransitDepartureBadge
+                    line={primaryStation.line}
+                    stationName={primaryStation.name}
+                    walkMinutes={stationWalkMin}
+                    compact
+                  />
+                ) : primaryBus ? (
+                  <TransitDepartureBadge
+                    line={primaryBus.startsWith("SL") ? "silver" : "bus"}
+                    stationName={`Route ${primaryBus}`}
+                    walkMinutes={3}
+                    compact
+                  />
+                ) : (
+                  <span className="text-xs text-[#767676]">
+                    Walk {n.neighborhood.walkScore}
+                  </span>
+                )}
+
+                <span className="text-xs font-medium text-[#111111] flex-shrink-0">
+                  {plan
+                    ? `~${plan.totalMinutes}m → ${plan.exitStation.name}`
+                    : "Open Guide →"}
+                </span>
+              </div>
+            </Link>
+          </article>
+        );
+      })}
     </div>
   );
 }

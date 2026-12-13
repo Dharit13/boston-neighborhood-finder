@@ -1,8 +1,6 @@
 import { Suspense } from "react";
 import SignInButtons from "./SignInButtons";
-
 import UserCount from "./UserCount";
-
 import { getTotalUserCount } from "@/lib/userCount";
 
 export const dynamic = "force-dynamic";
@@ -23,45 +21,39 @@ export default async function SignInPage({
   const count = await getTotalUserCount();
 
   return (
-    <div className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden bg-black">
-      {/* Background image — matches wizard */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/images/boston-sunset.jpg"
-        alt=""
-        className="absolute inset-0 w-full h-full object-cover z-0 opacity-75"
-      />
+    <div className="min-h-screen flex flex-col items-center justify-center bg-[#F7F7F5] px-4 py-12">
+      <div className="w-full max-w-md rounded-2xl bg-white border border-[#E8E8E5] p-8 sm:p-10 shadow-xs">
+        <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#1B4965]">
+          Greater Boston · 44 Neighborhoods
+        </p>
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#1D1F21] leading-tight mt-2">
+          Neighborhood Guide
+        </h1>
+        <p className="text-sm text-[#5C6166] mt-2 leading-relaxed">
+          Sign in to explore 44 Greater Boston neighborhoods across rent, MBTA
+          transfers, walk times, and block-level character.
+        </p>
 
-
-      {/* Content */}
-      <div className="relative z-10 w-full max-w-md mx-auto px-4">
-        <div className="rounded-2xl border border-white/15 bg-white/10 backdrop-blur-xl shadow-2xl overflow-hidden">
-          <div className="p-8">
-            <div className="text-center mb-6">
-              <h1 className="text-2xl font-bold text-white tracking-tight">
-                Boston Neighbourhood Finder
-              </h1>
-              <p className="text-white text-sm mt-2">Sign in to get started</p>
-            </div>
-
-            {errorMessage && (
-              <div className="mb-4 px-4 py-2 rounded-lg bg-red-500/30 border border-red-500 text-red-200 text-xs text-center">
-                {errorMessage}
-              </div>
-            )}
-
-            <Suspense fallback={<div className="h-24" />}>
-              <SignInButtons />
-            </Suspense>
-
-            <UserCount count={count} />
-
-            <p className="text-[11px] text-white text-center mt-6 leading-relaxed">
-              We use your account only to prevent abuse of AI features.
-              No profile data is stored.
-            </p>
+        {errorMessage && (
+          <div className="mt-5 px-4 py-2.5 rounded-lg border border-[#B42318]/30 bg-[#FEF3F2] text-[#B42318] text-xs">
+            {errorMessage}
           </div>
+        )}
+
+        <div className="mt-6">
+          <Suspense
+            fallback={<div className="h-12 rounded-lg bg-[#F4F4F2]" />}
+          >
+            <SignInButtons />
+          </Suspense>
         </div>
+
+        <UserCount count={count} />
+
+        <p className="text-[11px] text-[#8A8F94] mt-6 leading-relaxed">
+          Sign-in protects live AI and transit endpoints from automated abuse.
+          No personal profile data is stored.
+        </p>
       </div>
     </div>
   );

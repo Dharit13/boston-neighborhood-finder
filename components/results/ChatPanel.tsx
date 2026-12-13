@@ -42,20 +42,18 @@ function persist(messages: ChatMessage[]) {
       JSON.stringify({ messages } satisfies PersistedState)
     );
   } catch {
-    /* quota exceeded — ignore */
+    /* ignore */
   }
 }
 
 function stripMarkdown(text: string): string {
-  // Defensive: model is instructed to output plain text, but sometimes leaks
-  // **bold**, `code`, or leading #/- list markers. Strip them on render.
   return text
     .replace(/\*\*(.+?)\*\*/g, "$1")
     .replace(/`([^`]+)`/g, "$1");
 }
 
 export default function ChatPanel({ userInput, recommendations }: Props) {
-  const { error, setError, handleResponse, reauth } = useAiErrorState();
+  const { error, setError, handleResponse } = useAiErrorState();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
@@ -66,21 +64,16 @@ export default function ChatPanel({ userInput, recommendations }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  // Persist on every messages change AFTER the first load.
-  // This effect only writes to sessionStorage; it never calls setState,
-  // so the react-hooks/set-state-in-effect rule doesn't apply.
   useEffect(() => {
     if (hasLoaded) persist(messages);
   }, [messages, hasLoaded]);
 
-  // Auto-scroll to bottom on new content. No setState — just DOM mutation.
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
   }, [messages, streaming]);
 
-  // Load sessionStorage lazily on first open (event handler, not an effect).
   const handleOpen = useCallback(() => {
     if (!hasLoaded) {
       setMessages(loadPersisted());
@@ -93,14 +86,14 @@ export default function ChatPanel({ userInput, recommendations }: Props) {
 
   const suggestions = topPick
     ? [
-        `Why is ${topPick} my best match?`,
-        "Compare the top 3 on commute",
-        `What's nearby ${topPick}?`,
+        `Why does ${topPick} rank #1 for me?`,
+        "Compare my top 3 on T commute & rent",
+        `Walkable groceries & studios in ${topPick}?`,
       ]
     : [
-        "Which neighborhoods are cheapest?",
-        "Where's safest on the Red Line?",
-        "Best for remote workers?",
+        "Best value spots on the Red Line?",
+        "Walkable areas under $2,600/mo?",
+        "Davis Sq vs. Jamaica Plain feel?",
       ];
 
   const handleClose = useCallback(() => {
@@ -160,16 +153,16 @@ export default function ChatPanel({ userInput, recommendations }: Props) {
 
         const ok = await handleResponse(res);
         if (!ok) {
-          setMessages((prev) => prev.slice(0, -1)); // remove the assistant placeholder
-          // For non-401/429 failures (500 etc.), also surface the generic errorMsg
-          // so users see *something*. 401 and 429 already show their own banners.
+          setMessages((prev) => prev.slice(0, -1));
           if (res.status !== 401 && res.status !== 429) {
-            setErrorMsg("Couldn't reach the assistant. Try again in a moment.");
+            setErrorMsg(
+              "Add ANTHROPIC_API_KEY in .env.local to enable neighborhood Q&A."
+            );
           }
           return;
         }
         if (!res.body) {
-          setErrorMsg("Couldn't reach the assistant. Try again in a moment.");
+          setErrorMsg("Chat unavailable right now.");
           setMessages((prev) => prev.slice(0, -1));
           return;
         }
@@ -197,11 +190,14 @@ export default function ChatPanel({ userInput, recommendations }: Props) {
               accumulated += parsed.delta;
               setMessages((prev) => {
                 const copy = prev.slice();
-                copy[copy.length - 1] = { role: "assistant", content: accumulated };
+                copy[copy.length - 1] = {
+                  role: "assistant",
+                  content: accumulated,
+                };
                 return copy;
               });
             } else if (parsed.type === "error") {
-              setErrorMsg("Couldn't reach the assistant. Try again in a moment.");
+              setErrorMsg("Chat unavailable right now.");
               setMessages((prev) => prev.slice(0, -1));
               return;
             } else if (parsed.type === "done") {
@@ -210,8 +206,7 @@ export default function ChatPanel({ userInput, recommendations }: Props) {
                   const copy = prev.slice();
                   copy[copy.length - 1] = {
                     role: "assistant",
-                    content:
-                      "I don't have a good answer for that — try rephrasing?",
+                    content: "Try rephrasing that question?",
                   };
                   return copy;
                 });
@@ -222,7 +217,7 @@ export default function ChatPanel({ userInput, recommendations }: Props) {
         }
       } catch (err) {
         if ((err as Error).name === "AbortError") return;
-        setErrorMsg("Couldn't reach the assistant. Try again in a moment.");
+        setErrorMsg("Chat unavailable right now.");
         setMessages((prev) => prev.slice(0, -1));
       } finally {
         setStreaming(false);
@@ -245,46 +240,39 @@ export default function ChatPanel({ userInput, recommendations }: Props) {
       <button
         type="button"
         onClick={handleOpen}
-        title="Ask about these neighborhoods"
-        className="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full bg-gradient-to-br from-blue-500 to-blue-700 text-white shadow-2xl hover:scale-105 transition-transform flex items-center justify-center"
-        aria-label="Open chat assistant"
+        aria-label="Ask Greater Boston Guide"
+        className="fixed bottom-4 left-4 z-40 px-3.5 py-2 rounded-full bg-white text-[#1D1F21] text-xs font-semibold shadow-md border border-[#E8E8E5] hover:border-[#1B4965] transition-colors flex items-center gap-2"
       >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="w-6 h-6"
-        >
-          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-        </svg>
+        <span className="w-2 h-2 rounded-full bg-[#1B4965]" />
+        Ask Neighborhood Q&amp;A
       </button>
     );
   }
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 w-96 max-w-[calc(100vw-3rem)] h-[560px] max-h-[calc(100vh-3rem)] flex flex-col rounded-xl border border-white/10 bg-slate-900/90 backdrop-blur-xl shadow-2xl">
-      <div className="flex items-center justify-between px-4 py-3 border-b border-white/10">
+    <div className="fixed bottom-4 left-4 z-50 w-[360px] max-w-[calc(100vw-2rem)] h-[480px] max-h-[calc(100vh-5rem)] flex flex-col rounded-2xl bg-white border border-[#E8E8E5] shadow-2xl overflow-hidden">
+      <div className="flex items-center justify-between px-4 py-3 bg-[#1B4965] text-white">
         <div>
-          <h3 className="text-white font-semibold text-sm">Ask the assistant</h3>
-          <p className="text-white/60 text-xs">I know these 44 Boston neighborhoods.</p>
+          <h3 className="text-xs font-bold">Greater Boston Q&amp;A</h3>
+          <p className="text-[11px] text-white/75">
+            44 neighborhoods · rents · MBTA transfers
+          </p>
         </div>
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={handleClear}
-            className="text-xs text-white/60 hover:text-white"
-          >
-            Clear chat
-          </button>
+        <div className="flex items-center gap-2.5">
+          {messages.length > 0 && (
+            <button
+              type="button"
+              onClick={handleClear}
+              className="text-[11px] text-white/75 hover:text-white"
+            >
+              Reset
+            </button>
+          )}
           <button
             type="button"
             onClick={handleClose}
-            className="text-white/70 hover:text-white text-xl leading-none"
             aria-label="Close chat"
+            className="text-lg leading-none text-white/80 hover:text-white"
           >
             &times;
           </button>
@@ -293,21 +281,20 @@ export default function ChatPanel({ userInput, recommendations }: Props) {
 
       <div
         ref={scrollRef}
-        className="flex-1 overflow-y-auto px-4 py-3 space-y-3"
+        className="flex-1 overflow-y-auto px-4 py-4 space-y-3 bg-white"
       >
         {messages.length === 0 && (
-          <div className="space-y-3">
-            <p className="text-sm text-white/80">
-              Hi! I can help you compare these neighborhoods and answer questions
-              about rent, transit, safety, and fit.
+          <div className="space-y-2.5">
+            <p className="text-xs text-[#5C6166]">
+              Ask about rent splits, T transfers, parking, or block feel.
             </p>
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-1.5">
               {suggestions.map((s) => (
                 <button
                   key={s}
                   type="button"
                   onClick={() => send(s)}
-                  className="text-left text-xs px-3 py-2 rounded-lg border border-white/10 bg-white/5 text-white/80 hover:bg-white/10"
+                  className="text-left text-xs font-medium px-3 py-2.5 rounded-lg bg-[#F7F7F5] border border-[#E8E8E5] hover:border-[#1B4965] text-[#1D1F21] transition-colors"
                 >
                   {s}
                 </button>
@@ -319,65 +306,53 @@ export default function ChatPanel({ userInput, recommendations }: Props) {
         {messages.map((m, i) => (
           <div
             key={i}
-            className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
+            className={`flex ${
+              m.role === "user" ? "justify-end" : "justify-start"
+            }`}
           >
             <div
-              className={`max-w-[85%] px-3 py-2 rounded-lg text-sm whitespace-pre-wrap ${
+              className={`max-w-[85%] px-3.5 py-2.5 rounded-xl text-xs leading-relaxed whitespace-pre-wrap ${
                 m.role === "user"
-                  ? "bg-blue-500/30 border border-blue-400/30 text-white"
-                  : "bg-white/10 border border-white/10 text-white"
+                  ? "bg-[#1B4965] text-white"
+                  : "bg-[#F4F4F2] text-[#1D1F21]"
               }`}
             >
               {m.role === "assistant" ? stripMarkdown(m.content) : m.content}
-              {streaming && i === messages.length - 1 && m.role === "assistant" && (
-                <span className="inline-block w-1 h-3 ml-0.5 bg-white/70 animate-pulse" />
-              )}
             </div>
           </div>
         ))}
 
         {errorMsg && (
-          <p className="text-xs text-red-300 italic">{errorMsg}</p>
-        )}
-        {error?.kind === "unauthorized" && (
-          <div className="px-4 py-2 bg-red-500/10 border border-red-500/30 text-red-200 text-xs rounded-lg">
-            Your session expired.{" "}
-            <button onClick={reauth} className="underline">Sign in again</button>
-          </div>
+          <p className="text-xs text-[#1B4965] bg-[#EDF4F8] p-2.5 rounded-lg">
+            {errorMsg}
+          </p>
         )}
         {error?.kind === "rateLimited" && (
-          <div className="px-4 py-2 bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs rounded-lg">
-            You&apos;ve used all 20 of your hourly AI requests. {formatResetAt(error.resetAt)}
-          </div>
+          <p className="text-xs text-[#5C6166]">
+            Hourly limit reached. {formatResetAt(error.resetAt)}
+          </p>
         )}
       </div>
 
-      <div className="px-3 py-3 border-t border-white/10">
-        <div className="flex items-end gap-2">
-          <textarea
-            ref={textareaRef}
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            onKeyDown={handleKeyDown}
-            placeholder="Ask about a neighborhood…"
-            rows={1}
-            maxLength={MAX_CONTENT_CHARS}
-            className="flex-1 resize-none bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder-white/40 focus:outline-none focus:border-white/30"
-          />
-          <button
-            type="button"
-            onClick={() => send(draft)}
-            disabled={streaming || draft.trim().length === 0}
-            className="px-3 py-2 rounded-lg text-sm font-medium bg-blue-500 text-white disabled:opacity-40 disabled:cursor-not-allowed hover:bg-blue-600"
-          >
-            Send
-          </button>
-        </div>
-        {draft.length > 100 && (
-          <p className="text-xs text-white/40 mt-1 text-right">
-            {draft.length}/{MAX_CONTENT_CHARS}
-          </p>
-        )}
+      <div className="p-3 border-t border-[#E8E8E5] bg-[#F7F7F5] flex items-end gap-2">
+        <textarea
+          ref={textareaRef}
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={handleKeyDown}
+          placeholder="Ask about a neighborhood…"
+          rows={1}
+          maxLength={MAX_CONTENT_CHARS}
+          className="flex-1 resize-none bg-white border border-[#E8E8E5] rounded-lg px-3 py-2 text-xs text-[#1D1F21] focus:outline-none focus:border-[#1B4965]"
+        />
+        <button
+          type="button"
+          onClick={() => send(draft)}
+          disabled={streaming || draft.trim().length === 0}
+          className="px-3.5 py-2 rounded-lg bg-[#1B4965] text-white text-xs font-semibold disabled:opacity-35"
+        >
+          Send
+        </button>
       </div>
     </div>
   );

@@ -1,15 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { AnimatePresence } from "framer-motion";
 import type {
   UserInput,
   Neighborhood,
   ScoredNeighborhood,
   TieredRecommendation,
   BudgetTier,
-  CommuteResult,
+  HobbyId,
 } from "@/lib/types";
+import { HOBBY_OPTIONS, applyHobbyBonus } from "@/lib/neighborhoodExtras";
 import { deriveWeights } from "@/lib/weights";
 import {
   scoreBudget,
@@ -27,7 +30,11 @@ import {
   getRentAsPercentOfIncome,
 } from "@/lib/budget";
 import { getPerPersonRent } from "@/lib/neighborhoods";
-import { fetchCommuteTimes } from "@/lib/commute";
+import {
+  planMbtaTrip,
+  resolveDestinationCoords,
+  type MbtaTripPlan,
+} from "@/lib/mbtaTransit";
 import RecommendationOverview from "@/components/results/RecommendationOverview";
 import RecommendationCards from "@/components/results/RecommendationCards";
 import NeighborhoodProfile from "@/components/results/NeighborhoodProfile";
@@ -42,34 +49,92 @@ const NeighborhoodMap = dynamic(
   { ssr: false }
 );
 
-export default function ResultsPage() {
+const SAMPLE_PROFILE: UserInput = {
+  ageGroup: "26-29",
+  monthlyIncome: 7200,
+  roommates: 0,
+  livingArrangement: "alone",
+  apartmentSize: "1br",
+  maxRent: 2800,
+  budgetPriority: "balanced",
+  officeDays: 3,
+  officeAddress: "Back Bay / Prudential",
+  mbtaPreference: ["red", "green"],
+  sliders: {
+    nightlifeVsQuiet: 2,
+    urbanVsSuburban: 2,
+    trendyVsFamily: 2,
+    communityVsPrivacy: 3,
+    budgetVsConvenience: 3,
+  },
+  selectedVibes: ["Young Professional"],
+  hobbies: ["running", "arts"],
+  avoidCollegeArea: true,
+  needsParking: false,
+};
+
+const QUICK_SPOTS = [
+  "Kendall Square / MIT",
+  "Back Bay / Prudential",
+  "Financial District",
+  "Seaport District",
+  "Northeastern University",
+  "Boston University",
+  "Longwood Medical Area",
+  "Harvard Square",
+];
+
+const ARRANGEMENT_SHORT: Record<UserInput["livingArrangement"], string> = {
+  alone: "Solo",
+  couple: "Couple",
+  "own-room": "Roommate",
+  "shared-room": "Shared",
+};
+
+function ResultsInner() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const focusParam = searchParams.get("spot");
+
   const [input, setInput] = useState<UserInput | null>(null);
+  const [destDraft, setDestDraft] = useState("");
   const [neighborhoods, setNeighborhoods] = useState<Neighborhood[]>([]);
   const [scored, setScored] = useState<ScoredNeighborhood[]>([]);
-  const [recommendations, setRecommendations] = useState<TieredRecommendation[]>([]);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [tripPlans, setTripPlans] = useState<Map<string, MbtaTripPlan>>(
+    () => new Map()
+  );
+  const [recommendations, setRecommendations] = useState<
+    TieredRecommendation[]
+  >([]);
+  const [selectedId, setSelectedId] = useState<string | null>(focusParam);
+  const [prevFocusParam, setPrevFocusParam] = useState<string | null>(
+    focusParam
+  );
+  if (focusParam !== prevFocusParam) {
+    setPrevFocusParam(focusParam);
+    if (focusParam) setSelectedId(focusParam);
+  }
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
-  const profileRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (selectedId && profileRef.current) {
-      profileRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  }, [selectedId]);
-
-  useEffect(() => {
-    // sessionStorage is a client-only external store read once on mount;
-    // SSR renders a null placeholder to avoid hydration mismatch.
     const stored = sessionStorage.getItem("wizardInput");
     if (!stored) {
-      router.push("/");
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setInput(SAMPLE_PROFILE);
+      setDestDraft(SAMPLE_PROFILE.officeAddress ?? "");
       return;
     }
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setInput(JSON.parse(stored));
-  }, [router]);
+    try {
+      const parsed: UserInput = JSON.parse(stored);
+      setInput(parsed);
+      setDestDraft(parsed.officeAddress ?? "");
+    } catch {
+      setInput(SAMPLE_PROFILE);
+      setDestDraft(SAMPLE_PROFILE.officeAddress ?? "");
+    }
+  }, []);
 
   useEffect(() => {
     fetch("/data/neighborhoods.json")
@@ -77,33 +142,78 @@ export default function ResultsPage() {
       .then(setNeighborhoods);
   }, []);
 
+  const applyDestination = (addr: string | null) => {
+    if (!input) return;
+    const cleaned = addr?.trim() ? addr.trim() : null;
+    const updated: UserInput = {
+      ...input,
+      officeAddress: cleaned,
+      officeDays: cleaned && input.officeDays === 0 ? 3 : input.officeDays,
+    };
+    setInput(updated);
+    setDestDraft(cleaned ?? "");
+    sessionStorage.setItem("wizardInput", JSON.stringify(updated));
+  };
+
+  const toggleHobbyFilter = (hobbyId: HobbyId) => {
+    if (!input) return;
+    const curr = input.hobbies ?? [];
+    const next = curr.includes(hobbyId)
+      ? curr.filter((h) => h !== hobbyId)
+      : [...curr, hobbyId];
+    const updated: UserInput = { ...input, hobbies: next };
+    setInput(updated);
+    sessionStorage.setItem("wizardInput", JSON.stringify(updated));
+  };
+
   useEffect(() => {
     if (!input || neighborhoods.length === 0) return;
 
+    let cancelled = false;
+
     async function scoreAll() {
       setLoading(true);
-      const weights = deriveWeights(input!.sliders, input!.officeDays > 2, input!.budgetPriority, input!.vibeStrength);
+      const hasDest = Boolean(input!.officeAddress?.trim());
+      const weights = deriveWeights(
+        input!.sliders,
+        input!.officeDays > 2 || hasDest,
+        input!.budgetPriority,
+        input!.vibeStrength
+      );
       const tiers = calculateBudgetTiers(input!.monthlyIncome, input!.maxRent);
 
-      let commuteMap = new Map<string, CommuteResult>();
-      if (input!.officeDays > 2 && input!.officeAddress) {
-        const origins = neighborhoods.map((n) => ({
-          id: n.id,
-          lat: n.centroid.lat,
-          lng: n.centroid.lng,
-        }));
-        commuteMap = await fetchCommuteTimes(origins, input!.officeAddress);
+      const plans = new Map<string, MbtaTripPlan>();
+      if (hasDest && input!.officeAddress) {
+        const destCoords = await resolveDestinationCoords(input!.officeAddress);
+        if (destCoords) {
+          for (const n of neighborhoods) {
+            plans.set(
+              n.id,
+              planMbtaTrip(
+                n.centroid.lat,
+                n.centroid.lng,
+                n.busRoutes,
+                destCoords
+              )
+            );
+          }
+        }
       }
+
+      if (cancelled) return;
+      setTripPlans(plans);
 
       const budgetForScoring = tiers.stretched;
 
-      // Score every neighborhood so all of them appear on the map and are
-      // clickable for details. Affordability is enforced later when selecting
-      // the top-3 recommendations.
       const dimensionData = neighborhoods.map((n) => {
-        const perPersonRent = getPerPersonRent(n, input!.roommates, input!.livingArrangement, input!.apartmentSize);
-        const commuteResult = commuteMap.get(n.id);
-        const commuteMinutes = commuteResult?.durationMinutes ?? null;
+        const perPersonRent = getPerPersonRent(
+          n,
+          input!.roommates,
+          input!.livingArrangement,
+          input!.apartmentSize
+        );
+        const plan = plans.get(n.id);
+        const commuteMinutes = plan?.totalMinutes ?? null;
 
         let commuteScore = scoreCommute(commuteMinutes);
         commuteScore = applyMbtaBonus(
@@ -128,13 +238,16 @@ export default function ResultsPage() {
           neighborhood: n,
           scores,
           commuteMinutes,
-          commuteRoute: commuteResult?.routeSummary ?? null,
+          commuteRoute: plan?.routeSummary ?? null,
           perPersonRent,
         };
       });
 
       const allDimensionScores = dimensionData.map((d) => d.scores);
-      const topsisScores = computeMatchScoresTopsis(allDimensionScores, weights);
+      const topsisScores = computeMatchScoresTopsis(
+        allDimensionScores,
+        weights
+      );
 
       const scoredList: ScoredNeighborhood[] = dimensionData.map((d, i) => {
         const overBudget = d.perPersonRent > budgetForScoring;
@@ -152,6 +265,12 @@ export default function ResultsPage() {
           d.neighborhood.lifestyleProfile.urbanVsSuburban
         );
 
+        matchScore = applyHobbyBonus(
+          matchScore,
+          input!.hobbies,
+          d.neighborhood.id
+        );
+
         if (input!.avoidCollegeArea && d.neighborhood.collegeArea) {
           matchScore = matchScore * 0.3;
         }
@@ -160,7 +279,6 @@ export default function ResultsPage() {
           matchScore = matchScore * 0.3;
         }
 
-        // Over-budget neighborhoods are never a valid match — force to 0.
         if (overBudget) matchScore = 0;
 
         return {
@@ -185,7 +303,6 @@ export default function ResultsPage() {
       const usedIds = new Set<string>();
       const top3 = scoredList
         .filter((s) => {
-          // Recommendations must be within budget, even though the map shows all.
           if (s.perPersonRent > budgetForScoring) return false;
           if (usedIds.has(s.neighborhood.id)) return false;
           usedIds.add(s.neighborhood.id);
@@ -195,8 +312,8 @@ export default function ResultsPage() {
 
       const rankLabels: { label: string; color: string; tier: BudgetTier }[] = [
         { label: "Best Match", color: "blue", tier: "balanced" },
-        { label: "Runner Up", color: "green", tier: "balanced" },
-        { label: "Also Great", color: "orange", tier: "balanced" },
+        { label: "Strong Fit", color: "green", tier: "balanced" },
+        { label: "Great Option", color: "orange", tier: "balanced" },
       ];
 
       for (let i = 0; i < top3.length; i++) {
@@ -211,51 +328,40 @@ export default function ResultsPage() {
         });
       }
 
-      for (let i = 1; i < recs.length; i++) {
-        const curr = recs[i].neighborhood;
-        const prev = recs[i - 1].neighborhood;
-        const rentDiff = curr.perPersonRent - prev.perPersonRent;
-        const commuteDiff =
-          (curr.commuteMinutes ?? 0) - (prev.commuteMinutes ?? 0);
-        const parts: string[] = [];
-        if (Math.abs(rentDiff) >= 50) {
-          parts.push(
-            rentDiff > 0
-              ? `+$${rentDiff}/mo rent`
-              : `Save $${Math.abs(rentDiff)}/mo`
-          );
-        }
-        if (Math.abs(commuteDiff) >= 5) {
-          parts.push(
-            commuteDiff > 0
-              ? `+${commuteDiff} min commute`
-              : `${commuteDiff} min commute`
-          );
-        }
-        recs[i].tradeoffVsPrev = parts.length > 0 ? parts.join(", ") : null;
-      }
-
       setRecommendations(recs);
       setLoading(false);
     }
 
     scoreAll();
+    return () => {
+      cancelled = true;
+    };
   }, [input, neighborhoods]);
+
+  const toggleCompare = (id: string) => {
+    setCompareIds((prev) => {
+      if (prev.includes(id)) return prev.filter((x) => x !== id);
+      if (prev.length >= 4) return [...prev.slice(1), id];
+      return [...prev, id];
+    });
+  };
+
+  const extraMatches = useMemo(() => {
+    const topIds = new Set(
+      recommendations.map((r) => r.neighborhood.neighborhood.id)
+    );
+    return scored
+      .filter((s) => !s.overBudget && !topIds.has(s.neighborhood.id))
+      .slice(0, 5);
+  }, [scored, recommendations]);
 
   if (loading) {
     return (
-      <div className="relative min-h-screen bg-black flex items-center justify-center overflow-hidden">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/images/boston-citynight.jpg"
-          alt=""
-          className="absolute inset-0 w-full h-full object-cover z-0 opacity-75"
-        />
-
-        <div className="relative z-10 text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-white mx-auto" />
-          <p className="mt-4 text-white">
-            Finding your perfect neighborhood...
+      <div className="flex-1 flex items-center justify-center py-24">
+        <div className="text-center space-y-2.5">
+          <div className="w-7 h-7 rounded-full border-2 border-[#1B4965] border-t-transparent animate-spin mx-auto" />
+          <p className="text-sm font-medium text-[#5C6166]">
+            Matching 44 Greater Boston neighborhoods…
           </p>
         </div>
       </div>
@@ -266,31 +372,139 @@ export default function ResultsPage() {
     ? scored.find((s) => s.neighborhood.id === selectedId) ?? null
     : null;
 
+  const focusRouteId =
+    hoveredId ||
+    selectedId ||
+    recommendations[0]?.neighborhood.neighborhood.id ||
+    null;
+  const activeTripPlan = focusRouteId
+    ? tripPlans.get(focusRouteId) ?? null
+    : null;
+
   return (
-    <main className="relative min-h-screen bg-black overflow-hidden">
-      {/* Background image */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/images/boston-citynight.jpg"
-        alt=""
-        className="fixed inset-0 w-full h-full object-cover z-0 opacity-75"
-      />
-
-
-      {/* Content */}
-      <div className="relative z-10 max-w-6xl mx-auto">
-        <div className="px-4 py-4 flex items-center justify-between">
-          <h1 className="text-2xl font-bold text-white">Recommended Neighbourhoods</h1>
-          <button
-            onClick={() => router.push("/?step=3")}
-            className="text-white hover:text-white text-sm font-bold border border-white/15 px-4 py-2 rounded-lg transition-all hover:border-white/30 backdrop-blur-sm flex items-center gap-2"
+    <div className="flex-1 flex flex-col">
+      {/* SLIM STICKY FILTER STRIP (Airbnb / StreetEasy Single-Bar Pattern) */}
+      <div className="sticky top-[58px] z-30 bg-white/95 backdrop-blur-md border-b border-[#E8E8E5]">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 py-2.5 flex flex-wrap lg:flex-nowrap items-center justify-between gap-3">
+          {/* Compact Inline Commute Destination Form */}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              applyDestination(destDraft);
+            }}
+            className="flex items-center gap-1.5 w-full lg:w-auto lg:min-w-[360px]"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.573-1.066z" /><circle cx="12" cy="12" r="3" /></svg>
-            Adjust Preferences
-          </button>
-        </div>
+            <div className="relative flex-1">
+              <span className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-[#1D1F21] text-white text-[9px] font-black flex items-center justify-center">
+                T
+              </span>
+              <input
+                type="text"
+                value={destDraft}
+                onChange={(e) => setDestDraft(e.target.value)}
+                placeholder="Office or campus for T route & walk times…"
+                className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-[#F4F4F2] border border-transparent focus:border-[#1B4965] focus:bg-white text-xs font-medium text-[#1D1F21] placeholder:text-[#8A8F94] focus:outline-none"
+              />
+            </div>
+            <button
+              type="submit"
+              className="px-3 py-1.5 rounded-lg bg-[#1B4965] hover:bg-[#13364B] text-white text-xs font-semibold transition-colors whitespace-nowrap"
+            >
+              Route
+            </button>
+            {input?.officeAddress && (
+              <button
+                type="button"
+                onClick={() => applyDestination(null)}
+                className="px-2 py-1.5 text-xs font-medium text-[#5C6166] hover:text-[#1D1F21]"
+              >
+                Clear
+              </button>
+            )}
+          </form>
 
-        <div className="px-4 py-6 space-y-8">
+          {/* Compact Scrollable Quick Destinations & Hobby Pills */}
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-1 min-w-0">
+            {QUICK_SPOTS.slice(0, 4).map((spot) => {
+              const active = input?.officeAddress === spot;
+              return (
+                <button
+                  key={spot}
+                  type="button"
+                  onClick={() => applyDestination(spot)}
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-medium whitespace-nowrap transition-colors flex-shrink-0 ${
+                    active
+                      ? "bg-[#1D1F21] text-white"
+                      : "bg-[#F4F4F2] text-[#5C6166] hover:text-[#1D1F21]"
+                  }`}
+                >
+                  {spot.split(" / ")[0]}
+                </button>
+              );
+            })}
+
+            <span className="h-4 w-[1px] bg-[#E8E8E5] mx-1 flex-shrink-0" />
+
+            {HOBBY_OPTIONS.map((h) => {
+              const active = input?.hobbies?.includes(h.id) ?? false;
+              return (
+                <button
+                  key={h.id}
+                  type="button"
+                  onClick={() => toggleHobbyFilter(h.id)}
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-medium whitespace-nowrap transition-colors flex-shrink-0 ${
+                    active
+                      ? "bg-[#EDF4F8] text-[#1B4965] ring-1 ring-[#1B4965]/40 font-semibold"
+                      : "bg-[#F4F4F2] text-[#5C6166] hover:text-[#1D1F21]"
+                  }`}
+                >
+                  {h.label.split(" & ")[0]}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Right Criteria Summary + Edit */}
+          <div className="hidden xl:flex items-center gap-2 flex-shrink-0">
+            {input && (
+              <span className="text-xs font-medium text-[#5C6166]">
+                ≤${input.maxRent.toLocaleString()}/mo ·{" "}
+                {ARRANGEMENT_SHORT[input.livingArrangement]}
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={() => router.push("/?step=0")}
+              className="px-3 py-1.5 rounded-lg border border-[#E8E8E5] hover:border-[#1D1F21] text-xs font-semibold text-[#1D1F21] transition-colors"
+            >
+              Filters
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* MAIN SPLIT-SCREEN: Left 2-Column Photo Stream + Right Sticky Desaturated T-Map */}
+      <main className="flex-1 w-full max-w-[1440px] mx-auto lg:grid lg:grid-cols-12">
+        {/* LEFT 58% (7 cols): Breathable 2-Column Unobstructed Photo Grid */}
+        <div className="lg:col-span-7 px-4 sm:px-8 py-6 pb-20 space-y-6">
+          <div className="flex items-baseline justify-between gap-3">
+            <div>
+              <h1 className="text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#1D1F21]">
+                Top neighborhoods for your criteria
+              </h1>
+              <p className="text-xs sm:text-[13px] text-[#5C6166] mt-0.5">
+                Click any neighborhood for step-by-step T transfers, all nearby
+                markets &amp; studios, and landlord notes.
+              </p>
+            </div>
+            <Link
+              href="/dashboard"
+              className="text-xs font-semibold text-[#1B4965] hover:underline whitespace-nowrap flex-shrink-0"
+            >
+              All 44 areas →
+            </Link>
+          </div>
+
           {input && recommendations.length > 0 && (
             <RecommendationOverview
               recommendations={recommendations}
@@ -298,32 +512,21 @@ export default function ResultsPage() {
             />
           )}
 
-          {input && (
-            <RecommendationCards
-              recommendations={recommendations}
-              onSelect={(id) => setSelectedId(id)}
-              livingArrangement={input.livingArrangement}
-            />
-          )}
-
-          <NeighborhoodMap
-            recommendations={recommendations}
-            allNeighborhoods={scored}
-            selectedId={selectedId}
-            onSelect={setSelectedId}
-            officeAddress={input?.officeAddress ?? null}
-          />
-
-          <NewsPanel />
-
-          <div ref={profileRef} />
-          {selectedNeighborhood && input && (
-            <NeighborhoodProfile
-              scored={selectedNeighborhood}
-              userInput={input}
-              monthlyIncome={input.monthlyIncome}
-              onClose={() => setSelectedId(null)}
-            />
+          {/* Compare Notice / Table */}
+          {compareIds.length === 1 && (
+            <div className="px-3.5 py-2 rounded-lg bg-[#EDF4F8] text-xs font-medium text-[#1D1F21] flex items-center justify-between">
+              <span>
+                1 neighborhood saved — select <strong>+ Compare</strong> on one
+                more card to compare side by side.
+              </span>
+              <button
+                type="button"
+                onClick={() => setCompareIds([])}
+                className="text-[#1B4965] font-semibold ml-3 hover:underline"
+              >
+                Cancel
+              </button>
+            </div>
           )}
 
           {compareIds.length >= 2 && input && (
@@ -335,11 +538,85 @@ export default function ResultsPage() {
               onRemove={(id) =>
                 setCompareIds((prev) => prev.filter((x) => x !== id))
               }
+              onClear={() => setCompareIds([])}
             />
           )}
+
+          {/* Harmonious 2-Column Unobstructed 4:3 Photo Grid */}
+          {input && (
+            <RecommendationCards
+              recommendations={recommendations}
+              extraMatches={extraMatches}
+              tripPlans={tripPlans}
+              selectedHobbies={input.hobbies ?? []}
+              selectedId={selectedId}
+              compareIds={compareIds}
+              onToggleCompare={toggleCompare}
+              onHover={setHoveredId}
+              onSelect={(id) => router.push(`/neighborhood/${id}`)}
+              livingArrangement={input.livingArrangement}
+            />
+          )}
+
+          {/* Mobile Map Placement */}
+          <div className="lg:hidden h-[400px] rounded-2xl overflow-hidden border border-[#E8E8E5]">
+            <NeighborhoodMap
+              recommendations={recommendations}
+              allNeighborhoods={scored}
+              selectedId={selectedId}
+              hoveredId={hoveredId}
+              onSelect={(id) => router.push(`/neighborhood/${id}`)}
+              activeTripPlan={activeTripPlan}
+            />
+          </div>
+
+          <NewsPanel />
         </div>
-      </div>
+
+        {/* RIGHT 42% (5 cols): Sticky Full-Height Desaturated Architectural T-Map */}
+        <aside className="hidden lg:block lg:col-span-5 border-l border-[#E8E8E5]">
+          <div className="sticky top-[109px] h-[calc(100vh-109px)]">
+            <NeighborhoodMap
+              recommendations={recommendations}
+              allNeighborhoods={scored}
+              selectedId={selectedId}
+              hoveredId={hoveredId}
+              onSelect={(id) => router.push(`/neighborhood/${id}`)}
+              activeTripPlan={activeTripPlan}
+            />
+          </div>
+        </aside>
+      </main>
+
+      {/* SLIDE-OVER NEIGHBORHOOD DETAIL DRAWER (Progressive Disclosure) */}
+      <AnimatePresence>
+        {selectedNeighborhood && input && (
+          <NeighborhoodProfile
+            key={selectedNeighborhood.neighborhood.id}
+            scored={selectedNeighborhood}
+            tripPlan={
+              tripPlans.get(selectedNeighborhood.neighborhood.id) ?? null
+            }
+            userInput={input}
+            monthlyIncome={input.monthlyIncome}
+            isComparing={compareIds.includes(
+              selectedNeighborhood.neighborhood.id
+            )}
+            onToggleCompare={toggleCompare}
+            onClose={() => setSelectedId(null)}
+          />
+        )}
+      </AnimatePresence>
+
       <ChatPanel userInput={input} recommendations={recommendations} />
-    </main>
+    </div>
+  );
+}
+
+export default function ResultsPage() {
+  return (
+    <Suspense>
+      <ResultsInner />
+    </Suspense>
   );
 }

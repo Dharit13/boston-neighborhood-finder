@@ -6,76 +6,130 @@ interface Props {
   onChange: (partial: Partial<UserInput>) => void;
 }
 
-const AGE_OPTIONS: { value: AgeGroup; label: string }[] = [
-  { value: "21-25", label: "21-25" },
-  { value: "26-29", label: "26-29" },
-  { value: "30-35", label: "30-35" },
-  { value: "36-40", label: "36-40" },
+const AGE_OPTIONS: { value: AgeGroup; label: string; tag: string }[] = [
+  { value: "21-25", label: "21–25", tag: "Grad / First role" },
+  { value: "26-29", label: "26–29", tag: "Late twenties" },
+  { value: "30-35", label: "30–35", tag: "Early thirties" },
+  { value: "36-40", label: "36–40", tag: "Longer-term roots" },
 ];
+
+const INCOME_PRESETS = [4500, 6500, 9000, 13000];
 
 export default function StepAboutYou({ input, onChange }: Props) {
   const incomeError = validateMonthlyIncome(input.monthlyIncome);
+  const sliderVal = Math.min(
+    20000,
+    Math.max(2000, input.monthlyIncome || 6500)
+  );
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-white tracking-tight">
-          About You
+        <h2 className="text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#1D1F21]">
+          Start with your baseline
         </h2>
-        <p className="text-white text-sm mt-1">
-          The basics so we can find the right fit.
+        <p className="text-sm text-[#5C6166] mt-1">
+          Matches neighborhood demographics and keeps monthly rent within a
+          comfortable share of take-home pay.
         </p>
       </div>
 
       <div>
-        <label className="block text-xs font-semibold text-white uppercase tracking-widest mb-2">
-          Age Group
+        <label className="block text-xs font-semibold text-[#5C6166] mb-2">
+          Age group
         </label>
-        <div className="flex flex-wrap gap-2">
-          {AGE_OPTIONS.map((opt) => (
-            <button
-              key={opt.value}
-              onClick={() => onChange({ ageGroup: opt.value })}
-              className={`px-5 py-2.5 rounded-lg text-sm font-medium transition-all ${
-                input.ageGroup === opt.value
-                  ? "bg-white text-black"
-                  : "border border-white/15 text-white hover:text-white hover:border-white/30"
-              }`}
-            >
-              {opt.label}
-            </button>
-          ))}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          {AGE_OPTIONS.map((opt) => {
+            const active = input.ageGroup === opt.value;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() => onChange({ ageGroup: opt.value })}
+                className={`p-3.5 rounded-xl border text-left transition-all ${
+                  active
+                    ? "border-[#1B4965] bg-[#EDF4F8] ring-1 ring-[#1B4965]"
+                    : "border-[#E8E8E5] bg-white hover:border-[#C5C7C9]"
+                }`}
+              >
+                <div className="text-base font-bold text-[#1D1F21]">
+                  {opt.label}
+                </div>
+                <div className="text-xs text-[#5C6166] mt-0.5">{opt.tag}</div>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      <div>
-        <label className="block text-xs font-semibold text-white uppercase tracking-widest mb-2">
-          Monthly Household Income (after tax)
-        </label>
-        <div className="relative">
-          <span className="absolute left-4 top-3 text-white pointer-events-none">$</span>
-          <input
-            type="text"
-            inputMode="numeric"
-            pattern="[0-9]*"
-            value={input.monthlyIncome ? input.monthlyIncome.toLocaleString() : ""}
-            onChange={(e) =>
-              onChange({ monthlyIncome: parseMoneyInput(e.target.value) })
-            }
-            placeholder="5,000"
-            aria-invalid={incomeError !== null}
-            className={`w-full pl-8 pr-4 py-3 rounded-lg bg-white/5 border text-white placeholder:text-white/50 focus:outline-none focus:ring-1 transition-all ${
-              incomeError
-                ? "border-red-400 focus:border-red-400 focus:ring-red-400/50"
-                : "border-white/15 focus:border-white/40 focus:ring-white/20"
-            }`}
-          />
+      <div className="rounded-xl bg-white border border-[#E8E8E5] p-5 space-y-4">
+        <div className="flex items-baseline justify-between gap-2">
+          <label
+            htmlFor="monthly-income"
+            className="text-xs font-semibold text-[#5C6166]"
+          >
+            Monthly take-home pay (after tax)
+          </label>
+          <span className="font-mono text-2xl font-semibold text-[#1D1F21]">
+            ${(input.monthlyIncome || 0).toLocaleString()}
+            <span className="text-xs font-normal text-[#8A8F94]">/mo</span>
+          </span>
         </div>
-        {incomeError && (
-          <p className="mt-1.5 text-xs text-red-300">{incomeError}</p>
+
+        <input
+          type="range"
+          min={2000}
+          max={20000}
+          step={250}
+          value={sliderVal}
+          onChange={(e) => onChange({ monthlyIncome: Number(e.target.value) })}
+          aria-label="Monthly take-home income slider"
+          className="w-full consumer-slider"
+        />
+
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div className="flex flex-wrap gap-1.5">
+            {INCOME_PRESETS.map((preset) => (
+              <button
+                key={preset}
+                type="button"
+                onClick={() => onChange({ monthlyIncome: preset })}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                  input.monthlyIncome === preset
+                    ? "bg-[#1B4965] text-white"
+                    : "bg-[#F4F4F2] text-[#5C6166] hover:text-[#1D1F21]"
+                }`}
+              >
+                ${(preset / 1000).toFixed(preset % 1000 === 0 ? 0 : 1)}k
+              </button>
+            ))}
+          </div>
+
+          <div className="relative w-36">
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-[#8A8F94]">
+              $
+            </span>
+            <input
+              id="monthly-income"
+              type="text"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              value={
+                input.monthlyIncome ? input.monthlyIncome.toLocaleString() : ""
+              }
+              onChange={(e) =>
+                onChange({ monthlyIncome: parseMoneyInput(e.target.value) })
+              }
+              placeholder="6,500"
+              className="w-full pl-6 pr-3 py-1.5 rounded-lg bg-[#F4F4F2] border border-[#E8E8E5] font-mono text-xs font-semibold text-[#1D1F21] focus:outline-none focus:border-[#1B4965] focus:bg-white"
+            />
+          </div>
+        </div>
+
+        {incomeError && input.monthlyIncome > 0 && (
+          <p className="text-xs font-semibold text-[#B42318]">{incomeError}</p>
         )}
       </div>
-
     </div>
   );
 }

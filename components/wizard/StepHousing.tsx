@@ -14,35 +14,28 @@ const ARRANGEMENT_OPTIONS: {
 }[] = [
   {
     value: "alone",
-    label: "Single",
-    description: "Studio, 1BR, or 2BR, just you",
+    label: "Solo apartment",
+    description: "Studio, 1BR, or 2BR on your own",
   },
   {
     value: "couple",
-    label: "With Partner",
-    description: "Sharing a bedroom as a couple",
+    label: "With partner",
+    description: "Splitting a 1BR or 2BR together",
   },
   {
     value: "own-room",
-    label: "Roommates (own room)",
-    description: "Each person gets their own bedroom",
+    label: "Roommate · Own bedroom",
+    description: "Splitting a 2BR with private rooms",
   },
   {
     value: "shared-room",
-    label: "Roommates (shared room)",
-    description: "Sharing a bedroom to save on rent",
+    label: "Shared bedroom",
+    description: "Lowest monthly rent split",
   },
 ];
 
-// The neighborhood dataset only carries studio/1BR/2BR rents, so every
-// roommate config must fit inside a 2BR:
-//   • own-room    → 1 roommate (2BR, each person has their own room)
-//   • shared-room → 1 roommate (1BR, one shared bedroom)
-//                 → 3 roommates (2BR, two pairs sharing rooms)
-// "2 roommates" (which implied a 3BR own-room) was removed because the
-// dataset can't price a 3BR unit.
 const ROOMMATE_OPTIONS_OWN_ROOM = [
-  { value: 1, label: "1 roommate (2 people, 2BR)" },
+  { value: 1, label: "1 roommate (2 people in a 2BR)" },
 ];
 const ROOMMATE_OPTIONS_SHARED_ROOM = [
   { value: 1, label: "1 roommate (2 people, 1BR shared)" },
@@ -65,184 +58,199 @@ export default function StepHousing({ input, onChange }: Props) {
     arrangement: UserInput["livingArrangement"]
   ) => {
     if (arrangement === "alone") {
-      // Single can pick studio / 1BR / 2BR — keep whatever they had.
-      onChange({
-        livingArrangement: arrangement,
-        roommates: 0,
-      });
+      onChange({ livingArrangement: arrangement, roommates: 0 });
     } else if (arrangement === "couple") {
       onChange({
         livingArrangement: arrangement,
         roommates: 1,
-        apartmentSize: input.apartmentSize === "studio" ? "1br" : input.apartmentSize,
+        apartmentSize:
+          input.apartmentSize === "studio" ? "1br" : input.apartmentSize,
       });
     } else if (arrangement === "own-room") {
-      // own-room caps at 1 roommate (2BR) because we don't have 3BR data.
       onChange({ livingArrangement: arrangement, roommates: 1 });
     } else {
-      // shared-room: keep current pick if it's still valid (1 or 3), else 1.
       const nextRoommates = input.roommates === 3 ? 3 : 1;
       onChange({ livingArrangement: arrangement, roommates: nextRoommates });
     }
   };
 
+  const rentSharePct =
+    input.monthlyIncome > 0 && input.maxRent > 0
+      ? Math.round((input.maxRent / input.monthlyIncome) * 100)
+      : null;
+
+  const maxSlider = Math.max(
+    2500,
+    Math.min(6000, input.monthlyIncome || 5000)
+  );
+  const sliderVal = Math.min(maxSlider, Math.max(800, input.maxRent || 2400));
+
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-2xl font-bold text-white tracking-tight">
-          Housing
+        <h2 className="text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#1D1F21]">
+          Apartment &amp; monthly rent
         </h2>
-        <p className="text-white text-sm mt-1">
-          How you plan to live and what you can spend.
+        <p className="text-sm text-[#5C6166] mt-1">
+          Splitting a 2BR often opens up walkable central neighborhoods that run
+          $3,800+ solo.
         </p>
       </div>
 
-      <div>
-        <label className="block text-xs font-semibold text-white uppercase tracking-widest mb-2">
-          Living Arrangement
-        </label>
-        <div className="grid grid-cols-2 gap-3">
-          {ARRANGEMENT_OPTIONS.map((opt) => (
+      <div className="grid grid-cols-2 gap-2.5">
+        {ARRANGEMENT_OPTIONS.map((opt) => {
+          const active = input.livingArrangement === opt.value;
+          return (
             <button
               key={opt.value}
+              type="button"
               onClick={() => handleArrangementChange(opt.value)}
-              className={`text-left py-3 px-4 rounded-lg transition-all ${
-                input.livingArrangement === opt.value
-                  ? "bg-white text-black"
-                  : "border border-white/15 text-white hover:text-white hover:border-white/30"
+              className={`text-left p-3.5 rounded-xl border transition-all ${
+                active
+                  ? "border-[#1B4965] bg-[#EDF4F8] ring-1 ring-[#1B4965]"
+                  : "border-[#E8E8E5] bg-white hover:border-[#C5C7C9]"
               }`}
             >
-              <div
-                className={`text-sm font-semibold ${
-                  input.livingArrangement === opt.value
-                    ? "text-black"
-                    : "text-white"
-                }`}
-              >
+              <div className="text-sm font-semibold text-[#1D1F21]">
                 {opt.label}
               </div>
-              <div
-                className={`text-xs mt-0.5 ${
-                  input.livingArrangement === opt.value
-                    ? "text-black/60"
-                    : "text-white"
-                }`}
-              >
+              <div className="text-xs text-[#5C6166] mt-0.5 leading-snug">
                 {opt.description}
               </div>
             </button>
-          ))}
-        </div>
+          );
+        })}
       </div>
 
       {input.livingArrangement === "alone" && (
-        <div>
-          <label className="block text-xs font-semibold text-white uppercase tracking-widest mb-2">
-            Apartment Size
-          </label>
-          <div className="grid grid-cols-3 gap-2">
-            {([
+        <div className="flex items-center gap-1 p-1 rounded-lg bg-[#EAEAE6]">
+          {(
+            [
               { value: "studio" as const, label: "Studio" },
               { value: "1br" as const, label: "1 Bedroom" },
               { value: "2br" as const, label: "2 Bedroom" },
-            ]).map((opt) => (
-              <button
-                key={opt.value}
-                onClick={() => onChange({ apartmentSize: opt.value })}
-                className={`py-2.5 px-4 rounded-lg text-center text-sm font-medium transition-all ${
-                  input.apartmentSize === opt.value
-                    ? "bg-white text-black"
-                    : "border border-white/15 text-white hover:text-white hover:border-white/30"
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
+            ] as const
+          ).map((opt) => (
+            <button
+              key={opt.value}
+              type="button"
+              onClick={() => onChange({ apartmentSize: opt.value })}
+              className={`flex-1 py-2 rounded-md text-xs font-semibold transition-all ${
+                input.apartmentSize === opt.value
+                  ? "bg-white text-[#1D1F21] shadow-xs"
+                  : "text-[#5C6166] hover:text-[#1D1F21]"
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
         </div>
       )}
 
       {input.livingArrangement === "couple" && (
-        <div>
-          <label className="block text-xs font-semibold text-white uppercase tracking-widest mb-2">
-            Apartment Size
-          </label>
-          <div className="grid grid-cols-2 gap-2">
-            {([
+        <div className="flex items-center gap-1 p-1 rounded-lg bg-[#EAEAE6]">
+          {(
+            [
               { value: "1br" as const, label: "1 Bedroom" },
               { value: "2br" as const, label: "2 Bedroom" },
-            ]).map((opt) => (
-              <button
-                key={opt.value}
-                onClick={() => onChange({ apartmentSize: opt.value })}
-                className={`py-2.5 px-4 rounded-lg text-center text-sm font-medium transition-all ${
-                  input.apartmentSize === opt.value
-                    ? "bg-white text-black"
-                    : "border border-white/15 text-white hover:text-white hover:border-white/30"
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
+            ] as const
+          ).map((opt) => (
+            <button
+              key={opt.value}
+              type="button"
+              onClick={() => onChange({ apartmentSize: opt.value })}
+              className={`flex-1 py-2 rounded-md text-xs font-semibold transition-all ${
+                input.apartmentSize === opt.value
+                  ? "bg-white text-[#1D1F21] shadow-xs"
+                  : "text-[#5C6166] hover:text-[#1D1F21]"
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
         </div>
       )}
 
-      {showRoommates && (
-        <div>
-          <label className="block text-xs font-semibold text-white uppercase tracking-widest mb-2">
-            How many roommates?
-          </label>
-          <div className="grid grid-cols-1 gap-2">
-            {roommateOptions.map((opt) => (
-              <button
-                key={opt.value}
-                onClick={() => onChange({ roommates: opt.value })}
-                className={`py-2.5 px-4 rounded-lg text-center text-sm font-medium transition-all ${
-                  input.roommates === opt.value
-                    ? "bg-white text-black"
-                    : "border border-white/15 text-white hover:text-white hover:border-white/30"
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
+      {showRoommates && roommateOptions.length > 1 && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          {roommateOptions.map((opt) => (
+            <button
+              key={opt.value}
+              type="button"
+              onClick={() => onChange({ roommates: opt.value })}
+              className={`py-2.5 px-3.5 rounded-lg text-xs font-semibold border transition-all ${
+                input.roommates === opt.value
+                  ? "border-[#1B4965] bg-[#EDF4F8] text-[#1D1F21] ring-1 ring-[#1B4965]"
+                  : "border-[#E8E8E5] bg-white text-[#5C6166]"
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
         </div>
       )}
 
-      <div>
-        <label className="block text-xs font-semibold text-white uppercase tracking-widest mb-2">
-          {input.livingArrangement === "own-room" ||
-          input.livingArrangement === "shared-room"
-            ? "Monthly rent you'd pay (your share)"
-            : "Monthly rent you'd pay"}
-        </label>
-        <div className="relative">
-          <span className="absolute left-4 top-3 text-white pointer-events-none">$</span>
-          <input
-            type="text"
-            inputMode="numeric"
-            pattern="[0-9]*"
-            value={input.maxRent ? input.maxRent.toLocaleString() : ""}
-            onChange={(e) =>
-              onChange({ maxRent: parseMoneyInput(e.target.value) })
-            }
-            placeholder="2,500"
-            aria-invalid={rentError !== null}
-            className={`w-full pl-8 pr-4 py-3 rounded-lg bg-white/5 border text-white placeholder:text-white/50 focus:outline-none focus:ring-1 transition-all ${
-              rentError
-                ? "border-red-400 focus:border-red-400 focus:ring-red-400/50"
-                : "border-white/15 focus:border-white/40 focus:ring-white/20"
-            }`}
-          />
+      <div className="rounded-xl bg-white border border-[#E8E8E5] p-4 sm:p-5 space-y-3.5">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <label
+              htmlFor="max-rent"
+              className="text-xs font-semibold text-[#5C6166] block"
+            >
+              {showRoommates ? "Your monthly share" : "Target max rent"}
+            </label>
+            {rentSharePct !== null && !rentError && (
+              <span
+                className={`inline-block text-[11px] font-semibold mt-0.5 ${
+                  rentSharePct <= 35
+                    ? "text-[#1B4965]"
+                    : rentSharePct <= 50
+                    ? "text-amber-700"
+                    : "text-[#B42318]"
+                }`}
+              >
+                {rentSharePct <= 35
+                  ? `Comfortable · ${rentSharePct}% of take-home`
+                  : `${rentSharePct}% of take-home pay`}
+              </span>
+            )}
+          </div>
+
+          <div className="relative w-32">
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 font-mono text-sm font-medium text-[#8A8F94]">
+              $
+            </span>
+            <input
+              id="max-rent"
+              type="text"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              value={input.maxRent ? input.maxRent.toLocaleString() : ""}
+              onChange={(e) =>
+                onChange({ maxRent: parseMoneyInput(e.target.value) })
+              }
+              placeholder="2,500"
+              className="w-full pl-7 pr-3 py-1.5 rounded-lg bg-[#F4F4F2] border border-[#E8E8E5] font-mono text-base font-semibold text-[#1D1F21] text-right focus:outline-none focus:border-[#1B4965] focus:bg-white"
+            />
+          </div>
         </div>
-        {rentError && (
-          <p className="mt-1.5 text-xs text-red-300">{rentError}</p>
+
+        <input
+          type="range"
+          min={800}
+          max={maxSlider}
+          step={50}
+          value={sliderVal}
+          onChange={(e) => onChange({ maxRent: Number(e.target.value) })}
+          aria-label="Target monthly rent slider"
+          className="w-full consumer-slider"
+        />
+
+        {rentError && input.maxRent > 0 && (
+          <p className="text-xs font-semibold text-[#B42318]">{rentError}</p>
         )}
       </div>
 
-      {/* Budget Priority — merged with tier display */}
       <BudgetSelector
         monthlyIncome={input.monthlyIncome}
         maxRent={input.maxRent}
