@@ -1,0 +1,968 @@
+{
+  ".github/workflows/ci.yml": {
+    "mtime": 1797010710.7871616,
+    "seen": 1797011296.95304,
+    "ast_hash": "225f297ffae2ea9043091739205eeb8d",
+    "semantic_hash": ""
+  },
+  "__tests__/auth.test.ts": {
+    "mtime": 1797010710.7888157,
+    "seen": 1797011296.953043,
+    "ast_hash": "a92bf10399266872d13372416538787d",
+    "semantic_hash": ""
+  },
+  "__tests__/budget.test.ts": {
+    "mtime": 1797010710.7888975,
+    "seen": 1797011296.953044,
+    "ast_hash": "105ce9df480f42e3f3225cc23196fdd0",
+    "semantic_hash": ""
+  },
+  "__tests__/chatPrompt.test.ts": {
+    "mtime": 1797010710.7889724,
+    "seen": 1797011296.953045,
+    "ast_hash": "3edf8691e27cc591025339427a19380d",
+    "semantic_hash": ""
+  },
+  "__tests__/dashboardData.test.ts": {
+    "mtime": 1797010710.78911,
+    "seen": 1797011296.953045,
+    "ast_hash": "7e63d9864dd8936c5b522aeed4c7ad83",
+    "semantic_hash": ""
+  },
+  "__tests__/mbtaAlerts.test.ts": {
+    "mtime": 1797010710.7892094,
+    "seen": 1797011296.953046,
+    "ast_hash": "d6b78fbaf5440b8a5a4f00a2c37cfe55",
+    "semantic_hash": ""
+  },
+  "__tests__/neighborhoods.test.ts": {
+    "mtime": 1797010710.7892916,
+    "seen": 1797011296.953047,
+    "ast_hash": "c08eee2a8dcc456a1b53a2fcae49415f",
+    "semantic_hash": ""
+  },
+  "__tests__/news.test.ts": {
+    "mtime": 1797010710.7893667,
+    "seen": 1797011296.953048,
+    "ast_hash": "c925323acb223873d924f80cd5a7cf2b",
+    "semantic_hash": ""
+  },
+  "__tests__/rateLimit.test.ts": {
+    "mtime": 1797010710.789501,
+    "seen": 1797011296.9530492,
+    "ast_hash": "570007815c319fa4853ac6000d538077",
+    "semantic_hash": ""
+  },
+  "__tests__/scoring.test.ts": {
+    "mtime": 1797010710.78961,
+    "seen": 1797011296.9530492,
+    "ast_hash": "845c7dec03e1d4ee76d080ca934f3fe1",
+    "semantic_hash": ""
+  },
+  "__tests__/userCount.test.ts": {
+    "mtime": 1797010710.7897308,
+    "seen": 1797011296.9530501,
+    "ast_hash": "0950056df5f87e294df2486a09307051",
+    "semantic_hash": ""
+  },
+  "__tests__/validation.test.ts": {
+    "mtime": 1797010710.7898078,
+    "seen": 1797011296.9530509,
+    "ast_hash": "e69eea3cd739a6a7e129032bf5df21fc",
+    "semantic_hash": ""
+  },
+  "__tests__/weights.test.ts": {
+    "mtime": 1797010710.7899606,
+    "seen": 1797011296.9530509,
+    "ast_hash": "b9ccc431bab1f16ed83060107f104ff6",
+    "semantic_hash": ""
+  },
+  "app/api/ai-overview/route.ts": {
+    "mtime": 1797010710.7902882,
+    "seen": 1797011296.9530509,
+    "ast_hash": "52ba35d4df1598f0cfca40672f89e0de",
+    "semantic_hash": ""
+  },
+  "app/api/ai-summary/route.ts": {
+    "mtime": 1797010710.7904534,
+    "seen": 1797011296.9530518,
+    "ast_hash": "6d5e8a6d0fcee522843c7820264bcf66",
+    "semantic_hash": ""
+  },
+  "app/api/chat/route.ts": {
+    "mtime": 1797010710.7906065,
+    "seen": 1797011296.9530518,
+    "ast_hash": "da436b405b431e031d3e4e440b3c0e79",
+    "semantic_hash": ""
+  },
+  "app/api/commute/route.ts": {
+    "mtime": 1797010710.7907534,
+    "seen": 1797011296.953053,
+    "ast_hash": "70f616c8fb9077304803068c4817efbe",
+    "semantic_hash": ""
+  },
+  "app/api/mbta-alerts/route.ts": {
+    "mtime": 1797010710.7909229,
+    "seen": 1797011296.953053,
+    "ast_hash": "be64ae00541f0d90ef1153d6a348c1ba",
+    "semantic_hash": ""
+  },
+  "app/api/news/route.ts": {
+    "mtime": 1797010710.7910535,
+    "seen": 1797011296.953054,
+    "ast_hash": "a92fbec835ef86ab3164346809dfc5c2",
+    "semantic_hash": ""
+  },
+  "app/auth/callback/route.ts": {
+    "mtime": 1797010710.791251,
+    "seen": 1797011296.953054,
+    "ast_hash": "697de64d93b77bd534b2831d5ab598dd",
+    "semantic_hash": ""
+  },
+  "app/dashboard/page.tsx": {
+    "mtime": 1797106118.4911625,
+    "seen": 1797106161.610371,
+    "ast_hash": "a2e20e3e407da2c3a9792d5d74f717ff",
+    "semantic_hash": ""
+  },
+  "app/layout.tsx": {
+    "mtime": 1797105641.7600522,
+    "seen": 1797106161.610371,
+    "ast_hash": "6be2e2d18746e9c75987a104db24b150",
+    "semantic_hash": ""
+  },
+  "app/page.tsx": {
+    "mtime": 1797010710.7917848,
+    "seen": 1797011296.953056,
+    "ast_hash": "fb5a411427f88d4b16f363ab968f93e5",
+    "semantic_hash": ""
+  },
+  "app/results/page.tsx": {
+    "mtime": 1797106149.3046105,
+    "seen": 1797106161.610393,
+    "ast_hash": "a49bc68845374d21899f07d4bde17e92",
+    "semantic_hash": ""
+  },
+  "app/sign-in/SignInButtons.tsx": {
+    "mtime": 1797013629.749329,
+    "seen": 1797013652.41536,
+    "ast_hash": "48d353e28f3e923c784f0e38a7ab6c41",
+    "semantic_hash": ""
+  },
+  "app/sign-in/UserCount.tsx": {
+    "mtime": 1797013629.7618146,
+    "seen": 1797013652.41536,
+    "ast_hash": "403bba4506b0b5f456b39ecf8eb7dbd6",
+    "semantic_hash": ""
+  },
+  "app/sign-in/page.tsx": {
+    "mtime": 1797087426.4334571,
+    "seen": 1797087445.4655879,
+    "ast_hash": "4b5d9079ba4890b86c5905af601d2980",
+    "semantic_hash": ""
+  },
+  "components/UserMenu.tsx": {
+    "mtime": 1797105641.7862506,
+    "seen": 1797106161.610461,
+    "ast_hash": "8b0c4fa30e71a95e8d265e4c101a81a3",
+    "semantic_hash": ""
+  },
+  "components/hooks/use-debounced-dimensions.ts": {
+    "mtime": 1797010710.7926915,
+    "seen": 1797011296.953059,
+    "ast_hash": "fbedc45d5daa9d7099c814a79e9fd926",
+    "semantic_hash": ""
+  },
+  "components/results/ChatPanel.tsx": {
+    "mtime": 1797087426.4212608,
+    "seen": 1797087445.465621,
+    "ast_hash": "f18ab63c7b373000194611d91d279926",
+    "semantic_hash": ""
+  },
+  "components/results/CompareView.tsx": {
+    "mtime": 1797087426.3737643,
+    "seen": 1797087445.465622,
+    "ast_hash": "3196bff8f2788db2cdb300e1133d71d4",
+    "semantic_hash": ""
+  },
+  "components/results/MbtaAlertsPanel.tsx": {
+    "mtime": 1797106118.5544593,
+    "seen": 1797106161.61054,
+    "ast_hash": "287509e6ac7011a5906c1174b4f3012f",
+    "semantic_hash": ""
+  },
+  "components/results/NeighborhoodMap.tsx": {
+    "mtime": 1797106118.5411832,
+    "seen": 1797106161.610541,
+    "ast_hash": "75d37a318f3c89bded6712d42ea70983",
+    "semantic_hash": ""
+  },
+  "components/results/NeighborhoodProfile.tsx": {
+    "mtime": 1797087337.8598602,
+    "seen": 1797087445.465624,
+    "ast_hash": "558dcaf6126c62b0b9e2af9276509141",
+    "semantic_hash": ""
+  },
+  "components/results/NewsPanel.tsx": {
+    "mtime": 1797087426.4099634,
+    "seen": 1797087445.465625,
+    "ast_hash": "770a2d2280db93f28938b2bbcc82469f",
+    "semantic_hash": ""
+  },
+  "components/results/RecommendationCards.tsx": {
+    "mtime": 1797106118.5082564,
+    "seen": 1797106161.610587,
+    "ast_hash": "889bf27b7c2f88be07af4603af8c0be7",
+    "semantic_hash": ""
+  },
+  "components/results/RecommendationOverview.tsx": {
+    "mtime": 1797087426.3847291,
+    "seen": 1797087445.465626,
+    "ast_hash": "367d7a74310cf88efb2ad8090f58428d",
+    "semantic_hash": ""
+  },
+  "components/results/useAiErrorState.ts": {
+    "mtime": 1797010710.7936935,
+    "seen": 1797011296.953063,
+    "ast_hash": "87a9f4f48ec24d21d909eba6b8617fae",
+    "semantic_hash": ""
+  },
+  "components/ui/BudgetSelector.tsx": {
+    "mtime": 1797087200.1822104,
+    "seen": 1797087445.4656582,
+    "ast_hash": "c42f6b67f1fb1f93a928fa717e959792",
+    "semantic_hash": ""
+  },
+  "components/ui/TradeoffSlider.tsx": {
+    "mtime": 1797013305.4060154,
+    "seen": 1797013652.415416,
+    "ast_hash": "d00f2d3424fb562869f0d64fb0c67ebd",
+    "semantic_hash": ""
+  },
+  "components/wizard/StepAboutYou.tsx": {
+    "mtime": 1797087200.159091,
+    "seen": 1797087445.4656892,
+    "ast_hash": "760fdc6da9d284848d85e5231a7940b3",
+    "semantic_hash": ""
+  },
+  "components/wizard/StepCommute.tsx": {
+    "mtime": 1797106118.5717342,
+    "seen": 1797106161.610702,
+    "ast_hash": "b7016b7fd5f13fa4827bc6d6076756b9",
+    "semantic_hash": ""
+  },
+  "components/wizard/StepHousing.tsx": {
+    "mtime": 1797087200.1735919,
+    "seen": 1797087445.4656909,
+    "ast_hash": "6150e02969dfd4cb89608b1ab50cbdb6",
+    "semantic_hash": ""
+  },
+  "components/wizard/StepPreferences.tsx": {
+    "mtime": 1797087200.1995633,
+    "seen": 1797087445.4656909,
+    "ast_hash": "836c49e046d10dbf8b9d028dd2148eb5",
+    "semantic_hash": ""
+  },
+  "components/wizard/WizardContainer.tsx": {
+    "mtime": 1797087453.2095342,
+    "seen": 1797087454.363512,
+    "ast_hash": "d36cd94117cd859e0e8a97c888914fbb",
+    "semantic_hash": ""
+  },
+  "eslint.config.mjs": {
+    "mtime": 1797010710.7956297,
+    "seen": 1797011296.953067,
+    "ast_hash": "dfa1f5f6a7037bf39dc510f30b180002",
+    "semantic_hash": ""
+  },
+  "hooks/use-screen-size.ts": {
+    "mtime": 1797010710.79574,
+    "seen": 1797011296.953067,
+    "ast_hash": "f4a4c92123fd451d86333c86f070e514",
+    "semantic_hash": ""
+  },
+  "jest.config.mjs": {
+    "mtime": 1797010710.7958188,
+    "seen": 1797011296.953068,
+    "ast_hash": "b9098cca55f70dd7e69f62b05366f260",
+    "semantic_hash": ""
+  },
+  "jest.setup.ts": {
+    "mtime": 1797010710.7958918,
+    "seen": 1797011296.953068,
+    "ast_hash": "9a14a6fd42c46057457c78eafc7b2e78",
+    "semantic_hash": ""
+  },
+  "lib/auth.ts": {
+    "mtime": 1797010710.7960007,
+    "seen": 1797011296.953069,
+    "ast_hash": "e46e8626da633e9d2bf929724c018903",
+    "semantic_hash": ""
+  },
+  "lib/budget.ts": {
+    "mtime": 1797010710.796072,
+    "seen": 1797011296.953069,
+    "ast_hash": "cd9573686c1858bb2c09237d70affca5",
+    "semantic_hash": ""
+  },
+  "lib/chatPrompt.ts": {
+    "mtime": 1797010710.796149,
+    "seen": 1797011296.953069,
+    "ast_hash": "edd26c0aaee5c762f2a703a39ac0196a",
+    "semantic_hash": ""
+  },
+  "lib/commute.ts": {
+    "mtime": 1797010710.7962217,
+    "seen": 1797011296.9530702,
+    "ast_hash": "495ba557f22a43e1b5a5c43cde4558dc",
+    "semantic_hash": ""
+  },
+  "lib/dashboardData.ts": {
+    "mtime": 1797010710.7963104,
+    "seen": 1797011296.9530702,
+    "ast_hash": "1e81963223f9c6a743ba877eea4b4e8f",
+    "semantic_hash": ""
+  },
+  "lib/googleMapsLoader.ts": {
+    "mtime": 1797010710.7963943,
+    "seen": 1797011296.953071,
+    "ast_hash": "49e41cc758cd4a5cc97701fae77d750e",
+    "semantic_hash": ""
+  },
+  "lib/mbtaAlerts.ts": {
+    "mtime": 1797010710.7964933,
+    "seen": 1797011296.953071,
+    "ast_hash": "74ee63cbc60531568fd400a555dd075b",
+    "semantic_hash": ""
+  },
+  "lib/neighborhoods.ts": {
+    "mtime": 1797010710.7965837,
+    "seen": 1797011296.953072,
+    "ast_hash": "48ac428cd7201c9979ccad29cafedca7",
+    "semantic_hash": ""
+  },
+  "lib/neighborhoodsServer.ts": {
+    "mtime": 1797010710.7966573,
+    "seen": 1797011296.953072,
+    "ast_hash": "d4f2e083c48ead303e86beacf6d47c64",
+    "semantic_hash": ""
+  },
+  "lib/news.ts": {
+    "mtime": 1797010710.7967374,
+    "seen": 1797011296.9530728,
+    "ast_hash": "821e4c7db486389c538bcaa763a33587",
+    "semantic_hash": ""
+  },
+  "lib/rateLimit.ts": {
+    "mtime": 1797010710.7968419,
+    "seen": 1797011296.9530728,
+    "ast_hash": "5c4de25a146b0035f011b945ca1c18bb",
+    "semantic_hash": ""
+  },
+  "lib/scoring.ts": {
+    "mtime": 1797010710.7969673,
+    "seen": 1797011296.953074,
+    "ast_hash": "1f59328849cf15becf6fa88fe1404ec3",
+    "semantic_hash": ""
+  },
+  "lib/supabase/client.ts": {
+    "mtime": 1797010710.7971194,
+    "seen": 1797011296.953074,
+    "ast_hash": "8d9a15be002d77d3bae1d9b8594dc2b4",
+    "semantic_hash": ""
+  },
+  "lib/supabase/server.ts": {
+    "mtime": 1797013172.051042,
+    "seen": 1797013652.415742,
+    "ast_hash": "49b20da6c0f74d7a3445028ffc4bcbe9",
+    "semantic_hash": ""
+  },
+  "lib/types.ts": {
+    "mtime": 1797042799.914175,
+    "seen": 1797042926.9933891,
+    "ast_hash": "886534d2f2074594b6cacbd2711ef545",
+    "semantic_hash": ""
+  },
+  "lib/userCount.ts": {
+    "mtime": 1797010710.7975924,
+    "seen": 1797011296.953076,
+    "ast_hash": "17c64685bcc7adb850ac95ea53ef5335",
+    "semantic_hash": ""
+  },
+  "lib/utils.ts": {
+    "mtime": 1797010710.7976716,
+    "seen": 1797011296.953076,
+    "ast_hash": "618d00bf4537ce84f9ba62c5b215fb30",
+    "semantic_hash": ""
+  },
+  "lib/validation.ts": {
+    "mtime": 1797010710.7977684,
+    "seen": 1797011296.953077,
+    "ast_hash": "ab237462ae414b0c9cf2f67f1a09cdd3",
+    "semantic_hash": ""
+  },
+  "lib/weights.ts": {
+    "mtime": 1797010710.7978733,
+    "seen": 1797011296.953077,
+    "ast_hash": "b3a1e64cc4d0553dbe54ee9ffa1b7b4f",
+    "semantic_hash": ""
+  },
+  "next.config.ts": {
+    "mtime": 1797010710.7979734,
+    "seen": 1797011296.953078,
+    "ast_hash": "1cf426a4742119cb70565236ed18995a",
+    "semantic_hash": ""
+  },
+  "package.json": {
+    "mtime": 1797013040.2765267,
+    "seen": 1797013652.415864,
+    "ast_hash": "603242759be24bce257b4fc8a3c49ad9",
+    "semantic_hash": ""
+  },
+  "postcss.config.mjs": {
+    "mtime": 1797010710.7989194,
+    "seen": 1797011296.953079,
+    "ast_hash": "239f3ebf717465dc636818a1a619398d",
+    "semantic_hash": ""
+  },
+  "proxy.ts": {
+    "mtime": 1797013172.0399392,
+    "seen": 1797013652.415883,
+    "ast_hash": "9d26adba5df798e52736e83c27b4097d",
+    "semantic_hash": ""
+  },
+  "public/data/neighborhoods.json": {
+    "mtime": 1797043122.1749783,
+    "seen": 1797043143.524982,
+    "ast_hash": "3fa799f0019cb7b052d32dd074342139",
+    "semantic_hash": ""
+  },
+  "scripts/fetch-neighborhood-data.ts": {
+    "mtime": 1797010710.8073077,
+    "seen": 1797011296.9530802,
+    "ast_hash": "0c9b59b7c96a4004d7cc0ed2de5e7797",
+    "semantic_hash": ""
+  },
+  "scripts/fetch-real-data.ts": {
+    "mtime": 1797010710.807426,
+    "seen": 1797011296.9530811,
+    "ast_hash": "873e56db2104d87cb5a262e9b5729ac0",
+    "semantic_hash": ""
+  },
+  "tsconfig.json": {
+    "mtime": 1797010710.8079422,
+    "seen": 1797011296.9530811,
+    "ast_hash": "02fc19ad21338c2ab820a70136310db4",
+    "semantic_hash": ""
+  },
+  ".superpowers/brainstorm/82623-1776099862/content/dashboard-approaches.html": {
+    "mtime": 1797010710.78753,
+    "seen": 1797011296.953082,
+    "ast_hash": "517af2496bf614be8b373d57029783aa",
+    "semantic_hash": ""
+  },
+  ".superpowers/brainstorm/82623-1776099862/content/dashboard-mockup.html": {
+    "mtime": 1797010710.7876909,
+    "seen": 1797011296.953082,
+    "ast_hash": "d68bdf53c1c611212b0472d9b6cd9447",
+    "semantic_hash": ""
+  },
+  ".superpowers/brainstorm/82623-1776099862/content/waiting.html": {
+    "mtime": 1797010710.787796,
+    "seen": 1797011296.9530828,
+    "ast_hash": "92b4ff1033f0762cfa1f90449c09cd8a",
+    "semantic_hash": ""
+  },
+  "AGENTS.md": {
+    "mtime": 1797010710.788137,
+    "seen": 1797011296.9530828,
+    "ast_hash": "9e09241799026ac05be315a2f0b50055",
+    "semantic_hash": ""
+  },
+  "ARCHITECTURE.md": {
+    "mtime": 1797010710.788256,
+    "seen": 1797011296.953084,
+    "ast_hash": "c75dbbfebdbb026828790285c69fd16d",
+    "semantic_hash": ""
+  },
+  "CLAUDE.md": {
+    "mtime": 1797010710.788334,
+    "seen": 1797011296.953084,
+    "ast_hash": "5c27369b226fcf2be8a6cfe52224e767",
+    "semantic_hash": ""
+  },
+  "DATA_SOURCES.md": {
+    "mtime": 1797010710.7884696,
+    "seen": 1797011296.953085,
+    "ast_hash": "e1ea3ca07ec82a357aa1bef1eb3baa06",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1797010710.788694,
+    "seen": 1797011296.953086,
+    "ast_hash": "d7160f90af5f1c5aa0073efacebb1870",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/plans/2026-04-10-ai-chat-assistant.md": {
+    "mtime": 1797010710.7947109,
+    "seen": 1797011296.953086,
+    "ast_hash": "88482ea43ccd447e6186beb84ca5349d",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/plans/2026-04-10-news-and-mbta-alerts.md": {
+    "mtime": 1797010710.7948308,
+    "seen": 1797011296.953087,
+    "ast_hash": "79cdcdec8f286912bc4d0e29103fed04",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/plans/2026-04-10-supabase-auth.md": {
+    "mtime": 1797010710.7949383,
+    "seen": 1797011296.953088,
+    "ast_hash": "141431c7de729041d8c7c3b42d9d34f9",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/plans/2026-04-13-neighborhood-dashboard.md": {
+    "mtime": 1797010710.795039,
+    "seen": 1797011296.953088,
+    "ast_hash": "c36f62ae23baf5f0f0c5720dc01e083a",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-04-10-ai-chat-assistant-design.md": {
+    "mtime": 1797010710.795203,
+    "seen": 1797011296.953089,
+    "ast_hash": "572bf108ea327e12453faee1f618eca9",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-04-10-news-and-mbta-alerts-design.md": {
+    "mtime": 1797010710.7953446,
+    "seen": 1797011296.953089,
+    "ast_hash": "a8c93a1ef4b7b663e59036ed95779b9a",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-04-10-supabase-auth-design.md": {
+    "mtime": 1797010710.7954607,
+    "seen": 1797011296.95309,
+    "ast_hash": "0e94e162478b501d25d980b1f8f0e718",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-04-13-neighborhood-dashboard-design.md": {
+    "mtime": 1797010710.7955575,
+    "seen": 1797011296.95309,
+    "ast_hash": "fa6cfd77c2e6406449b073f40b955f8c",
+    "semantic_hash": ""
+  },
+  "public/data/zillow-average-rent-by-neighborhood-name-2026-04-09.md": {
+    "mtime": 1797010710.8030033,
+    "seen": 1797011296.9530911,
+    "ast_hash": "30131558fb2f9ab188ad47dc64601bbd",
+    "semantic_hash": ""
+  },
+  "public/data/zillow-rent-by-neighborhood-name-2026-04-09.md": {
+    "mtime": 1797010710.8030922,
+    "seen": 1797011296.9530911,
+    "ast_hash": "0b01a8ea18087e1613695ba3be745171",
+    "semantic_hash": ""
+  },
+  "public/data/zillow-rent-snapshot-2026-04-09.md": {
+    "mtime": 1797010710.8031697,
+    "seen": 1797011296.953092,
+    "ast_hash": "945c2af4801d9580e8a0b4dbee4878ca",
+    "semantic_hash": ""
+  },
+  "public/data/zillow-rental-manager-bedroom-rent-by-neighborhood-name-2026-04-09.md": {
+    "mtime": 1797010710.8032656,
+    "seen": 1797011296.953093,
+    "ast_hash": "cb1d7e4de82c78d647cb7dad0df79a11",
+    "semantic_hash": ""
+  },
+  "public/file.svg": {
+    "mtime": 1797010710.8033462,
+    "seen": 1797011296.953094,
+    "ast_hash": "d09f95206c3fa0bb9bd9fefabfd0ea71",
+    "semantic_hash": ""
+  },
+  "public/globe.svg": {
+    "mtime": 1797010710.8034267,
+    "seen": 1797011296.953095,
+    "ast_hash": "2aaafa6a49b6563925fe440891e32717",
+    "semantic_hash": ""
+  },
+  "public/images/boston-citynight.jpg": {
+    "mtime": 1797010710.804357,
+    "seen": 1797011296.953096,
+    "ast_hash": "251076d6d0151daff5639a31064f8fc1",
+    "semantic_hash": ""
+  },
+  "public/images/boston-common.jpg": {
+    "mtime": 1797010710.8050396,
+    "seen": 1797011296.953096,
+    "ast_hash": "2494bf12481297f46df68a0d7ed6ae26",
+    "semantic_hash": ""
+  },
+  "public/images/boston-dusk.jpg": {
+    "mtime": 1797010710.8056011,
+    "seen": 1797011296.9530969,
+    "ast_hash": "fe03b0c6e897bd43b1d4e46eebb07e22",
+    "semantic_hash": ""
+  },
+  "public/images/boston-night.jpg": {
+    "mtime": 1797010710.8062065,
+    "seen": 1797011296.9530969,
+    "ast_hash": "2a5db911a86035fdf91fce0bc7d7bf0f",
+    "semantic_hash": ""
+  },
+  "public/images/boston-sunset.jpg": {
+    "mtime": 1797010710.8069038,
+    "seen": 1797011296.953098,
+    "ast_hash": "0048f5f752662a8f678e706b5ff222a8",
+    "semantic_hash": ""
+  },
+  "public/next.svg": {
+    "mtime": 1797010710.8070006,
+    "seen": 1797011296.953098,
+    "ast_hash": "8e061864f388b47f33a1c3780831193e",
+    "semantic_hash": ""
+  },
+  "public/vercel.svg": {
+    "mtime": 1797010710.8070705,
+    "seen": 1797011296.953099,
+    "ast_hash": "c0af2f507b369b085b35ef4bbe3bcf1e",
+    "semantic_hash": ""
+  },
+  "public/window.svg": {
+    "mtime": 1797010710.8071404,
+    "seen": 1797011296.953099,
+    "ast_hash": "a2760511c65806022ad20adf74370ff3",
+    "semantic_hash": ""
+  },
+  "__tests__/mbtaTransit.test.ts": {
+    "mtime": 1797041847.634127,
+    "seen": 1797042117.8877912,
+    "ast_hash": "65a3202420fc7f402ee5ca6f752b12f8",
+    "semantic_hash": ""
+  },
+  "components/ui/TransitDepartureBadge.tsx": {
+    "mtime": 1797105641.8101966,
+    "seen": 1797106161.6106791,
+    "ast_hash": "0e987ebc8dfdbad6df7a0e0e6f09da18",
+    "semantic_hash": ""
+  },
+  "lib/mbtaTransit.ts": {
+    "mtime": 1797044175.124414,
+    "seen": 1797084435.660457,
+    "ast_hash": "1abd72f86c6d355b6556207dd5ce72cf",
+    "semantic_hash": ""
+  },
+  "public/images/neighborhoods/allston.jpg": {
+    "mtime": 1797040924.1997485,
+    "seen": 1797042117.889975,
+    "ast_hash": "35fb408229fe3519bb15c4a0ded7cc96",
+    "semantic_hash": ""
+  },
+  "public/images/neighborhoods/back-bay.jpg": {
+    "mtime": 1797040921.0353787,
+    "seen": 1797042117.889976,
+    "ast_hash": "239581e20d6c5df9d22417c3ac85b904",
+    "semantic_hash": ""
+  },
+  "public/images/neighborhoods/beacon-hill.jpg": {
+    "mtime": 1797040921.513619,
+    "seen": 1797042117.889976,
+    "ast_hash": "ba44788ed1bf7a5a047fbc27890e8eac",
+    "semantic_hash": ""
+  },
+  "public/images/neighborhoods/brighton.jpg": {
+    "mtime": 1797040924.6033762,
+    "seen": 1797042117.889977,
+    "ast_hash": "0563239144c94bb4361ebf9cf9e4ced1",
+    "semantic_hash": ""
+  },
+  "public/images/neighborhoods/brookline.jpg": {
+    "mtime": 1797040933.7559974,
+    "seen": 1797042117.8899782,
+    "ast_hash": "a1a9ce088548bd891e2d7af6c6329d60",
+    "semantic_hash": ""
+  },
+  "public/images/neighborhoods/cambridge-central.jpg": {
+    "mtime": 1797040929.9422462,
+    "seen": 1797042117.8899782,
+    "ast_hash": "b60a09c512b439a620937144fc4cdd4b",
+    "semantic_hash": ""
+  },
+  "public/images/neighborhoods/cambridge-harvard.jpg": {
+    "mtime": 1797040929.1503937,
+    "seen": 1797042117.889979,
+    "ast_hash": "dfbc6820dc2f0e5c01785e4b2a09632e",
+    "semantic_hash": ""
+  },
+  "public/images/neighborhoods/cambridge-inman.jpg": {
+    "mtime": 1797040930.6803222,
+    "seen": 1797042117.889979,
+    "ast_hash": "6dc51fe6eba45eaaabc5e8df00b72553",
+    "semantic_hash": ""
+  },
+  "public/images/neighborhoods/cambridge-kendall.jpg": {
+    "mtime": 1797040929.559509,
+    "seen": 1797042117.8899798,
+    "ast_hash": "c7861ff017c5fe7375bbe769c7009289",
+    "semantic_hash": ""
+  },
+  "public/images/neighborhoods/cambridge-porter.jpg": {
+    "mtime": 1797040930.3190355,
+    "seen": 1797042117.8899798,
+    "ast_hash": "ec5081d9328ac3ca9d690610ffd95627",
+    "semantic_hash": ""
+  },
+  "public/images/neighborhoods/charlestown.jpg": {
+    "mtime": 1797040923.8268855,
+    "seen": 1797042117.889981,
+    "ast_hash": "65064d311295a4369c0b2f6acebc5951",
+    "semantic_hash": ""
+  },
+  "public/images/neighborhoods/chelsea.jpg": {
+    "mtime": 1797041705.5542252,
+    "seen": 1797042117.889981,
+    "ast_hash": "aef818d8edf15d5574e68bbb364d782f",
+    "semantic_hash": ""
+  },
+  "public/images/neighborhoods/chinatown-leather-district.jpg": {
+    "mtime": 1797040943.6307478,
+    "seen": 1797042117.889982,
+    "ast_hash": "b81b5c74cbd64f21c9a64f22f94b6474",
+    "semantic_hash": ""
+  },
+  "public/images/neighborhoods/dorchester-north.jpg": {
+    "mtime": 1797040926.7519605,
+    "seen": 1797042117.889983,
+    "ast_hash": "85d465e595456855bc86c620e7b4246e",
+    "semantic_hash": ""
+  },
+  "public/images/neighborhoods/dorchester-south.jpg": {
+    "mtime": 1797041689.2715402,
+    "seen": 1797042117.889983,
+    "ast_hash": "89c908245a0eb1df38334276c23eb016",
+    "semantic_hash": ""
+  },
+  "public/images/neighborhoods/downtown-crossing.jpg": {
+    "mtime": 1797040943.2645369,
+    "seen": 1797042117.889984,
+    "ast_hash": "8027f4fc90423994d35b106bcf596ec4",
+    "semantic_hash": ""
+  },
+  "public/images/neighborhoods/east-boston.jpg": {
+    "mtime": 1797041689.6681113,
+    "seen": 1797042117.889984,
+    "ast_hash": "b73d71e9032dd73d11a19268bfad7084",
+    "semantic_hash": ""
+  },
+  "public/images/neighborhoods/everett.jpg": {
+    "mtime": 1797040934.8625045,
+    "seen": 1797042117.889985,
+    "ast_hash": "3b5e57aae84b9602419206621f28b889",
+    "semantic_hash": ""
+  },
+  "public/images/neighborhoods/fenway-kenmore.jpg": {
+    "mtime": 1797040924.9875817,
+    "seen": 1797042117.889985,
+    "ast_hash": "f1d3802c79c30f59a3171c040b185b2d",
+    "semantic_hash": ""
+  },
+  "public/images/neighborhoods/financial-district.jpg": {
+    "mtime": 1797040942.2385042,
+    "seen": 1797042117.889986,
+    "ast_hash": "5b8e49871437130204d282062c2d81fd",
+    "semantic_hash": ""
+  },
+  "public/images/neighborhoods/hyde-park.jpg": {
+    "mtime": 1797040928.0115297,
+    "seen": 1797042117.889986,
+    "ast_hash": "c82ebce8f165cfeaed5419515e09cdd8",
+    "semantic_hash": ""
+  },
+  "public/images/neighborhoods/jamaica-plain.jpg": {
+    "mtime": 1797040925.7728806,
+    "seen": 1797042117.889987,
+    "ast_hash": "42b2d81b853a7555bffcdb667892673d",
+    "semantic_hash": ""
+  },
+  "public/images/neighborhoods/malden.jpg": {
+    "mtime": 1797040935.2408314,
+    "seen": 1797042117.889987,
+    "ast_hash": "59275db1586d9f222b9db7f1c06da8e5",
+    "semantic_hash": ""
+  },
+  "public/images/neighborhoods/mattapan.jpg": {
+    "mtime": 1797040928.40076,
+    "seen": 1797042117.8899882,
+    "ast_hash": "544350b4b58579371f5abb45dbb54f68",
+    "semantic_hash": ""
+  },
+  "public/images/neighborhoods/medford.jpg": {
+    "mtime": 1797040936.270111,
+    "seen": 1797042117.8899882,
+    "ast_hash": "10ba9f2270fdfb9503765774aba1a8e1",
+    "semantic_hash": ""
+  },
+  "public/images/neighborhoods/milton.jpg": {
+    "mtime": 1797041689.9344056,
+    "seen": 1797042117.8899891,
+    "ast_hash": "ba24884128570344d98447e0f63186c2",
+    "semantic_hash": ""
+  },
+  "public/images/neighborhoods/mission-hill.jpg": {
+    "mtime": 1797040925.3682244,
+    "seen": 1797042117.8899891,
+    "ast_hash": "1d9fa00d84ca76bd88c6f002d2609a97",
+    "semantic_hash": ""
+  },
+  "public/images/neighborhoods/newton.jpg": {
+    "mtime": 1797040941.8709722,
+    "seen": 1797042117.8899899,
+    "ast_hash": "45d3e933003f37cd0438b3c01629dfbe",
+    "semantic_hash": ""
+  },
+  "public/images/neighborhoods/north-end.jpg": {
+    "mtime": 1797040923.4718273,
+    "seen": 1797042117.8899899,
+    "ast_hash": "ebaafc9ac75beb73f25447389fa04a33",
+    "semantic_hash": ""
+  },
+  "public/images/neighborhoods/quincy.jpg": {
+    "mtime": 1797040938.5609028,
+    "seen": 1797042117.8899908,
+    "ast_hash": "64dbaa950ba9a6954eef247c070a29d6",
+    "semantic_hash": ""
+  },
+  "public/images/neighborhoods/revere.jpg": {
+    "mtime": 1797040938.141311,
+    "seen": 1797042117.8899908,
+    "ast_hash": "e000fd5674bdcb926f036a72e26e215d",
+    "semantic_hash": ""
+  },
+  "public/images/neighborhoods/roslindale.jpg": {
+    "mtime": 1797040927.6173103,
+    "seen": 1797042117.889992,
+    "ast_hash": "ce80991cd8aea8025f83fc4726099b2d",
+    "semantic_hash": ""
+  },
+  "public/images/neighborhoods/roxbury.jpg": {
+    "mtime": 1797041690.2097507,
+    "seen": 1797042117.889992,
+    "ast_hash": "db633dc9c83e2dde1bf8a22a0e991e68",
+    "semantic_hash": ""
+  },
+  "public/images/neighborhoods/seaport.jpg": {
+    "mtime": 1797040922.722969,
+    "seen": 1797042117.889993,
+    "ast_hash": "b8cd01270edbdb18150d25669e97d124",
+    "semantic_hash": ""
+  },
+  "public/images/neighborhoods/somerville-assembly.jpg": {
+    "mtime": 1797040932.9878793,
+    "seen": 1797042117.889993,
+    "ast_hash": "2b1f34bc77ee08d039a9f787fea8bc8a",
+    "semantic_hash": ""
+  },
+  "public/images/neighborhoods/somerville-davis.jpg": {
+    "mtime": 1797040931.1183012,
+    "seen": 1797042117.889994,
+    "ast_hash": "22b4fc5f309cc14ff9db8ed8e8fd8e56",
+    "semantic_hash": ""
+  },
+  "public/images/neighborhoods/somerville-east.jpg": {
+    "mtime": 1797040933.368957,
+    "seen": 1797042117.889994,
+    "ast_hash": "8ae828eefd46316d4e7623ee17a1bc1c",
+    "semantic_hash": ""
+  },
+  "public/images/neighborhoods/somerville-union.jpg": {
+    "mtime": 1797040932.6091044,
+    "seen": 1797042117.889995,
+    "ast_hash": "ac839cff916ead91be05122a6a68f378",
+    "semantic_hash": ""
+  },
+  "public/images/neighborhoods/south-boston.jpg": {
+    "mtime": 1797040922.3200493,
+    "seen": 1797042117.889995,
+    "ast_hash": "3b1c2899c3ec4b2a7c293fd4d13844ea",
+    "semantic_hash": ""
+  },
+  "public/images/neighborhoods/south-end.jpg": {
+    "mtime": 1797040921.931864,
+    "seen": 1797042117.889996,
+    "ast_hash": "f3004221791278567b0558e2be818f30",
+    "semantic_hash": ""
+  },
+  "public/images/neighborhoods/waltham.jpg": {
+    "mtime": 1797040941.4840987,
+    "seen": 1797042117.889996,
+    "ast_hash": "75ed22aee6d9aa77bd792240b0120eae",
+    "semantic_hash": ""
+  },
+  "public/images/neighborhoods/watertown.jpg": {
+    "mtime": 1797040940.5645375,
+    "seen": 1797042117.889997,
+    "ast_hash": "82e0e71a02606a1ab24bb17eff862042",
+    "semantic_hash": ""
+  },
+  "public/images/neighborhoods/west-end.jpg": {
+    "mtime": 1797040942.87872,
+    "seen": 1797042117.889997,
+    "ast_hash": "67dac3af232ca08b910673336004912f",
+    "semantic_hash": ""
+  },
+  "public/images/neighborhoods/west-roxbury.jpg": {
+    "mtime": 1797040928.786996,
+    "seen": 1797042117.8899982,
+    "ast_hash": "458793849df62555ad6f9468466a2d4e",
+    "semantic_hash": ""
+  },
+  "__tests__/neighborhoodExtras.test.ts": {
+    "mtime": 1797042799.9510236,
+    "seen": 1797042926.9918752,
+    "ast_hash": "d03d1cb4f9efeda40ebe8eedb684e7a3",
+    "semantic_hash": ""
+  },
+  "lib/neighborhoodExtras.ts": {
+    "mtime": 1797044322.8530204,
+    "seen": 1797084435.660458,
+    "ast_hash": "5bcf6fa59078b2dbc9d5d4a90f3100c9",
+    "semantic_hash": ""
+  },
+  "__tests__/neighborhoodCulture.test.ts": {
+    "mtime": 1797106149.3191524,
+    "seen": 1797106161.6100101,
+    "ast_hash": "f3cdf732044c4df167e3cd9cdce8d072",
+    "semantic_hash": ""
+  },
+  "app/neighborhood/[id]/page.tsx": {
+    "mtime": 1797106051.1064973,
+    "seen": 1797106161.610372,
+    "ast_hash": "c4d35165c8c6284db7d59d2d4dfbdff1",
+    "semantic_hash": ""
+  },
+  "components/neighborhood/BrandMark.tsx": {
+    "mtime": 1797106322.3873641,
+    "seen": 1797106341.2621891,
+    "ast_hash": "cf023c4ec0ca043ef77bf8a7247f45da",
+    "semantic_hash": ""
+  },
+  "components/neighborhood/NeighborhoodShowcase.tsx": {
+    "mtime": 1797106322.4048355,
+    "seen": 1797106341.26219,
+    "ast_hash": "96b2e4ef1b36f0b4aac5978fc48785da",
+    "semantic_hash": ""
+  },
+  "lib/neighborhoodCulture.ts": {
+    "mtime": 1797105923.4625442,
+    "seen": 1797106161.611001,
+    "ast_hash": "695066ee29b7a55a021d036ad33476fc",
+    "semantic_hash": ""
+  },
+  "package-lock.json": {
+    "mtime": 1797010786.4289117,
+    "seen": 1797011296.9531,
+    "ast_hash": "921d96bf594553871b7b1a74f102bacd",
+    "semantic_hash": ""
+  }
+}
