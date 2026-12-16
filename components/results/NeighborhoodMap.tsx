@@ -65,8 +65,14 @@ export default function NeighborhoodMap({
     routeLayerRef.current = L.layerGroup().addTo(map);
     markerLayerRef.current = L.layerGroup().addTo(map);
     mapRef.current = map;
+    // A map first mounted in the collapsed phone view has no dimensions yet.
+    const resize = new ResizeObserver(() => {
+      if (map.getContainer().clientWidth) map.invalidateSize({ animate: false });
+    });
+    resize.observe(containerRef.current);
 
     return () => {
+      resize.disconnect();
       map.remove();
       mapRef.current = null;
       tMapLayerRef.current = null;
@@ -75,14 +81,14 @@ export default function NeighborhoodMap({
     };
   }, []);
 
-  // Official MBTA Subway Overlay (Red, Orange, Green, Blue, Silver) over Desaturated Grayscale Map
+  // Draw the route strokes first, then one marker per physical station.
   useEffect(() => {
     const tGroup = tMapLayerRef.current;
     if (!tGroup) return;
     tGroup.clearLayers();
     if (!showTMap) return;
 
-    const drawnStations = new Set<string>();
+    const stations = new Map<string, typeof MBTA_BRANCHES[number]["stops"][number]>();
 
     for (const branch of MBTA_BRANCHES) {
       const color = MBTA_LINE_HEX[branch.line];
@@ -104,24 +110,28 @@ export default function NeighborhoodMap({
         interactive: false,
       }).addTo(tGroup);
 
-      for (const stop of branch.stops) {
-        const key = `${stop.name}:${stop.lat.toFixed(3)}`;
-        if (drawnStations.has(key)) continue;
-        drawnStations.add(key);
+      for (const stop of branch.stops) stations.set(stop.id, stop);
+    }
 
-        L.circleMarker([stop.lat, stop.lng], {
-          radius: 3.2,
-          fillColor: "#FFFFFF",
-          color,
-          weight: 1.8,
-          fillOpacity: 1,
-        })
-          .bindTooltip(
-            `<div style="font-size:11px;font-weight:700;">(T) ${stop.name}</div><div style="font-size:10px;color:#D1D5DB;">${MBTA_LINE_NAME[branch.line]}</div>`,
-            { direction: "top", className: "clean-map-tooltip" }
-          )
-          .addTo(tGroup);
-      }
+    for (const stop of stations.values()) {
+      const [first, second] = stop.lines.map(line => MBTA_LINE_HEX[line]);
+      const label = stop.lines.map(line => MBTA_LINE_NAME[line]).join(" · ");
+      const marker = second
+        ? L.marker([stop.lat, stop.lng], {
+            title: stop.name + " — " + label,
+            icon: L.divIcon({
+              className: "",
+              iconSize: [14, 14],
+              html: `<div style="width:14px;height:14px;border:2px solid white;border-radius:50%;background:linear-gradient(90deg,${first} 50%,${second} 50%);box-shadow:0 0 0 1px #0004"></div>`,
+            }),
+          })
+        : L.circleMarker([stop.lat, stop.lng], {
+            radius: 3.2, fillColor: "#FFFFFF", color: first, weight: 1.8, fillOpacity: 1,
+          });
+      marker.bindTooltip(
+        `<div style="font-size:11px;font-weight:700;">(T) ${stop.name}</div><div style="font-size:10px;color:#D1D5DB;">${label}</div>`,
+        { direction: "top", className: "clean-map-tooltip" }
+      ).addTo(tGroup);
     }
   }, [showTMap]);
 
@@ -167,7 +177,7 @@ export default function NeighborhoodMap({
         iconAnchor: [70, 30],
         html: `<div style="display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:9999px;background:#1D1F21;color:#FFFFFF;font-size:10px;font-weight:700;border:1.5px solid #FFFFFF;box-shadow:0 3px 10px rgba(29,31,33,0.22);white-space:nowrap;">⇄ Transfer: ${tr.station}</div>`,
       });
-      L.marker([tr.lat, tr.lng], { icon: trIcon, zIndexOffset: 1100 }).addTo(
+      L.marker([tr.lat, tr.lng], { icon: trIcon, keyboard: false, zIndexOffset: 1100 }).addTo(
         rGroup
       );
     }
@@ -181,18 +191,21 @@ export default function NeighborhoodMap({
     });
     L.marker(
       [activeTripPlan.exitStation.lat, activeTripPlan.exitStation.lng],
-      { icon: exitIcon, zIndexOffset: 1150 }
+      { icon: exitIcon, keyboard: false, zIndexOffset: 1150 }
     ).addTo(rGroup);
 
+    const destination = document.createElement("div");
+    destination.textContent = "★ " + activeTripPlan.destination.label.slice(0, 22);
+    destination.style.cssText = "display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:9999px;background:#1B4965;color:#FFF;font-size:11px;font-weight:700;border:2px solid #FFF;box-shadow:0 4px 12px #1B496559;white-space:nowrap;";
     const destIcon = L.divIcon({
       className: "",
       iconSize: [160, 28],
       iconAnchor: [80, 32],
-      html: `<div style="display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:9999px;background:#1B4965;color:#FFFFFF;font-size:11px;font-weight:700;border:2px solid #FFFFFF;box-shadow:0 4px 12px rgba(27,73,101,0.35);white-space:nowrap;">★ ${activeTripPlan.destination.label.slice(0, 22)}</div>`,
+      html: destination,
     });
     L.marker(
       [activeTripPlan.destination.lat, activeTripPlan.destination.lng],
-      { icon: destIcon, zIndexOffset: 1200 }
+      { icon: destIcon, keyboard: false, zIndexOffset: 1200 }
     ).addTo(rGroup);
   }, [activeTripPlan]);
 
@@ -294,18 +307,20 @@ export default function NeighborhoodMap({
 
       marker.on("click", () => onSelect(n.id));
       marker.addTo(group);
+      marker.getElement()?.setAttribute("aria-label", `Open ${n.name} guide, $${item.perPersonRent.toLocaleString()} per month, ${badgeText}`);
     });
   }, [allNeighborhoods, recIndexById, selectedId, hoveredId, onSelect]);
 
   return (
-    <div className="relative w-full h-full min-h-[420px] overflow-hidden">
-      <div ref={containerRef} className="w-full h-full min-h-[420px] z-0" />
+    <div className="relative w-full h-full overflow-hidden">
+      <div ref={containerRef} className="w-full h-full z-0" />
 
       {/* Quiet MBTA Subway Lines Toggle + Legend + Direct MBTA.com Link */}
       <div className="absolute top-3 left-14 right-3 z-[400] flex flex-wrap items-center justify-between gap-2 pointer-events-none">
         <div className="flex flex-wrap items-center gap-2 pointer-events-auto">
           <button
             type="button"
+            aria-pressed={showTMap}
             onClick={() => setShowTMap((v) => !v)}
             className={`px-3 py-1.5 rounded-full text-[11px] font-medium shadow-xs border transition-all flex items-center gap-1.5 ${
               showTMap
@@ -321,26 +336,12 @@ export default function NeighborhoodMap({
 
           {showTMap && (
             <div className="hidden sm:flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-white/95 backdrop-blur-sm shadow-xs border border-[#E5E5E5] text-[10px] font-medium text-[#111111]">
-              <span className="inline-flex items-center gap-1">
-                <span className="w-2 h-2 rounded-full bg-[#DA291C]" />
-                Red
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <span className="w-2 h-2 rounded-full bg-[#ED8B00]" />
-                Orange
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <span className="w-2 h-2 rounded-full bg-[#00843D]" />
-                Green
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <span className="w-2 h-2 rounded-full bg-[#003DA5]" />
-                Blue
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <span className="w-2 h-2 rounded-full bg-[#7C878E]" />
-                Silver
-              </span>
+              {(["red", "orange", "green", "blue", "silver"] as const).map(line => (
+                <span key={line} className="inline-flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-full" style={{ backgroundColor: MBTA_LINE_HEX[line] }} />
+                  {MBTA_LINE_NAME[line].replace(" Line", "")}
+                </span>
+              ))}
             </div>
           )}
         </div>

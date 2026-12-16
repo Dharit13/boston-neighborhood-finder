@@ -4,7 +4,7 @@ export type AgeGroup = "21-25" | "26-29" | "30-35" | "36-40";
 
 export type OfficeDays = 0 | 1 | 2 | 3 | 4 | 5;
 
-export type MbtaLine = "red" | "green" | "blue" | "orange" | "silver" | "bus" | "ferry";
+export type MbtaLine = "red" | "mattapan" | "green" | "blue" | "orange" | "silver" | "bus" | "ferry";
 
 export interface SliderValues {
   nightlifeVsQuiet: number; // 1-5 (1=nightlife, 5=quiet)
@@ -86,7 +86,7 @@ export interface Neighborhood {
   communityScore: number; // 0-100
   amenities: Amenities;
   mbtaLines: MbtaLine[];
-  mbtaStations: { line: MbtaLine; name: string }[];
+  mbtaStations: { line: MbtaLine; name: string; stopId: string }[];
   busRoutes: string[];
   collegeArea: boolean; // true if major university presence
   parkingFriendly: boolean; // true if street parking is reasonable (no garage needed)

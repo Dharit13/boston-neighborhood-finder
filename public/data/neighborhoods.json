@@ -50,31 +50,33 @@
     "mbtaStations": [
       {
         "line": "orange",
-        "name": "Massachusetts Avenue"
+        "name": "Massachusetts Avenue",
+        "stopId": "place-masta"
       },
       {
         "line": "orange",
-        "name": "Back Bay"
+        "name": "Back Bay",
+        "stopId": "place-bbsta"
       },
       {
         "line": "green",
-        "name": "Arlington"
+        "name": "Arlington",
+        "stopId": "place-armnl"
       },
       {
         "line": "green",
-        "name": "Copley"
+        "name": "Copley",
+        "stopId": "place-coecl"
       },
       {
         "line": "green",
-        "name": "Hynes Convention Center"
+        "name": "Hynes Convention Center",
+        "stopId": "place-hymnl"
       },
       {
         "line": "green",
-        "name": "Symphony"
-      },
-      {
-        "line": "green",
-        "name": "Prudential"
+        "name": "Prudential",
+        "stopId": "place-prmnl"
       }
     ],
     "busRoutes": [
@@ -141,19 +143,33 @@
     "mbtaStations": [
       {
         "line": "red",
-        "name": "Charles/MGH"
+        "name": "Charles/MGH",
+        "stopId": "place-chmnl"
       },
       {
         "line": "blue",
-        "name": "Bowdoin"
+        "name": "Bowdoin",
+        "stopId": "place-bomnl"
       },
       {
         "line": "red",
-        "name": "Park Street"
+        "name": "Park Street",
+        "stopId": "place-pktrm"
       },
       {
         "line": "green",
-        "name": "Park Street"
+        "name": "Park Street",
+        "stopId": "place-pktrm"
+      },
+      {
+        "line": "blue",
+        "name": "Government Center",
+        "stopId": "place-gover"
+      },
+      {
+        "line": "green",
+        "name": "Government Center",
+        "stopId": "place-gover"
       }
     ],
     "busRoutes": [
@@ -213,15 +229,23 @@
     "mbtaStations": [
       {
         "line": "orange",
-        "name": "Back Bay"
+        "name": "Back Bay",
+        "stopId": "place-bbsta"
       },
       {
         "line": "orange",
-        "name": "Massachusetts Avenue"
+        "name": "Massachusetts Avenue",
+        "stopId": "place-masta"
       },
       {
         "line": "orange",
-        "name": "Tufts Medical Center"
+        "name": "Tufts Medical Center",
+        "stopId": "place-tumnl"
+      },
+      {
+        "line": "silver",
+        "name": "Washington St @ W Dedham St",
+        "stopId": "5100"
       }
     ],
     "busRoutes": [
@@ -231,9 +255,7 @@
       "15",
       "43",
       "47",
-      "708",
-      "749",
-      "751",
+      "CT3",
       "8",
       "9"
     ],
@@ -290,15 +312,18 @@
     "mbtaStations": [
       {
         "line": "red",
-        "name": "Broadway"
+        "name": "Broadway",
+        "stopId": "place-brdwy"
       },
       {
         "line": "red",
-        "name": "Andrew"
+        "name": "Andrew",
+        "stopId": "place-andrw"
       },
       {
         "line": "red",
-        "name": "JFK/UMass"
+        "name": "JFK/UMass",
+        "stopId": "place-jfk"
       }
     ],
     "busRoutes": [
@@ -360,30 +385,29 @@
     "mbtaStations": [
       {
         "line": "silver",
-        "name": "Courthouse · SL1/SL2/SL3"
+        "name": "Courthouse",
+        "stopId": "place-crtst"
       },
       {
         "line": "silver",
-        "name": "World Trade Ctr · SL1/SL2/SL3"
+        "name": "World Trade Center",
+        "stopId": "place-wtcst"
       },
       {
         "line": "silver",
-        "name": "Silver Line Way · SL1/SL2/SL3"
-      },
-      {
-        "line": "silver",
-        "name": "South Station · SL4"
+        "name": "Silver Line Way",
+        "stopId": "place-conrd"
       },
       {
         "line": "ferry",
-        "name": "Fan Pier"
+        "name": "Seaport (Fan Pier)",
+        "stopId": "Boat-Fan"
       }
     ],
     "busRoutes": [
       "SL1",
       "SL2",
       "SL3",
-      "SL4",
       "4",
       "7"
     ],
@@ -432,7 +456,8 @@
     "mbtaLines": [
       "blue",
       "bus",
-      "ferry"
+      "ferry",
+      "silver"
     ],
     "centroid": {
       "lat": 42.3702,
@@ -441,31 +466,43 @@
     "mbtaStations": [
       {
         "line": "blue",
-        "name": "Maverick"
+        "name": "Maverick",
+        "stopId": "place-mvbcl"
       },
       {
         "line": "blue",
-        "name": "Airport"
+        "name": "Airport",
+        "stopId": "place-aport"
+      },
+      {
+        "line": "silver",
+        "name": "Airport",
+        "stopId": "place-aport"
       },
       {
         "line": "blue",
-        "name": "Wood Island"
+        "name": "Wood Island",
+        "stopId": "place-wimnl"
       },
       {
         "line": "blue",
-        "name": "Orient Heights"
+        "name": "Orient Heights",
+        "stopId": "place-orhte"
       },
       {
         "line": "blue",
-        "name": "Suffolk Downs"
+        "name": "Suffolk Downs",
+        "stopId": "place-sdmnl"
       },
       {
         "line": "ferry",
-        "name": "Logan Airport Ferry Terminal"
+        "name": "Logan Airport Ferry Terminal",
+        "stopId": "Boat-Logan"
       },
       {
         "line": "ferry",
-        "name": "Lewis Mall Wharf"
+        "name": "East Boston (Lewis Mall)",
+        "stopId": "Boat-Lewis"
       }
     ],
     "busRoutes": [
@@ -530,27 +567,33 @@
     "mbtaStations": [
       {
         "line": "orange",
-        "name": "Haymarket"
+        "name": "Haymarket",
+        "stopId": "place-haecl"
       },
       {
         "line": "green",
-        "name": "Haymarket"
+        "name": "Haymarket",
+        "stopId": "place-haecl"
       },
       {
         "line": "orange",
-        "name": "North Station"
+        "name": "North Station",
+        "stopId": "place-north"
       },
       {
         "line": "green",
-        "name": "North Station"
+        "name": "North Station",
+        "stopId": "place-north"
       },
       {
         "line": "blue",
-        "name": "Aquarium"
+        "name": "Aquarium",
+        "stopId": "place-aqucl"
       },
       {
         "line": "ferry",
-        "name": "Long Wharf (North)"
+        "name": "Long Wharf (North) - Gate 5A",
+        "stopId": "Boat-Long"
       }
     ],
     "busRoutes": [
@@ -613,15 +656,18 @@
     "mbtaStations": [
       {
         "line": "orange",
-        "name": "Community College"
+        "name": "Community College",
+        "stopId": "place-ccmnl"
       },
       {
         "line": "orange",
-        "name": "Sullivan Square"
+        "name": "Sullivan Square",
+        "stopId": "place-sull"
       },
       {
         "line": "ferry",
-        "name": "Charlestown Navy Yard"
+        "name": "Charlestown (Navy Yard)",
+        "stopId": "Boat-Charlestown"
       }
     ],
     "busRoutes": [
@@ -681,31 +727,38 @@
     "mbtaStations": [
       {
         "line": "green",
-        "name": "Amory Street"
+        "name": "Amory Street",
+        "stopId": "place-amory"
       },
       {
         "line": "green",
-        "name": "Babcock Street"
+        "name": "Babcock Street",
+        "stopId": "place-babck"
       },
       {
         "line": "green",
-        "name": "Packard's Corner"
+        "name": "Packard's Corner",
+        "stopId": "place-brico"
       },
       {
         "line": "green",
-        "name": "Harvard Avenue"
+        "name": "Harvard Avenue",
+        "stopId": "place-harvd"
       },
       {
         "line": "green",
-        "name": "Griggs Street"
+        "name": "Griggs Street",
+        "stopId": "place-grigg"
       },
       {
         "line": "green",
-        "name": "Allston Street"
+        "name": "Allston Street",
+        "stopId": "place-alsgr"
       },
       {
         "line": "green",
-        "name": "Warren Street"
+        "name": "Warren Street",
+        "stopId": "place-wrnst"
       }
     ],
     "busRoutes": [
@@ -767,47 +820,58 @@
     "mbtaStations": [
       {
         "line": "green",
-        "name": "Allston Street"
+        "name": "Allston Street",
+        "stopId": "place-alsgr"
       },
       {
         "line": "green",
-        "name": "Warren Street"
+        "name": "Warren Street",
+        "stopId": "place-wrnst"
       },
       {
         "line": "green",
-        "name": "Washington Street"
+        "name": "Washington Street",
+        "stopId": "place-wascm"
       },
       {
         "line": "green",
-        "name": "Sutherland Road"
+        "name": "Sutherland Road",
+        "stopId": "place-sthld"
       },
       {
         "line": "green",
-        "name": "Chiswick Road"
+        "name": "Chiswick Road",
+        "stopId": "place-chswk"
       },
       {
         "line": "green",
-        "name": "Chestnut Hill Avenue"
+        "name": "Chestnut Hill Avenue",
+        "stopId": "place-chill"
       },
       {
         "line": "green",
-        "name": "South Street"
+        "name": "South Street",
+        "stopId": "place-sougr"
       },
       {
         "line": "green",
-        "name": "Boston College"
+        "name": "Boston College",
+        "stopId": "place-lake"
       },
       {
         "line": "green",
-        "name": "Cleveland Circle"
+        "name": "Cleveland Circle",
+        "stopId": "place-clmnl"
       },
       {
         "line": "green",
-        "name": "Englewood Avenue"
+        "name": "Englewood Avenue",
+        "stopId": "place-engav"
       },
       {
         "line": "green",
-        "name": "Reservoir"
+        "name": "Reservoir",
+        "stopId": "place-rsmnl"
       }
     ],
     "busRoutes": [
@@ -867,23 +931,23 @@
     "mbtaStations": [
       {
         "line": "green",
-        "name": "Kenmore"
+        "name": "Kenmore",
+        "stopId": "place-kencl"
       },
       {
         "line": "green",
-        "name": "Fenway"
+        "name": "Fenway",
+        "stopId": "place-fenwy"
       },
       {
         "line": "green",
-        "name": "Longwood"
+        "name": "Longwood",
+        "stopId": "place-longw"
       },
       {
         "line": "green",
-        "name": "Hynes Convention Center"
-      },
-      {
-        "line": "green",
-        "name": "Symphony"
+        "name": "Hynes Convention Center",
+        "stopId": "place-hymnl"
       }
     ],
     "busRoutes": [
@@ -949,43 +1013,53 @@
     "mbtaStations": [
       {
         "line": "orange",
-        "name": "Roxbury Crossing"
+        "name": "Roxbury Crossing",
+        "stopId": "place-rcmnl"
       },
       {
         "line": "orange",
-        "name": "Ruggles"
+        "name": "Ruggles",
+        "stopId": "place-rugg"
       },
       {
         "line": "green",
-        "name": "Heath Street"
+        "name": "Heath Street",
+        "stopId": "place-hsmnl"
       },
       {
         "line": "green",
-        "name": "Back of the Hill"
+        "name": "Back of the Hill",
+        "stopId": "place-bckhl"
       },
       {
         "line": "green",
-        "name": "Riverway"
+        "name": "Riverway",
+        "stopId": "place-rvrwy"
       },
       {
         "line": "green",
-        "name": "Mission Park"
+        "name": "Mission Park",
+        "stopId": "place-mispk"
       },
       {
         "line": "green",
-        "name": "Fenwood Road"
+        "name": "Fenwood Road",
+        "stopId": "place-fenwd"
       },
       {
         "line": "green",
-        "name": "Brigham Circle"
+        "name": "Brigham Circle",
+        "stopId": "place-brmnl"
       },
       {
         "line": "green",
-        "name": "Longwood Medical Area"
+        "name": "Longwood Medical Area",
+        "stopId": "place-lngmd"
       },
       {
         "line": "green",
-        "name": "Museum of Fine Arts"
+        "name": "Museum of Fine Arts",
+        "stopId": "place-mfa"
       }
     ],
     "busRoutes": [
@@ -1047,19 +1121,23 @@
     "mbtaStations": [
       {
         "line": "orange",
-        "name": "Jackson Square"
+        "name": "Jackson Square",
+        "stopId": "place-jaksn"
       },
       {
         "line": "orange",
-        "name": "Stony Brook"
+        "name": "Stony Brook",
+        "stopId": "place-sbmnl"
       },
       {
         "line": "orange",
-        "name": "Green Street"
+        "name": "Green Street",
+        "stopId": "place-grnst"
       },
       {
         "line": "orange",
-        "name": "Forest Hills"
+        "name": "Forest Hills",
+        "stopId": "place-forhl"
       }
     ],
     "busRoutes": [
@@ -1122,19 +1200,23 @@
     "mbtaStations": [
       {
         "line": "orange",
-        "name": "Ruggles"
+        "name": "Ruggles",
+        "stopId": "place-rugg"
       },
       {
         "line": "orange",
-        "name": "Roxbury Crossing"
+        "name": "Roxbury Crossing",
+        "stopId": "place-rcmnl"
       },
       {
         "line": "orange",
-        "name": "Jackson Square"
+        "name": "Jackson Square",
+        "stopId": "place-jaksn"
       },
       {
         "line": "silver",
-        "name": "Nubian · SL4/SL5"
+        "name": "Nubian",
+        "stopId": "place-nubn"
       }
     ],
     "busRoutes": [
@@ -1154,8 +1236,6 @@
       "45",
       "47",
       "66",
-      "749",
-      "751",
       "8"
     ],
     "collegeArea": false,
@@ -1211,19 +1291,23 @@
     "mbtaStations": [
       {
         "line": "red",
-        "name": "Andrew"
+        "name": "Andrew",
+        "stopId": "place-andrw"
       },
       {
         "line": "red",
-        "name": "JFK/UMass"
+        "name": "JFK/UMass",
+        "stopId": "place-jfk"
       },
       {
         "line": "red",
-        "name": "Savin Hill"
+        "name": "Savin Hill",
+        "stopId": "place-shmnl"
       },
       {
         "line": "red",
-        "name": "Fields Corner"
+        "name": "Fields Corner",
+        "stopId": "place-fldcr"
       }
     ],
     "busRoutes": [
@@ -1276,7 +1360,8 @@
     },
     "mbtaLines": [
       "red",
-      "bus"
+      "bus",
+      "mattapan"
     ],
     "centroid": {
       "lat": 42.2936,
@@ -1285,19 +1370,28 @@
     "mbtaStations": [
       {
         "line": "red",
-        "name": "Shawmut"
+        "name": "Shawmut",
+        "stopId": "place-smmnl"
       },
       {
         "line": "red",
-        "name": "Ashmont"
+        "name": "Ashmont",
+        "stopId": "place-asmnl"
       },
       {
-        "line": "red",
-        "name": "Cedar Grove"
+        "line": "mattapan",
+        "name": "Ashmont",
+        "stopId": "place-asmnl"
       },
       {
-        "line": "red",
-        "name": "Butler"
+        "line": "mattapan",
+        "name": "Cedar Grove",
+        "stopId": "place-cedgr"
+      },
+      {
+        "line": "mattapan",
+        "name": "Butler",
+        "stopId": "place-butlr"
       }
     ],
     "busRoutes": [
@@ -1468,7 +1562,7 @@
     },
     "mbtaLines": [
       "bus",
-      "red"
+      "mattapan"
     ],
     "centroid": {
       "lat": 42.277,
@@ -1476,16 +1570,19 @@
     },
     "mbtaStations": [
       {
-        "line": "red",
-        "name": "Valley Road"
+        "line": "mattapan",
+        "name": "Valley Road",
+        "stopId": "place-valrd"
       },
       {
-        "line": "red",
-        "name": "Capen Street"
+        "line": "mattapan",
+        "name": "Capen Street",
+        "stopId": "place-capst"
       },
       {
-        "line": "red",
-        "name": "Mattapan"
+        "line": "mattapan",
+        "name": "Mattapan",
+        "stopId": "place-matt"
       }
     ],
     "busRoutes": [
@@ -1601,7 +1698,8 @@
     "mbtaStations": [
       {
         "line": "red",
-        "name": "Harvard"
+        "name": "Harvard",
+        "stopId": "place-harsq"
       }
     ],
     "busRoutes": [
@@ -1673,13 +1771,13 @@
     "mbtaStations": [
       {
         "line": "red",
-        "name": "Kendall/MIT"
+        "name": "Kendall/MIT",
+        "stopId": "place-knncl"
       }
     ],
     "busRoutes": [
       "64",
       "68",
-      "747",
       "85"
     ],
     "collegeArea": true,
@@ -1735,7 +1833,8 @@
     "mbtaStations": [
       {
         "line": "red",
-        "name": "Central"
+        "name": "Central",
+        "stopId": "place-cntsq"
       }
     ],
     "busRoutes": [
@@ -1800,7 +1899,8 @@
     "mbtaStations": [
       {
         "line": "red",
-        "name": "Porter"
+        "name": "Porter",
+        "stopId": "place-portr"
       }
     ],
     "busRoutes": [
@@ -1859,7 +1959,8 @@
     "mbtaStations": [
       {
         "line": "green",
-        "name": "Union Square"
+        "name": "Union Square",
+        "stopId": "place-unsqu"
       }
     ],
     "busRoutes": [
@@ -1922,7 +2023,8 @@
     "mbtaStations": [
       {
         "line": "red",
-        "name": "Davis"
+        "name": "Davis",
+        "stopId": "place-davis"
       }
     ],
     "busRoutes": [
@@ -1987,16 +2089,17 @@
     "mbtaStations": [
       {
         "line": "green",
-        "name": "Union Square"
+        "name": "Union Square",
+        "stopId": "place-unsqu"
       },
       {
         "line": "green",
-        "name": "East Somerville"
+        "name": "East Somerville",
+        "stopId": "place-esomr"
       }
     ],
     "busRoutes": [
       "109",
-      "747",
       "80",
       "85",
       "87",
@@ -2057,7 +2160,8 @@
     "mbtaStations": [
       {
         "line": "orange",
-        "name": "Assembly"
+        "name": "Assembly",
+        "stopId": "place-astao"
       }
     ],
     "busRoutes": [
@@ -2117,12 +2221,12 @@
     "mbtaStations": [
       {
         "line": "green",
-        "name": "East Somerville"
+        "name": "East Somerville",
+        "stopId": "place-esomr"
       }
     ],
     "busRoutes": [
       "109",
-      "747",
       "80",
       "85",
       "88",
@@ -2182,75 +2286,88 @@
     "mbtaStations": [
       {
         "line": "green",
-        "name": "Cleveland Circle"
+        "name": "Cleveland Circle",
+        "stopId": "place-clmnl"
       },
       {
         "line": "green",
-        "name": "Englewood Avenue"
+        "name": "Englewood Avenue",
+        "stopId": "place-engav"
       },
       {
         "line": "green",
-        "name": "Dean Road"
+        "name": "Dean Road",
+        "stopId": "place-denrd"
       },
       {
         "line": "green",
-        "name": "Tappan Street"
+        "name": "Tappan Street",
+        "stopId": "place-tapst"
       },
       {
         "line": "green",
-        "name": "Washington Square"
+        "name": "Washington Square",
+        "stopId": "place-bcnwa"
       },
       {
         "line": "green",
-        "name": "Fairbanks Street"
+        "name": "Brandon Hall",
+        "stopId": "place-bndhl"
       },
       {
         "line": "green",
-        "name": "Brandon Hall"
+        "name": "Summit Avenue",
+        "stopId": "place-sumav"
       },
       {
         "line": "green",
-        "name": "Summit Avenue"
+        "name": "Coolidge Corner",
+        "stopId": "place-cool"
       },
       {
         "line": "green",
-        "name": "Coolidge Corner"
+        "name": "Saint Paul Street",
+        "stopId": "place-stpul"
       },
       {
         "line": "green",
-        "name": "Saint Paul Street"
+        "name": "Kent Street",
+        "stopId": "place-kntst"
       },
       {
         "line": "green",
-        "name": "Kent Street"
+        "name": "Hawes Street",
+        "stopId": "place-hwsst"
       },
       {
         "line": "green",
-        "name": "Hawes Street"
+        "name": "Brookline Village",
+        "stopId": "place-bvmnl"
       },
       {
         "line": "green",
-        "name": "Brookline Village"
+        "name": "Brookline Hills",
+        "stopId": "place-brkhl"
       },
       {
         "line": "green",
-        "name": "Brookline Hills"
+        "name": "Beaconsfield",
+        "stopId": "place-bcnfd"
       },
       {
         "line": "green",
-        "name": "Beaconsfield"
+        "name": "Reservoir",
+        "stopId": "place-rsmnl"
       },
       {
         "line": "green",
-        "name": "Reservoir"
+        "name": "Chestnut Hill",
+        "stopId": "place-chhil"
       },
       {
         "line": "green",
-        "name": "Chestnut Hill"
-      },
-      {
-        "line": "green",
-        "name": "Longwood"
+        "name": "Longwood",
+        "stopId": "place-longw"
       }
     ],
     "busRoutes": [
@@ -2309,7 +2426,8 @@
     "mbtaStations": [
       {
         "line": "orange",
-        "name": "Wellington"
+        "name": "Wellington",
+        "stopId": "place-welln"
       }
     ],
     "busRoutes": [
@@ -2372,11 +2490,13 @@
     "mbtaStations": [
       {
         "line": "orange",
-        "name": "Malden Center"
+        "name": "Malden Center",
+        "stopId": "place-mlmnl"
       },
       {
         "line": "orange",
-        "name": "Oak Grove"
+        "name": "Oak Grove",
+        "stopId": "place-ogmnl"
       }
     ],
     "busRoutes": [
@@ -2444,15 +2564,18 @@
     "mbtaStations": [
       {
         "line": "orange",
-        "name": "Wellington"
+        "name": "Wellington",
+        "stopId": "place-welln"
       },
       {
         "line": "green",
-        "name": "Ball Square"
+        "name": "Ball Square",
+        "stopId": "place-balsq"
       },
       {
         "line": "green",
-        "name": "Medford/Tufts"
+        "name": "Medford/Tufts",
+        "stopId": "place-mdftf"
       }
     ],
     "busRoutes": [
@@ -2516,15 +2639,18 @@
     "mbtaStations": [
       {
         "line": "silver",
-        "name": "Chelsea · SL3"
+        "name": "Chelsea",
+        "stopId": "place-chels"
       },
       {
         "line": "silver",
-        "name": "Box District · SL3"
+        "name": "Box District",
+        "stopId": "place-boxdt"
       },
       {
         "line": "silver",
-        "name": "Bellingham Sq · SL3"
+        "name": "Bellingham Square",
+        "stopId": "place-belsq"
       }
     ],
     "busRoutes": [
@@ -2533,8 +2659,7 @@
       "111",
       "112",
       "114",
-      "116",
-      "743"
+      "116"
     ],
     "collegeArea": false,
     "parkingFriendly": true
@@ -2589,15 +2714,18 @@
     "mbtaStations": [
       {
         "line": "blue",
-        "name": "Beachmont"
+        "name": "Beachmont",
+        "stopId": "place-bmmnl"
       },
       {
         "line": "blue",
-        "name": "Revere Beach"
+        "name": "Revere Beach",
+        "stopId": "place-rbmnl"
       },
       {
         "line": "blue",
-        "name": "Wonderland"
+        "name": "Wonderland",
+        "stopId": "place-wondl"
       }
     ],
     "busRoutes": [
@@ -2660,23 +2788,28 @@
     "mbtaStations": [
       {
         "line": "red",
-        "name": "North Quincy"
+        "name": "North Quincy",
+        "stopId": "place-nqncy"
       },
       {
         "line": "red",
-        "name": "Wollaston"
+        "name": "Wollaston",
+        "stopId": "place-wlsta"
       },
       {
         "line": "red",
-        "name": "Quincy Center"
+        "name": "Quincy Center",
+        "stopId": "place-qnctr"
       },
       {
         "line": "red",
-        "name": "Quincy Adams"
+        "name": "Quincy Adams",
+        "stopId": "place-qamnl"
       },
       {
         "line": "ferry",
-        "name": "Quincy"
+        "name": "Quincy (Squantum Point)",
+        "stopId": "Boat-Quincy"
       }
     ],
     "busRoutes": [
@@ -2737,7 +2870,7 @@
     },
     "mbtaLines": [
       "bus",
-      "red"
+      "mattapan"
     ],
     "centroid": {
       "lat": 42.2496,
@@ -2745,12 +2878,14 @@
     },
     "mbtaStations": [
       {
-        "line": "red",
-        "name": "Milton"
+        "line": "mattapan",
+        "name": "Milton",
+        "stopId": "place-miltt"
       },
       {
-        "line": "red",
-        "name": "Central Avenue"
+        "line": "mattapan",
+        "name": "Central Avenue",
+        "stopId": "place-cenav"
       }
     ],
     "busRoutes": [
@@ -2922,31 +3057,38 @@
     "mbtaStations": [
       {
         "line": "green",
-        "name": "Chestnut Hill"
+        "name": "Chestnut Hill",
+        "stopId": "place-chhil"
       },
       {
         "line": "green",
-        "name": "Newton Centre"
+        "name": "Newton Centre",
+        "stopId": "place-newto"
       },
       {
         "line": "green",
-        "name": "Newton Highlands"
+        "name": "Newton Highlands",
+        "stopId": "place-newtn"
       },
       {
         "line": "green",
-        "name": "Eliot"
+        "name": "Eliot",
+        "stopId": "place-eliot"
       },
       {
         "line": "green",
-        "name": "Waban"
+        "name": "Waban",
+        "stopId": "place-waban"
       },
       {
         "line": "green",
-        "name": "Woodland"
+        "name": "Woodland",
+        "stopId": "place-woodl"
       },
       {
         "line": "green",
-        "name": "Riverside"
+        "name": "Riverside",
+        "stopId": "place-river"
       }
     ],
     "busRoutes": [
@@ -2999,7 +3141,9 @@
       "orange",
       "blue",
       "bus",
-      "ferry"
+      "ferry",
+      "green",
+      "silver"
     ],
     "centroid": {
       "lat": 42.3557,
@@ -3008,39 +3152,63 @@
     "mbtaStations": [
       {
         "line": "red",
-        "name": "Downtown Crossing"
+        "name": "Downtown Crossing",
+        "stopId": "place-dwnxg"
       },
       {
         "line": "orange",
-        "name": "Downtown Crossing"
+        "name": "Downtown Crossing",
+        "stopId": "place-dwnxg"
       },
       {
         "line": "orange",
-        "name": "State"
+        "name": "State",
+        "stopId": "place-state"
       },
       {
         "line": "blue",
-        "name": "State"
+        "name": "State",
+        "stopId": "place-state"
       },
       {
         "line": "red",
-        "name": "South Station"
+        "name": "South Station",
+        "stopId": "place-sstat"
+      },
+      {
+        "line": "silver",
+        "name": "South Station",
+        "stopId": "place-sstat"
       },
       {
         "line": "blue",
-        "name": "Aquarium"
+        "name": "Aquarium",
+        "stopId": "place-aqucl"
       },
       {
         "line": "ferry",
-        "name": "Long Wharf (South)"
+        "name": "Long Wharf (South)",
+        "stopId": "Boat-Long-South"
       },
       {
         "line": "ferry",
-        "name": "Rowes Wharf"
+        "name": "Rowes Wharf",
+        "stopId": "Boat-Rowes"
       },
       {
         "line": "ferry",
-        "name": "Central Wharf (South)"
+        "name": "Central Wharf (Aquarium)",
+        "stopId": "Boat-Aquarium"
+      },
+      {
+        "line": "blue",
+        "name": "Government Center",
+        "stopId": "place-gover"
+      },
+      {
+        "line": "green",
+        "name": "Government Center",
+        "stopId": "place-gover"
       }
     ],
     "busRoutes": [
@@ -3098,7 +3266,8 @@
       "bus",
       "green",
       "orange",
-      "red"
+      "red",
+      "ferry"
     ],
     "centroid": {
       "lat": 42.3634,
@@ -3107,31 +3276,43 @@
     "mbtaStations": [
       {
         "line": "red",
-        "name": "Charles/MGH"
+        "name": "Charles/MGH",
+        "stopId": "place-chmnl"
       },
       {
         "line": "orange",
-        "name": "Haymarket"
+        "name": "Haymarket",
+        "stopId": "place-haecl"
       },
       {
         "line": "green",
-        "name": "Haymarket"
+        "name": "Haymarket",
+        "stopId": "place-haecl"
       },
       {
         "line": "orange",
-        "name": "North Station"
+        "name": "North Station",
+        "stopId": "place-north"
       },
       {
         "line": "green",
-        "name": "North Station"
+        "name": "North Station",
+        "stopId": "place-north"
       },
       {
         "line": "green",
-        "name": "Science Park/West End"
+        "name": "Science Park/West End",
+        "stopId": "place-spmnl"
       },
       {
         "line": "blue",
-        "name": "Bowdoin"
+        "name": "Bowdoin",
+        "stopId": "place-bomnl"
+      },
+      {
+        "line": "ferry",
+        "name": "Lovejoy Wharf (North Station)",
+        "stopId": "Boat-Lovejoy"
       }
     ],
     "busRoutes": [
@@ -3192,19 +3373,23 @@
     "mbtaStations": [
       {
         "line": "red",
-        "name": "Downtown Crossing"
+        "name": "Downtown Crossing",
+        "stopId": "place-dwnxg"
       },
       {
         "line": "orange",
-        "name": "Downtown Crossing"
+        "name": "Downtown Crossing",
+        "stopId": "place-dwnxg"
       },
       {
         "line": "red",
-        "name": "Park Street"
+        "name": "Park Street",
+        "stopId": "place-pktrm"
       },
       {
         "line": "green",
-        "name": "Park Street"
+        "name": "Park Street",
+        "stopId": "place-pktrm"
       }
     ],
     "busRoutes": [
@@ -3261,7 +3446,8 @@
       "bus",
       "green",
       "orange",
-      "red"
+      "red",
+      "silver"
     ],
     "centroid": {
       "lat": 42.3513,
@@ -3270,19 +3456,28 @@
     "mbtaStations": [
       {
         "line": "red",
-        "name": "South Station"
+        "name": "South Station",
+        "stopId": "place-sstat"
+      },
+      {
+        "line": "silver",
+        "name": "South Station",
+        "stopId": "place-sstat"
       },
       {
         "line": "orange",
-        "name": "Tufts Medical Center"
+        "name": "Tufts Medical Center",
+        "stopId": "place-tumnl"
       },
       {
         "line": "orange",
-        "name": "Chinatown"
+        "name": "Chinatown",
+        "stopId": "place-chncl"
       },
       {
         "line": "green",
-        "name": "Boylston"
+        "name": "Boylston",
+        "stopId": "place-boyls"
       }
     ],
     "busRoutes": [
@@ -3295,8 +3490,8 @@
       "505",
       "57",
       "7",
-      "749",
-      "751"
+      "SL5",
+      "SL4"
     ],
     "collegeArea": false,
     "parkingFriendly": false

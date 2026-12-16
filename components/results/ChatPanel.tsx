@@ -53,7 +53,7 @@ function stripMarkdown(text: string): string {
 }
 
 export default function ChatPanel({ userInput, recommendations }: Props) {
-  const { error, setError, handleResponse } = useAiErrorState();
+  const { error, setError, handleResponse, reauth } = useAiErrorState();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
@@ -63,6 +63,12 @@ export default function ChatPanel({ userInput, recommendations }: Props) {
   const abortRef = useRef<AbortController | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const launcherRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (open) textareaRef.current?.focus();
+    else if (hasLoaded) launcherRef.current?.focus({ preventScroll: true });
+  }, [open, hasLoaded]);
 
   useEffect(() => {
     if (hasLoaded) persist(messages);
@@ -156,7 +162,7 @@ export default function ChatPanel({ userInput, recommendations }: Props) {
           setMessages((prev) => prev.slice(0, -1));
           if (res.status !== 401 && res.status !== 429) {
             setErrorMsg(
-              "Add ANTHROPIC_API_KEY in .env.local to enable neighborhood Q&A."
+              "Neighborhood Q&A is unavailable right now. Try again later."
             );
           }
           return;
@@ -229,7 +235,7 @@ export default function ChatPanel({ userInput, recommendations }: Props) {
   );
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === "Enter" && !e.shiftKey) {
+    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault();
       send(draft);
     }
@@ -239,18 +245,22 @@ export default function ChatPanel({ userInput, recommendations }: Props) {
     return (
       <button
         type="button"
+        ref={launcherRef}
         onClick={handleOpen}
         aria-label="Ask Greater Boston Guide"
-        className="fixed bottom-4 left-4 z-40 px-3.5 py-2 rounded-full bg-white text-[#1D1F21] text-xs font-semibold shadow-md border border-[#E8E8E5] hover:border-[#1B4965] transition-colors flex items-center gap-2"
+        aria-haspopup="dialog"
+        className="lg:fixed lg:bottom-4 lg:left-4 lg:z-40 px-3 py-2 rounded-full bg-white text-[#1D1F21] text-sm font-semibold lg:shadow-md border border-[#D5D6D3] hover:border-[#1B4965] transition-colors flex items-center gap-2"
       >
         <span className="w-2 h-2 rounded-full bg-[#1B4965]" />
-        Ask Neighborhood Q&amp;A
+        <span>Ask<span className="hidden lg:inline"> Greater Boston Guide</span></span>
       </button>
     );
   }
 
   return (
-    <div className="fixed bottom-4 left-4 z-50 w-[360px] max-w-[calc(100vw-2rem)] h-[480px] max-h-[calc(100vh-5rem)] flex flex-col rounded-2xl bg-white border border-[#E8E8E5] shadow-2xl overflow-hidden">
+    <div role="dialog" aria-label="Greater Boston Q&A"
+      onKeyDown={(event) => { if (event.key === "Escape") handleClose(); }}
+      className="fixed bottom-4 left-4 z-50 w-[360px] max-w-[calc(100vw-2rem)] h-[480px] max-h-[calc(100dvh-5rem)] flex flex-col rounded-2xl bg-white border border-[#E8E8E5] shadow-2xl overflow-hidden">
       <div className="flex items-center justify-between px-4 py-3 bg-[#1B4965] text-white">
         <div>
           <h3 className="text-xs font-bold">Greater Boston Q&amp;A</h3>
@@ -280,6 +290,7 @@ export default function ChatPanel({ userInput, recommendations }: Props) {
       </div>
 
       <div
+        role="log" aria-label="Conversation" aria-busy={streaming}
         ref={scrollRef}
         className="flex-1 overflow-y-auto px-4 py-4 space-y-3 bg-white"
       >
@@ -327,6 +338,11 @@ export default function ChatPanel({ userInput, recommendations }: Props) {
             {errorMsg}
           </p>
         )}
+        {error?.kind === "unauthorized" && (
+          <p role="alert" className="text-sm text-[#1B4965]">
+            <button type="button" onClick={reauth} className="font-semibold underline">Sign in</button> to continue the conversation.
+          </p>
+        )}
         {error?.kind === "rateLimited" && (
           <p className="text-xs text-[#5C6166]">
             Hourly limit reached. {formatResetAt(error.resetAt)}
@@ -340,10 +356,11 @@ export default function ChatPanel({ userInput, recommendations }: Props) {
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={handleKeyDown}
+          aria-label="Ask about a neighborhood"
           placeholder="Ask about a neighborhood…"
           rows={1}
           maxLength={MAX_CONTENT_CHARS}
-          className="flex-1 resize-none bg-white border border-[#E8E8E5] rounded-lg px-3 py-2 text-xs text-[#1D1F21] focus:outline-none focus:border-[#1B4965]"
+          className="flex-1 min-w-0 resize-none bg-white border border-[#E8E8E5] rounded-lg px-3 py-2 text-xs text-[#1D1F21] focus:outline-none focus:border-[#1B4965]"
         />
         <button
           type="button"

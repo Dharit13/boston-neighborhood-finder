@@ -1,0 +1,70 @@
+.panel {
+  container-type: inline-size;
+  background: #222321;
+  border: 1px solid #ffffff20;
+  color: var(--guide-paper, #f4f2eb);
+  border-radius: 26px;
+  padding: clamp(18px, 2.3vw, 32px);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.heading, .mode, .links, .links a, .symbol {
+  display: flex;
+  align-items: center;
+}
+.heading { gap: 5px 20px; flex-wrap: wrap; justify-content: space-between; }
+.heading h2 { font-size: 26px; line-height: 1.15; font-weight: 750; letter-spacing: -.03em; }
+.panel p, .connection summary { font-size: 15px; color: #d0d1d5; }
+.connections { display: grid; margin-top: 20px; border-top: 1px solid #ffffff29; }
+.connection { display: flex; flex-direction: column; gap: 5px; padding-top: 20px; }
+.connection + .connection { border-top: 1px solid #ffffff29; margin-top: 13px; }
+.mode { font-weight: 550; font-size: 16px; gap: 10px; line-height: 1.2; }
+.symbol {
+  flex: none;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: white;
+  box-shadow: inset 0 0 0 1px #ffffff3d;
+}
+.symbol[data-mode="airport"] { background: var(--guide-accent, #ff9066); color: #1d1d1f; }
+.symbol[data-mode="amtrak"] { background: #005884; }
+.symbol[data-mode="commuterRail"] { background: #80276c; }
+.distance {
+  flex: none;
+  margin-left: auto;
+  white-space: nowrap;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(20px, 2.1cqw, 26px);
+  font-weight: 650;
+  letter-spacing: -.025em;
+  font-variant-numeric: tabular-nums;
+}
+.connection h3 { margin-top: 7px; font-size: 23px; font-weight: 620; letter-spacing: -.025em; line-height: 1.15; }
+.connection summary { cursor: pointer; width: fit-content; }
+.connection details p { margin-top: 6px; }
+.links { gap: 4px 20px; flex-wrap: wrap; margin-top: auto; padding-top: 5px; }
+.links a {
+  gap: 3px;
+  font-size: 15px;
+  font-weight: 550;
+  min-height: 36px;
+  text-underline-offset: 4px;
+}
+.links a:first-child { color: var(--guide-accent, #ff9066); }
+.links a:hover, .connection summary:hover { text-decoration: underline; }
+.panel :is(a, summary):focus-visible { outline: 2px solid var(--guide-accent, #ff9066); outline-offset: 3px; }
+@container (min-width: 880px) {
+  .connections { grid-template-columns: repeat(3, minmax(0, 1fr)); padding-top: 24px; }
+  .connection { padding-top: 0; }
+  .connection:not(:last-child) { padding-right: 2cqw; }
+  .connection + .connection { margin-top: 0; padding-left: 2cqw; border-top: none; border-left: 1px solid #ffffff29; }
+  .connection h3 { margin-top: 12px; font-size: 26px; }
+  .panel p, .connection summary, .links a { font-size: 16px; }
+}
+@container (max-width: 305px) {
+  .mode { gap: 7px; font-size: 15px; }
+  .heading h2 { font-size: 23px; }
+  .links { column-gap: 12px; }
+}

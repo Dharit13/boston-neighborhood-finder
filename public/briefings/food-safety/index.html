@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boston food safety, 2006–2026 YTD</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+.year-btns { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 18px; }
+.year-btn {
+  background: #232323; color: #999; border: 1px solid #333;
+  padding: 7px 14px; font-size: 0.82rem; border-radius: 4px; cursor: pointer;
+}
+.year-btn:hover { color: #e4e4e4; border-color: #555; }
+.year-btn.active { color: #599ce7; border-color: #599ce7; background: #1e2a38; }
+[hidden] { display: none !important; }
+</style>
+<link rel="stylesheet" href="/report-theme.css">
+</head>
+<body>
+<div class="wrap">
+  <a class="skip-report" href="#report">Skip to report</a>
+  <nav class="nav" aria-label="Report navigation">
+    <a href="/data#food-safety" aria-label="Boston City Data"><span>Boston </span>City Data</a>
+    <a href="/guide">City Guide</a>
+    <button type="button" popovertarget="report-index">Reports</button>
+    <div id="report-index" popover>
+      <a href="/briefings/311/index.html">311 requests</a>
+      <a href="/briefings/vision-zero/index.html">Street safety</a>
+      <a href="/briefings/food-safety/index.html" aria-current="page">Food safety</a>
+      <a href="/briefings/building-permits/index.html">Building permits</a>
+      <a href="/briefings/public-works/index.html">Public works</a>
+      <a href="/briefings/earnings/index.html">City payroll</a>
+      <a href="/briefings/fire/index.html">Fire department</a>
+      <a href="/briefings/crime/index.html">Police reports</a>
+    </div>
+  </nav>
+  <main id="report" tabindex="-1">
+  <h1>Food safety inspections</h1>
+  <div class="report-meta"><span>Complete years 2012–2025</span><details><summary>Sources and coverage</summary><p class="subtitle">Analyze Boston Food Establishment Inspections, results 4 April 2006 through 28 August 2026, and Active Food Establishment Licenses (3,347). 2012–2025 are complete inspection years. 2026 is not a full year. The pandemic disrupted the 2020 figures. These two files are not RentSmart and are not building permits.</p></details></div>
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="summary">Summary</button>
+    <button class="tab-btn" data-tab="overview">Overview</button>
+    <button class="tab-btn" data-tab="department">Department</button>
+    <button class="tab-btn" data-tab="city">City / Mayor</button>
+    <button class="tab-btn" data-tab="public">Public</button>
+    <button class="tab-btn" data-tab="places">Places</button>
+    <button class="tab-btn" data-tab="notes">Notes</button>
+  </div>
+
+  <div id="summary" class="tab-panel active">
+    
+    <div class="callout warn">
+      <strong>Inspections rose versus 2019. The fail share rose with them.</strong>
+      The city recorded 12,414 in 2025 against 10,116 in 2019 (+22.7%). Fail share was 40.3% against 37.0%. Do not add 3,347 licenses into 12,414.
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="stat-val">12,414</div><div class="stat-label">Inspections in 2025 · 34.0 a day</div></div>
+      <div class="stat"><div class="stat-val">+22.7%</div><div class="stat-label">Inspections vs 2019</div></div>
+      <div class="stat warn"><div class="stat-val">40.3%</div><div class="stat-label">Fail share, 2025</div></div>
+      <div class="stat"><div class="stat-val">3,347</div><div class="stat-label">Active licenses (separate file)</div></div>
+    </div>
+    <table>
+      <thead><tr><th>Finding</th><th class="num">Number</th></tr></thead>
+      <tbody>
+        <tr><td>2025 vs 2019 inspections</td><td class="num">12,414 vs 10,116 (+22.7%)</td></tr>
+        <tr><td>2025 vs 2019 fail share</td><td class="num">40.3% vs 37.0%</td></tr>
+        <tr><td>HE_Pass / HE_Fail / HE_FailExt, 2025</td><td class="num">6,191 / 3,867 / 1,134</td></tr>
+        <tr><td>2025 fails that are major (** or ***)</td><td class="num">4,035 of 5,003 (80.7%)</td></tr>
+        <tr><td>Starred violation rows, 2025</td><td class="num">* 24,219 · ** 11,929 · *** 4,498</td></tr>
+        <tr><td>Peak result hour, 2025</td><td class="num">4 p.m. (2,667) · Wednesday 2,682</td></tr>
+        <tr><td>2026 YTD inspections (through 28 Aug)</td><td class="num">8,894 · 37.1 a day</td></tr>
+      </tbody>
+    </table>
+    <p>Open Overview for the citywide trend and the major vs minor-only fail split, Department for the result clock, City / Mayor for ZIP fail rates, Public for plain language, Places for always-pass and be-cautious in the same year window.</p>
+  </div>
+
+  <div id="overview" class="tab-panel">
+    <p class="tab-blurb">Citywide food inspections. 2020 is COVID — not a baseline. 2026 is not a full year. Licenses are a separate file.</p>
+    <div class="stats">
+      <div class="stat"><div class="stat-val">12,414</div><div class="stat-label">Inspections in 2025</div></div>
+      <div class="stat"><div class="stat-val">34.0</div><div class="stat-label">Average inspections per day</div></div>
+      <div class="stat warn"><div class="stat-val">40.3%</div><div class="stat-label">Fail share, 2025</div></div>
+      <div class="stat"><div class="stat-val">217,847</div><div class="stat-label">Inspections 2006–2026 YTD</div></div>
+    </div>
+    <h2>More inspections than 2019. A higher fail share.</h2>
+    <p>Use 2019 as the last normal pre-COVID year, not 2020. Collapsed inspections were 10,116 in 2019 (37.0% fail) and 12,414 in 2025 (40.3% fail) — 34.0 a day, 22.7% above 2019. Fail is the exact result codes HE_Fail, HE_FailExt, Fail, Failed, and HE_FAILNOR (5,003 of 12,414). Do not count 3,347 active licenses as inspections.</p>
+    <div class="callout warn">
+      <strong>2020 is a COVID year. Do not use it as a baseline.</strong>
+      Inspections fell to 7,932 in 2020 (10,116 → 7,932) and the fail share was 34.3%. Compare 2025 to 2019, then show 2020 as the shock.
+    </div>
+    <div class="callout warn">
+      <strong>2026 is not a full year.</strong>
+      Inspection results in this dump run through 28 August 2026 (8,894 year-to-date, 37.1 a day). Do not annualize that figure, and do not treat 8,894 as a calendar year.
+    </div>
+    <div class="callout warn">
+      <strong>2022 is 19,648 inspections in the file — not a new baseline.</strong>
+      2022 is almost double 2019 (19,648 vs 10,116) and the fail share fell to 24.9%. The file records that jump. This briefing does not invent a program change to explain it.
+    </div>
+    <div class="grid-2">
+      <div>
+        <h3>Collapsed inspections per year</h3>
+        <div class="chart-box"><canvas id="cVol"></canvas></div>
+        <p class="caption">Source: Analyze Boston Food Establishment Inspections · resultdttm · 2012–2025 complete years · one inspection per license number and result timestamp · 2026 YTD omitted (through 28 Aug, 8,894)</p>
+      </div>
+      <div>
+        <h3>Fail share per year</h3>
+        <div class="chart-box"><canvas id="cRate"></canvas></div>
+        <p class="caption">Source: Analyze Boston Food Establishment Inspections · fail share of collapsed inspections · 2012–2025 · Fail = HE_Fail, HE_FailExt, Fail, Failed, HE_FAILNOR · 2025 40.3%</p>
+      </div>
+    </div>
+    <h2>HE_Pass is 49.9% of 2025 inspections. Fail is 40.3%.</h2>
+    <p>HE_Pass is 6,191 of 12,414 (49.9%) — not a majority. HE_Fail is 3,867. HE_FailExt is 1,134. Those two fail codes plus HE_FAILNOR (2) are the 5,003 fails. HE_Filed is 830 and is not a fail. Star levels are violation rows, not inspections: * 24,219 · ** 11,929 · *** 4,498 in 2025.</p>
+    <div class="callout warn">
+      <strong>Do not count a license row as an inspection.</strong>
+      Active Food Establishment Licenses is a different file: 3,347 active places (Eating &amp; Drinking FS 1,766 · Eating &amp; Drinking w/ Take Out FT 1,581). 12,414 inspections is not 3,347, and it is not 900,574 violation rows.
+    </div>
+    <div class="grid-2">
+      <div>
+        <h3>2025 inspection results</h3>
+        <div class="chart-box"><canvas id="cResult"></canvas></div>
+        <p class="caption">Source: Analyze Boston Food Establishment Inspections · result · 2025 · collapsed inspections n = 12,414 · Other is HE_OutBus 32, HE_NotReq 30, HE_TSOP 17, HE_Misc 3, HE_FAILNOR 2, HE_Closure 1</p>
+      </div>
+      <div>
+        <h3>2025 violation star levels</h3>
+        <div class="chart-box"><canvas id="cStar"></canvas></div>
+        <p class="caption">Source: Analyze Boston Food Establishment Inspections · viol_level exact codes · 2025 · 40,646 starred violation rows · not inspection counts · *** is 4,498</p>
+      </div>
+    </div>
+    <h3>Fail counts beside inspections, 2012–2025</h3>
+    <div class="chart-box"><canvas id="cFail"></canvas></div>
+    <p class="caption">Source: Analyze Boston Food Establishment Inspections · grouped counts · fails are a subset of inspections, not stacked on top · 2012–2025 complete years</p>
+    <h3>Top 2025 violation descriptions</h3>
+    <div class="chart-box"><canvas id="cViol"></canvas></div>
+    <p class="caption">Source: Analyze Boston Food Establishment Inspections · violdesc · 2025 · violation rows, not inspections · Controlling Pests 1,873</p>
+    <h2>Most 2025 fails are major. Some are walls and wiping cloths.</h2>
+    <p>A failed inspection is not automatically a foodborne-critical event. Our split uses viol_level on the collapsed visit: major if the visit has ** or *** (critical / foodborne-critical on Boston’s 7- and 10-point bands); minor-only if starred violations are only * (non-critical / 2 points). Mixed visits count as major (worst-on-visit). Analyze Boston does not publish a star dictionary — this is our mapping, not an official ISD “major failure” label. Letter grade is still on the door.</p>
+    <div class="callout warn">
+      <strong>4,035 of 5,003 fails in 2025 are major (80.7%).</strong>
+      1,901 of those 5,003 had at least one *** foodborne-critical (Priority / 10 points). Another 2,134 had ** critical and no ***. 889 fails (17.8%) were *-only — walls, ventilation, wiping cloths. 79 fails had no star. Wiping cloths are minor.
+    </div>
+    <div class="stats">
+      <div class="stat warn"><div class="stat-val">4,035</div><div class="stat-label">Major fail visits, 2025 (80.7%)</div></div>
+      <div class="stat"><div class="stat-val">889</div><div class="stat-label">Minor-only fail visits (17.8%)</div></div>
+      <div class="stat"><div class="stat-val">1,901</div><div class="stat-label">Fails with *** foodborne-critical</div></div>
+      <div class="stat warn"><div class="stat-val">126</div><div class="stat-label">Closures / TSOP / VolClos (not fail codes)</div></div>
+    </div>
+    <div class="grid-2">
+      <div>
+        <h3>2025 fail visits by our severity split</h3>
+        <div class="chart-box"><canvas id="cFailSev"></canvas></div>
+        <p class="caption">Source: Analyze Boston Food Establishment Inspections · 2025 · 5,003 fail visits · our severity split from viol_level · not an official ISD major-failure label · letter grade is on the door</p>
+      </div>
+      <div>
+        <h3>Pharmacy, ice cream, cultural vs citywide</h3>
+        <table>
+          <thead><tr><th>Category</th><th class="num">Fail visits</th><th class="num">Major share</th></tr></thead>
+          <tbody>
+            <tr><td>Citywide</td><td class="num">5,003</td><td class="num">80.7%</td></tr>
+            <tr><td>Pharmacy</td><td class="num">68</td><td class="num">86.8%</td></tr>
+            <tr><td>Ice cream</td><td class="num">37</td><td class="num">83.8%</td></tr>
+            <tr><td>Cultural / attraction</td><td class="num">12</td><td class="num">66.7%</td></tr>
+            <tr><td>Mobile food</td><td class="num">69</td><td class="num">58.0%</td></tr>
+          </tbody>
+        </table>
+        <p class="caption">Source: Analyze Boston Food Establishment Inspections · 2025 fail visits · name overlays, not a City cuisine · Pharmacy / ice cream match the citywide mix; cultural n is 12; mobile food has more minor-only and unstarred fails</p>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div>
+        <h3>Top major reasons on 2025 fail visits</h3>
+        <div class="chart-box"><canvas id="cMajor"></canvas></div>
+        <p class="caption">Source: Analyze Boston Food Establishment Inspections · 2025 fail visits · violdesc at ** or *** · visit presence · Controlling Pests is Pf / ** critical, not *** · wiping cloths are not on this list</p>
+      </div>
+      <div>
+        <h3>Top minor reasons on 2025 fail visits</h3>
+        <div class="chart-box"><canvas id="cMinor"></canvas></div>
+        <p class="caption">Source: Analyze Boston Food Establishment Inspections · 2025 fail visits · violdesc at * · Wiping Cloths Use Limitation is 462 visits, also minor · our severity split from viol_level</p>
+      </div>
+    </div>
+    <p>2026 YTD through 28 August is 3,193 of 3,925 (81.4%) major and 695 minor-only. Closures are a separate operational bucket: 2025 HE_VolClos 108, HE_TSOP 17, HE_Closure 1 (126 visits) — not folded into fail codes.</p>
+  </div>
+
+  <div id="department" class="tab-panel">
+    <p class="tab-blurb">What ISD Health needs: weekday load, afternoon peak, star-level mix. resultdttm is the result timestamp, not a kitchen clock.</p>
+    <div class="callout info">
+      <strong>For Inspectional Services Health Division</strong>
+      Staff the afternoon peak, not a 311-style 8 a.m. open. Wednesday is the heavy day (2,682). Starred *** violations are 4,498 rows in 2025. Active licenses (3,347) are the licensed-place denominator, not the inspection count.
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="stat-val">4 p.m.</div><div class="stat-label">Peak result hour, 2025 (2,667)</div></div>
+      <div class="stat"><div class="stat-val">Wednesday</div><div class="stat-label">Heaviest weekday (2,682)</div></div>
+      <div class="stat"><div class="stat-val">October</div><div class="stat-label">Peak month (1,316)</div></div>
+    </div>
+    <h2>Results peak at 4 p.m. on weekdays, not on the weekend.</h2>
+    <p>In 2025 the busiest resultdttm hour is 4 p.m. (2,667 inspections). Overnight hours are near zero. Wednesday is heaviest (2,682); Sunday is lightest (29); Saturday is 66. October is the peak month (1,316); June is the lightest (890). This clock is when ISD recorded the result timestamp — not when food was served.</p>
+    <div class="callout info">
+      <strong>resultdttm hour is not kitchen hours.</strong>
+      Health inspections are recorded during the day. Do not read 4 p.m. as a foodborne-illness peak.
+    </div>
+    <div class="callout info">
+      <strong>Weekend result timestamps are rare. That is not an office-hours chart.</strong>
+      Saturday is 66 inspections and Sunday is 29, against 2,000-plus on a weekday. ISD Health’s public office is Monday–Friday. Food inspectors can still visit restaurants when they are open. These 95 weekend stamps stay on the chart as recorded field results — restaurants can be inspected on weekends.
+    </div>
+    <div class="grid-2">
+      <div>
+        <h3>2025 inspections by result hour</h3>
+        <div class="chart-box"><canvas id="cHour"></canvas></div>
+        <p class="caption">Source: Analyze Boston Food Establishment Inspections · resultdttm hour · 2025 · peak 4 p.m. (2,667)</p>
+      </div>
+      <div>
+        <h3>2025 inspections by weekday</h3>
+        <div class="chart-box"><canvas id="cWeek"></canvas></div>
+        <p class="caption">Source: Analyze Boston Food Establishment Inspections · resultdttm weekday · 2025 · Wednesday 2,682 · Sunday 29 · Saturday 66 · restaurants can be inspected on weekends</p>
+      </div>
+    </div>
+    <h3>2025 inspections by month</h3>
+    <div class="chart-box short"><canvas id="cMonth"></canvas></div>
+    <p class="caption">Source: Analyze Boston Food Establishment Inspections · resultdttm month · 2025 · October 1,316 · June 890 · a complete calendar year</p>
+    <h2>Dorchester leads volume only as three ZIPs rolled together.</h2>
+    <p>Neighborhood is ZIP via the Fire ZIP_NEIGHBORHOOD map — not a neighborhood field on the inspection. Dorchester is 02122 + 02124 + 02125 (1,282). East Boston 02128 is the single-ZIP volume leader (1,025) with a 30.2% fail share. 02125 Dorchester is 517 inspections and a 52.2% fail share. Volume and fail rate are not the same ranking.</p>
+    <div class="grid-2">
+      <div>
+        <h3>Top ZIP neighborhoods, 2025 inspections</h3>
+        <div class="chart-box"><canvas id="cNb"></canvas></div>
+        <p class="caption">Source: Analyze Boston Food Establishment Inspections · ZIP via Fire ZIP_NEIGHBORHOOD · 2025 · top 12 mapped of 12,414 · Dorchester = 02122, 02124, 02125</p>
+      </div>
+      <div>
+        <h3>Highest 2025 fail share (ZIP, n ≥ 80)</h3>
+        <div class="chart-box"><canvas id="cZipFail"></canvas></div>
+        <p class="caption">Source: Analyze Boston Food Establishment Inspections · fail share of collapsed inspections · 2025 · ZIPs with at least 80 inspections · 02125 52.2% (517)</p>
+      </div>
+    </div>
+    <h3>Active licenses by category</h3>
+    <div class="chart-box"><canvas id="cLic"></canvas></div>
+    <p class="caption">Source: Analyze Boston Active Food Establishment Licenses · licensecat · snapshot 3,347 active · denominator of licensed places, not 2025 inspections</p>
+  </div>
+
+  <div id="city" class="tab-panel">
+    <p class="tab-blurb">What the Mayor and Council need: more inspections than 2019, a higher fail share, and ZIP fail rates that are not the same as volume.</p>
+    <h2>Decisions this supports</h2>
+    <div class="callout warn">
+      <strong>Do not brief 3,347 licenses as 12,414 inspections.</strong>
+      The license file is who is allowed to serve food. The inspection file is what ISD recorded after a visit. They will not match.
+    </div>
+    <div class="callout warn">
+      <strong>Do not treat East Boston volume as the worst fail rate.</strong>
+      East Boston 02128 is 1,025 inspections and a 30.2% fail share. 02125 Dorchester is 517 inspections and 52.2%. South End 02118 is 540 and 50.4%.
+    </div>
+    <div class="callout info">
+      <strong>Do not use 2022 as the new normal.</strong>
+      19,648 inspections in 2022 with a 24.9% fail share sits off the 2012–2025 pattern. Compare 2025 to 2019.
+    </div>
+    <table>
+      <thead><tr><th>Ask</th><th>Number</th></tr></thead>
+      <tbody>
+        <tr><td>Do not treat inspection growth as a cleaner city</td><td>12,414 inspections · 40.3% fail in 2025 vs 37.0% in 2019</td></tr>
+        <tr><td>Do not add licenses into inspections</td><td>3,347 vs 12,414 — they will not match</td></tr>
+        <tr><td>Do not annualize 2026</td><td>8,894 inspections through 28 Aug</td></tr>
+        <tr><td>Watch 02125 / 02118 / 02130 fail share</td><td>52.2% · 50.4% · 50.3% (n ≥ 80)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div id="public" class="tab-panel">
+    <p class="tab-blurb">Plain language: one inspection can have several violation rows. A license is not an inspection.</p>
+    <h2>What Boston residents should know</h2>
+    <p>These are City of Boston food-establishment inspections, results recorded 4 April 2006 through 28 August 2026, plus a snapshot of 3,347 active food licenses. This is not RentSmart, not building permits, and not 311.</p>
+    <div class="callout info">
+      <strong>One inspection can list several problems.</strong>
+      The public file is one row per violation. One 2025 fail can list Nonfood Contact Surfaces and Controlling Pests on the same visit.
+    </div>
+    <div class="callout warn">
+      <strong>HE_Pass is 49.9% of visits, not a majority.</strong>
+      HE_Pass is 6,191 of 12,414 visits in 2025. The same place can fail on a follow-up. Controlling Pests is 1,873 violation rows.
+    </div>
+    <div class="callout warn">
+      <strong>2026 is only part of a year.</strong>
+      Records in this dump run through 28 August 2026 (8,894 so far). 2026 is not a full year.
+    </div>
+    <div class="callout info">
+      <strong>Always-pass and be-cautious share the year pill.</strong>
+      Open Places. If the year is 2025, both lists use 2025 only — not a 2012–2026 career caution list beside a one-year always-pass list. Always-pass needs at least 2 inspections and zero fails, not counting HE_NotReq. Be cautious needs at least 2 major fails in that window. Ranking pills include ice cream, cafe, pharmacy, grocery, variety / general merchandise, travel retail / newsstand, gas station mart, liquor / package store, food and drinks, take-out, retail food, mobile food, and hospital, school, museum, and hotel kitchens. Those institution rows are cafeteria records, not a skip list. Repeated major fails are a reason to be cautious, not a skip list. Web pages only help classify ice cream, grocery, and variety names. Leftover Retail food is bodega / C-store / kiosk.
+    </div>
+    <div class="grid-2">
+      <div>
+        <h3>2025 inspections by result hour</h3>
+        <div class="chart-box"><canvas id="cHourPub"></canvas></div>
+        <p class="caption">Source: Analyze Boston Food Establishment Inspections · 2025 · most at 4 p.m. (2,667) · resultdttm, not meal hours</p>
+      </div>
+      <div>
+        <h3>ZIP neighborhoods with the most 2025 inspections</h3>
+        <div class="chart-box"><canvas id="cNbPub"></canvas></div>
+        <p class="caption">Source: Analyze Boston Food Establishment Inspections · 2025 · top 5 mapped of 12,414 · Dorchester is 02122 + 02124 + 02125</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="places" class="tab-panel">
+    <p class="tab-blurb">Always-pass and be-cautious share the year pill. Hospital, school, museum, and hotel kitchens stay on the ranking pills.</p>
+    <h2>Always-pass and be-cautious share the year window.</h2>
+    <p>If the year pill is 2025, both lists use 2025 only. Always-pass is at least 2 real visits in that window and zero fails, not counting HE_NotReq. Be cautious is at least 2 major fails (** or ***) in that same window. A license number cannot appear on both lists. Hospital, school, museum, and hotel kitchens stay on the ranking pills with the same math; those rows are cafeteria inspection records, not a rating of the institution. Ranking pills also include ice cream, cafe, pharmacy, grocery, variety / general merchandise, travel retail / newsstand, gas station mart, liquor / package store, food and drinks, take-out, retail food, and mobile food. Lists are from Analyze Boston inspections. Web pages only help classify ice cream, grocery, and variety names; NAICS confirms travel, gas, and liquor leftover clusters. This is not an official ISD avoid list. Do not count 3,347 licenses as inspections.</p>
+    <div class="callout warn">
+      <strong>Both lists use the year on the pill.</strong>
+      A clean 2025 cannot sit next to a 2012–2026 caution row. Two major fails in 2025 put a place on 2025 be-cautious. Minor-only * repeats (wiping cloths, walls) are excluded. 2026 YTD is not a full year.
+    </div>
+    <table>
+      <thead><tr><th>Window</th><th class="num">Always-pass (≥2 inspections, 0 fails)</th><th class="num">Be cautious (≥2 major fails)</th></tr></thead>
+      <tbody>
+        <tr><td>2019 complete</td><td class="num">307</td><td class="num">415</td></tr>
+        <tr><td>2024 complete</td><td class="num">462</td><td class="num">871</td></tr>
+        <tr><td>2025 complete</td><td class="num">707</td><td class="num">1010</td></tr>
+        <tr><td>2026 YTD through 28 Aug</td><td class="num">253</td><td class="num">840</td></tr>
+      </tbody>
+    </table>
+    <p class="caption">Source: Analyze Boston Food Establishment Inspections · collapsed visits · both lists use the same window and skip HE_NotReq as an inspection. 2024 recorded 3,114 HE_NotReq visits, which are not inspections on these lists. Always-pass is 462 Active licenses with at least 2 real visits and zero fails. 2025 had 30 HE_NotReq and 707 always-pass places. 2026 is not a full year. 2020 is COVID and is not a list window here. Hospital, School, Cultural / attraction, and Hotel stay on the ranking pills with the same math.</p>
+    <h3>Always-pass and be-cautious places by window</h3>
+    <div class="chart-box"><canvas id="cPlaceCounts"></canvas></div>
+    <p class="caption">Source: Analyze Boston Food Establishment Inspections · same window for both series · always-pass min 2 inspections · be cautious min 2 major fails · 2026 YTD not a full year</p>
+    <h3>Coded license category mix, 2012–2025</h3>
+    <div class="chart-box tall"><canvas id="cCodedMix"></canvas></div>
+    <p class="caption">Source: Analyze Boston Food Establishment Inspections · licensecat on the inspection row · FS Food and drinks · FT Take-out (Eating &amp; Drinking w/ Take Out) · RF Retail food · MFW Mobile food · 2012–2025 complete years · Other / unclassified is 0 every year because every collapsed inspection has one of those four codes · not a 2025 pie · licenses are a separate file</p>
+    <h3>Name overlays on top of coded categories</h3>
+    <table>
+      <thead><tr><th>Category</th><th class="num">2019</th><th class="num">2024</th><th class="num">2025</th><th class="num">2026 YTD</th></tr></thead>
+      <tbody id="overlayBody"></tbody>
+    </table>
+    <p class="caption">Source: Analyze Boston Food Establishment Inspections · collapsed inspections · names are cleaned for matching and display: trailing Inc/LLC/Corp/Ltd only — not Company in Atlantic Fish Company; @ is a location suffix when the tail is a street, hospital, hotel, or college, not a trade name (A @ Time, EAST @ WEST). Licenses are not merged. Ice cream, Pharmacy, Grocery, Variety / general merchandise, Travel retail / newsstand, Gas station mart, Liquor / package store, Cafe, School, Hotel, Hospital, and Cultural / attraction are name overlays — not a City cuisine, not extra ISD license types — with word-boundary matching (ice cream, gelato, frozen yogurt, creamery; pharmacy / drugstore / CVS / Walgreens / Rite Aid; grocery / supermarket) plus dump leftover-RF brand_key clusters confirmed with NAICS. Web pages only help classify ice cream, grocery, and variety names; lists are from Analyze Boston inspections. Ben &amp; Jerry&apos;s is Ice cream from those sourced pages, not from a handwritten brand list. CVS/Pharmacy stays Pharmacy even when licensecat is RF. Variety / general merchandise is the NAICS 455219 / 455211 class (dollar chains, Five Below, Big Lots, Target, Walmart) with a food department, from leftover-RF dump clusters — not grocery and not a three-name regex. Travel retail / newsstand is airport and hotel gift retail with packaged food (Hudson, Newslink, Event Network). Gas station marts are NAICS 457110 fuel convenience, not a bodega. Liquor / package store is NAICS 445320. Leftover Retail food is bodega / C-store / kiosk packaged convenience. ICE Auto Services and All Spice are not ice cream. 7-Eleven is not grocery. School Street is not School. A coffee shop @ a hotel is Cafe, not Hotel; generic dining @ a hospital is Hospital. Hospital, School, Cultural / attraction, and Hotel stay on this overlay count table and on the ranking pills with the same math. FT is Take-out, not Food. 1 CITYWIDE ST is ISD’s placeholder for mobile licenses, not a shared physical address. Other / unclassified is leftover after overlays. 2026 YTD is not a full year.</p>
+    <h3>Year for both lists</h3>
+    <div class="year-btns" id="placeYearBtns">
+      <button type="button" class="year-btn" data-place-year="2019">2019</button>
+      <button type="button" class="year-btn" data-place-year="2024">2024</button>
+      <button type="button" class="year-btn active" data-place-year="2025">2025</button>
+      <button type="button" class="year-btn" data-place-year="2026_ytd">2026 YTD</button>
+    </div>
+    <h3>Category — always-pass and repeated major fails</h3>
+    <div class="year-btns" id="placeCatBtns"></div>
+    <p class="caption" id="instCaption" hidden>These are kitchen and cafeteria inspection records, not a rating of the hospital and not a skip list.</p>
+    <div id="placeYtdCallout" class="callout warn" hidden>
+      <strong>2026 is not a full year.</strong>
+      Always-pass and be-cautious below are 2026 year-to-date through 28 August — the same clock, not a career list.
+    </div>
+    <div class="stats">
+      <div class="stat ok"><div class="stat-val" id="placeAlwaysN"></div><div class="stat-label" id="placeAlwaysLabel"></div></div>
+      <div class="stat warn"><div class="stat-val" id="placeRepeatN"></div><div class="stat-label" id="placeRepeatLabel"></div></div>
+    </div>
+    <div id="alwaysSection">
+      <h3 id="alwaysHead">Always-pass</h3>
+      <table>
+        <thead><tr><th>Place</th><th>Address</th><th>Category</th><th class="num">Inspections</th></tr></thead>
+        <tbody id="alwaysBody"></tbody>
+      </table>
+      <p class="caption" id="alwaysCaption"></p>
+    </div>
+    <div id="avoidSection">
+      <h3 id="avoidHead">Be cautious — repeated major fails</h3>
+      <table>
+        <thead><tr><th>Place</th><th>Address</th><th>Category</th><th class="num">Major fails</th><th class="num">Inspections</th><th>Last fail</th></tr></thead>
+        <tbody id="avoidBody"></tbody>
+      </table>
+      <p class="caption" id="avoidCaption"></p>
+    </div>
+  </div>
+
+  <div id="notes" class="tab-panel">
+    <p class="tab-blurb">What these files are, and are not.</p>
+    <h2>What these files are, and are not</h2>
+    <table>
+      <thead><tr><th>Rule</th><th>Why it matters</th></tr></thead>
+      <tbody>
+        <tr><td>Inspection rows kept 894,176 of 900,574</td><td>Drop 6,398 with no resultdttm. Span 2006-04-04 to 2026-08-28. Collapse to 217,847 inspections.</td></tr>
+        <tr><td>One dump row is a violation, not an inspection</td><td>Same license number and resultdttm can have several star-coded rows.</td></tr>
+        <tr><td>Do not count 3,347 licenses as inspections</td><td>Active licenses are a snapshot of licensed places. 2025 inspections are 12,414.</td></tr>
+        <tr><td>2026 is not a full year</td><td>Results through 28 Aug (8,894). Do not annualize.</td></tr>
+        <tr><td>Compare 2025 to 2019, not 2020</td><td>2020 COVID. Inspections 10,116 → 7,932.</td></tr>
+        <tr><td>Fail is an exact result code</td><td>HE_Fail, HE_FailExt, Fail, Failed, HE_FAILNOR. HE_Filed is not a fail.</td></tr>
+        <tr><td>2022 volume is as recorded</td><td>19,648 inspections and a 24.9% fail share. Not a baseline.</td></tr>
+        <tr><td>Be cautious = ≥2 major fails in the same window as always-pass</td><td>If the year pill is 2025, both lists use 2025. Minor-only * repeats are excluded. Always-pass is ≥2 inspections and 0 fails, not counting HE_NotReq. Hospital, School, Cultural, and Hotel are ranking categories; those rows are kitchen and cafeteria inspection records, not a rating of the hospital and not a skip list. Variety / general merchandise is the NAICS 455219 / 455211 class (dollar chains, Five Below, Big Lots, Target, Walmart) with a food department, not leftover Retail food. Travel / Gas / Liquor are ranking pills. Leftover Retail food is bodega / C-store / kiosk.</td></tr>
+        <tr><td>Names: strip Inc/LLC/Corp/Ltd, not Company</td><td>Atlantic Fish Company keeps Company. @ is a location only after a street/hospital/hotel/college. A @ Time is a trade name. Ice cream, Pharmacy, and Grocery are not City license types.</td></tr>
+        <tr><td>Fail severity is our viol_level split, not an ISD label</td><td>Major = ** or *** on a fail visit. Minor-only = * only. Wiping cloths stay minor. Letter grade is still on the door. HE_TSOP / HE_VolClos / HE_Closure are not fail codes.</td></tr>
+      </tbody>
+    </table>
+    <p class="caption">Source: Analyze Boston datasets food-establishment-inspections and active-food-establishment-licenses · dumps pulled 31 Aug 2026</p>
+    <p>Raw City CSVs are not in this repo. Run <code>python3 analyze_food.py</code> from <code>food-safety/</code> with files in <code>$BOSTON_DATA_DIR</code> or <code>~/Downloads</code>.</p>
+  </div>
+  </main>
+</div>
+<script src="/briefings/chart.js"></script>
+<script src="../assets/ui.js"></script>
+<script src="data.js"></script>
+<script>
+const S = window.FOOD;
+const RESULT_COLORS = ["#a3be8c","#c45c5c","#d08770","#599ce7","#888","#f1b467","#555"];
+const STAR_COLORS = ["#599ce7","#d08770","#c45c5c"];
+const LIC_COLORS = ["#599ce7","#d08770"];
+lineChart("cVol", S.years, [{ label: "Inspections", data: S.inspections }], { zero: true });
+lineChart("cRate", S.years, [{ label: "Fail share", data: S.failRate, color: "#d08770" }], { zero: true });
+pieChart("cResult", S.resultLabels.map((label, i) => ({ label, value: S.result2025[i], color: RESULT_COLORS[i] })));
+pieChart("cStar", S.starLabels.map((label, i) => ({ label, value: S.star2025[i], color: STAR_COLORS[i] })));
+barChart("cFail", S.years, [
+  { label: "Inspections", data: S.inspections },
+  { label: "Fails", data: S.fails, color: "#c45c5c" },
+]);
+barChart("cViol", S.violLabels, [{ label: "2025 violation rows", data: S.viol2025 }], { horizontal: true });
+pieChart("cFailSev", S.failSevLabels.map((label, i) => ({ label, value: S.failSev2025[i], color: ["#c45c5c","#d08770","#888"][i] })));
+barChart("cMajor", S.majorLabels, [{ label: "Fail visits citing reason", data: S.major2025, color: "#c45c5c" }], { horizontal: true });
+barChart("cMinor", S.minorLabels, [{ label: "Fail visits citing reason", data: S.minor2025 }], { horizontal: true });
+lineChart("cHour", S.hours, [{ label: "Inspections", data: S.hour2025 }], { zero: true });
+barChart("cWeek", S.weekdays, [{ label: "Inspections", data: S.weekday2025 }]);
+barChart("cMonth", S.months, [{ label: "Inspections", data: S.month2025 }]);
+barChart("cNb", S.nbLabels, [{ label: "2025 inspections", data: S.nb2025 }], { horizontal: true });
+barChart("cZipFail", S.zipFailLabels, [{ label: "Fail share", data: S.zipFailRate, color: "#c45c5c" }], { horizontal: true });
+pieChart("cLic", S.licenseLabels.map((label, i) => ({ label, value: S.license2025[i], color: LIC_COLORS[i] })));
+lineChart("cHourPub", S.hours, [{ label: "Inspections", data: S.hour2025 }], { zero: true });
+barChart("cNbPub", S.nbLabels.slice(0, 5), [{ label: "2025 inspections", data: S.nb2025.slice(0, 5) }], { horizontal: true });
+barChart("cPlaceCounts", S.placeYearLabels, [
+  { label: "Always-pass places", data: S.alwaysPassN, color: "#3fa266" },
+  { label: "Be-cautious places", data: S.cautiousN, color: "#c45c5c" },
+]);
+barChart("cCodedMix", S.years, [
+  { label: "Food and drinks", data: S.codedFoodDrinks, color: "#599ce7" },
+  { label: "Take-out", data: S.codedTakeout, color: "#d08770" },
+  { label: "Retail food", data: S.codedRetail, color: "#a3be8c" },
+  { label: "Mobile food", data: S.codedMobile, color: "#b48ead" },
+], { stacked: true });
+
+function esc(s) {
+  return String(s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+function placeName(p) {
+  return p.nameDisplay || p.name;
+}
+function placeAddress(p) {
+  if (p.addressDisplay) return p.addressDisplay;
+  const compact = String(p.address || "").replace(/\s+/g, " ").trim().toUpperCase();
+  if (compact.indexOf("CITYWIDE") >= 0) {
+    return p.license
+      ? "Mobile (citywide) · License " + p.license
+      : "Mobile (citywide)";
+  }
+  return p.zip ? p.address + ", " + p.zip : (p.address || "");
+}
+function yearLabel(key) {
+  return key === "2026_ytd" ? "2026 YTD" : key;
+}
+function windowCaption(key, w) {
+  return w.ytd
+    ? yearLabel(key) + " through 28 August 2026 — not a full year"
+    : yearLabel(key) + " complete year";
+}
+function fillOverlay() {
+  const body = document.getElementById("overlayBody");
+  body.innerHTML = S.overlayLabels.map((lab, i) =>
+    `<tr><td>${esc(lab)}</td><td class="num">${num(S.overlay2019[i])}</td><td class="num">${num(S.overlay2024[i])}</td><td class="num">${num(S.overlay2025[i])}</td><td class="num">${num(S.overlay2026[i])}</td></tr>`
+  ).join("");
+}
+let placeYear = "2025";
+let placeCat = "all";
+function catListForYear(key) {
+  const w = S.placeWindows[key];
+  const byCat = w.byCategory || {};
+  const labels = S.rankingLabels || S.overlayLabels;
+  return labels.filter((lab) => byCat[lab]);
+}
+function renderCatPills() {
+  const labs = catListForYear(placeYear);
+  if (placeCat !== "all" && labs.indexOf(placeCat) < 0) placeCat = "all";
+  const pills = [{ id: "all", label: "All categories" }].concat(
+    labs.map((lab) => ({ id: lab, label: lab }))
+  );
+  document.getElementById("placeCatBtns").innerHTML = pills.map((p) =>
+    `<button type="button" class="year-btn${p.id === placeCat ? " active" : ""}" data-place-cat="${esc(p.id)}">${esc(p.label)}</button>`
+  ).join("");
+}
+function renderPlaces() {
+  const w = S.placeWindows[placeYear];
+  const cap = windowCaption(placeYear, w);
+  const catLabel = placeCat === "all" ? "all categories" : placeCat;
+  const catBlock = placeCat === "all" ? null : (w.byCategory || {})[placeCat];
+  const catAlways = placeCat === "all" ? w.alwaysPass : ((catBlock && catBlock.alwaysPass) || []);
+  const catAlwaysN = placeCat === "all" ? w.alwaysPassN : ((catBlock && catBlock.alwaysPassN) || 0);
+  const catAvoid = placeCat === "all" ? w.cautious : ((catBlock && catBlock.cautious) || []);
+  const catRepeatN = placeCat === "all" ? w.cautiousN : ((catBlock && catBlock.cautiousN) || 0);
+  document.getElementById("placeYtdCallout").hidden = !w.ytd;
+  document.getElementById("placeAlwaysN").textContent = num(catAlwaysN);
+  document.getElementById("placeRepeatN").textContent = num(catRepeatN);
+  document.getElementById("placeAlwaysLabel").textContent = "Always-pass, " + catLabel + ", " + cap;
+  document.getElementById("placeRepeatLabel").textContent = "Be cautious, " + catLabel + " (≥2 major fails in this window)";
+  const extraCaptions = {
+    Hospital: "These are kitchen and cafeteria inspection records, not a rating of the hospital and not a skip list.",
+    School: "These are kitchen and cafeteria inspection records, not a rating of the hospital and not a skip list.",
+    Hotel: "These are kitchen and cafeteria inspection records, not a rating of the hospital and not a skip list.",
+    "Cultural / attraction": "These are kitchen and cafeteria inspection records, not a rating of the hospital and not a skip list.",
+    "Retail food": "Leftover Retail food is bodega / C-store / kiosk packaged convenience. Lists are licenses, not storefronts — a sushi kiosk @ a grocer is its own license.",
+    "Travel retail / newsstand": "Travel retail / newsstand is airport and hotel gift retail with packaged food (Hudson, Newslink, Event Network), not a neighborhood market.",
+    "Gas station mart": "Gas station marts are NAICS 457110 fuel convenience, not a walk-up bodega.",
+    "Liquor / package store": "Liquor / package store is NAICS 445320. A neighborhood market that also sells liquor stays leftover Retail food.",
+    "Variety / general merchandise": "Variety / general merchandise is NAICS 455219 / 455211 (dollar chains, Five Below, Big Lots, Target, Walmart), not grocers. Costco / BJ’s stay Grocery.",
+  };
+  const inst = document.getElementById("instCaption");
+  if (extraCaptions[placeCat]) {
+    inst.hidden = false;
+    inst.textContent = extraCaptions[placeCat];
+  } else {
+    inst.hidden = true;
+  }
+  const alwaysSec = document.getElementById("alwaysSection");
+  if (catAlways.length) {
+    alwaysSec.hidden = false;
+    document.getElementById("alwaysHead").textContent =
+      "Always-pass — " + catLabel + ", " + yearLabel(placeYear) + " (at least 2 inspections, 0 fails, not counting HE_NotReq)";
+    document.getElementById("alwaysBody").innerHTML = catAlways.map((p) =>
+      `<tr><td>${esc(placeName(p))}</td><td>${esc(placeAddress(p))}</td><td>${esc(p.category)}</td><td class="num">${num(p.inspections)}</td></tr>`
+    ).join("");
+    document.getElementById("alwaysCaption").textContent =
+      "Source: Analyze Boston Food Establishment Inspections · " + cap + " · " + catLabel + " · always-pass requires at least 2 collapsed visits in this window and zero HE_Fail / HE_FailExt / Fail / Failed / HE_FAILNOR · not counting HE_NotReq as an inspection · HE_Filed is not a fail · one lucky pass is excluded · a license on be-cautious in this window cannot also be always-pass · Place is the ISD businessname (raw); name_display in the briefing JSON strips trailing Inc/LLC/Corp/Ltd and @ location suffixes · 1 CITYWIDE ST is ISD’s placeholder for mobile licenses, not a shared physical address";
+  } else {
+    alwaysSec.hidden = true;
+  }
+  const avoidSec = document.getElementById("avoidSection");
+  if (catAvoid.length) {
+    avoidSec.hidden = false;
+    document.getElementById("avoidHead").textContent =
+      "Be cautious — repeated major fails — " + catLabel + ", " + yearLabel(placeYear);
+    document.getElementById("avoidBody").innerHTML = catAvoid.map((p) =>
+      `<tr><td>${esc(placeName(p))}</td><td>${esc(placeAddress(p))}</td><td>${esc(p.category)}</td><td class="num">${num(p.majorFails || p.fails)}</td><td class="num">${num(p.inspections)}</td><td>${esc(p.lastFailSeverity || "")}</td></tr>`
+    ).join("");
+    document.getElementById("avoidCaption").textContent =
+      "Source: Analyze Boston Food Establishment Inspections · " + cap + " · be cautious = at least two major fails (** or ***) in this same window · minor-only * repeats excluded · ranked by major-fail count · top 10 · " + catLabel + " · " + num(catRepeatN) + " places in this window met this rule · a license cannot also be always-pass here · Place is the ISD businessname (raw); name_display in the briefing JSON strips trailing Inc/LLC/Corp/Ltd · not a City cuisine field · 1 CITYWIDE ST is ISD’s placeholder for mobile licenses, not a shared physical address. Lists are from Analyze Boston inspections. Web pages only help classify ice cream, grocery, and variety names; they are not inspection outcomes. Be cautious is major fails only (** or *** on a fail visit); minor-only * repeats (wiping cloths, walls) are excluded. Severity is viol_level, not an official ISD avoid list. Letter grade is on the door / Mayor’s Food Court.";
+  } else {
+    avoidSec.hidden = true;
+  }
+  document.querySelectorAll("#placeYearBtns .year-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.getAttribute("data-place-year") === placeYear);
+  });
+  renderCatPills();
+}
+fillOverlay();
+renderPlaces();
+document.getElementById("placeYearBtns").addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-place-year]");
+  if (!btn) return;
+  placeYear = btn.getAttribute("data-place-year");
+  renderPlaces();
+});
+document.getElementById("placeCatBtns").addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-place-cat]");
+  if (!btn) return;
+  placeCat = btn.getAttribute("data-place-cat");
+  renderPlaces();
+});
+</script>
+<script src="../assets/report-controls.js"></script>
+</body>
+</html>

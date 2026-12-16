@@ -1,0 +1,42 @@
+{
+  "gardner": {
+    "file": "gardner.webp",
+    "alt": "White hydrangeas and tree ferns surround a marble staircase in the Isabella Stewart Gardner Museum courtyard.",
+    "author": "Miguel Hermoso Cuesta",
+    "source": "https://commons.wikimedia.org/wiki/File:Courtyard_Isabella_Stewart_Gardner_16.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "duck": {
+    "file": "duck.webp",
+    "alt": "An orange Boston Duck Tours boat crosses the Charles River beside a tree-lined bank.",
+    "author": "Captain-tucker",
+    "source": "https://commons.wikimedia.org/wiki/File:Boston_Duck_Boat_in_Water.JPG",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  "library": {
+    "file": "library.webp",
+    "alt": "Green reading lamps line the long tables beneath the vaulted ceiling of Bates Hall at Boston Public Library.",
+    "author": "Hari Krishnan, edited by Bammesk",
+    "source": "https://commons.wikimedia.org/wiki/File:Bates_Hall_-_Boston_Public_Library_-_edit1.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "ica": {
+    "file": "ica.webp",
+    "alt": "The illuminated glass facade of the Institute of Contemporary Art above Boston Harbor at night.",
+    "author": "Bill Damon",
+    "source": "https://commons.wikimedia.org/wiki/File:ICA_Boston_at_night.jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/"
+  },
+  "aquarium": {
+    "file": "aquarium.webp",
+    "alt": "Myrtle, a green sea turtle, swims at the surface of the New England Aquarium’s Giant Ocean Tank.",
+    "author": "4300streetcar",
+    "source": "https://commons.wikimedia.org/wiki/File:Myrtle_the_Green_Sea_Turtle_at_New_England_Aquarium_October_2024_1.jpg",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  }
+}

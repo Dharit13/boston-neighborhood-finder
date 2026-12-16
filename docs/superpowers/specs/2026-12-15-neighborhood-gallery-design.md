@@ -1,0 +1,7 @@
+# Greater Boston neighborhood gallery
+
+Visitors can search and filter 44 neighborhood previews on a dark gallery. Google sign-in unlocks full guides and personalized matching.
+
+Pair the searchable collection layout from [Framer Marketplace](https://www.framer.com/marketplace/templates/) with the travel photography and large display type of [Sojourn](https://www.framer.com/marketplace/templates/sojourn/). Lead with four manually controlled Boston scenes and a direct path to the collection. Use Bricolage Grotesque for headings and DM Sans for captions, controls and dropdown values. Pair official MBTA colors with letter codes for each station, grouping services by stop ID. Prioritize State for the Financial District and Downtown Crossing for its namesake area. Display the matched station when filtering by line or searching by stop name. Show monthly one-bedroom rents, station information and bookmarks alongside each photo. Keep saved places in the current browser and list photographer credits in the footer. Use fewer columns and compact controls on smaller screens.
+
+Use the same gallery at sign-in and on the dashboard. Send a compact preview of each area to the browser, leaving Supabase, live APIs, matching, full guides and results behind their existing guards. A visitor can close the sign-in prompt, keep browsing and return to a chosen guide after authentication. Retain the existing dashboard filters and sorting. Check keyboard access, empty results, mobile layout and OAuth destinations. No new service or dependency is needed.

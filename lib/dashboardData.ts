@@ -1,3 +1,4 @@
+import { MBTA_LINE_OPTIONS } from "./mbtaLines";
 import type { Neighborhood, SafetyTrend } from "./types";
 
 // --- Helpers ---
@@ -70,7 +71,7 @@ export function computeBestValue(neighborhoods: Neighborhood[]): ValueEntry[] {
 // --- Commute-Friendly ---
 
 export function computeCommuteScore(n: Neighborhood): number {
-  const lineCoverage = (n.mbtaLines.length / 7) * 100;
+  const lineCoverage = (n.mbtaLines.length / MBTA_LINE_OPTIONS.length) * 100;
   return n.transitScore * 0.5 + n.walkScore * 0.3 + lineCoverage * 0.2;
 }
 

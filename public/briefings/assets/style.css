@@ -1,0 +1,105 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: #181818;
+  color: #e4e4e4;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.55;
+  padding: 24px 16px 64px;
+}
+.wrap { max-width: 1140px; margin: 0 auto; }
+.tab-blurb { font-size: 0.85rem; color: #888; margin: -12px 0 18px; }
+a { color: #7bafe9; }
+h1 { font-size: 1.55rem; font-weight: 700; margin-bottom: 6px; }
+h2 { font-size: 1.15rem; margin: 28px 0 10px; }
+h3 { font-size: 0.95rem; color: #ccc; margin: 16px 0 8px; }
+.subtitle { font-size: 0.9rem; color: #999; margin-bottom: 20px; }
+.nav {
+  display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px;
+}
+.nav a, .tab-btn {
+  background: #232323; color: #999; border: 1px solid #333;
+  padding: 7px 14px; font-size: 0.82rem; border-radius: 4px; text-decoration: none;
+  cursor: pointer;
+}
+.nav a:hover, .tab-btn:hover { color: #e4e4e4; border-color: #555; }
+.nav a.active, .tab-btn.active {
+  color: #599ce7; border-color: #599ce7; background: #1e2a38;
+}
+.tabs { display: flex; gap: 8px; margin-bottom: 22px; flex-wrap: wrap; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+.stats {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px; margin-bottom: 22px;
+}
+.stat {
+  background: #222; border: 1px solid #333; border-radius: 4px;
+  padding: 14px 16px;
+}
+.stat-val { font-size: 1.3rem; font-weight: 700; color: #599ce7; }
+.stat.warn .stat-val { color: #d08770; }
+.stat.ok .stat-val { color: #3fa266; }
+.stat-label { font-size: 0.75rem; color: #888; margin-top: 2px; }
+.callout {
+  border-radius: 4px; padding: 14px 16px; margin: 16px 0 22px;
+  font-size: 0.9rem; color: #ccc;
+}
+.callout strong { display: block; margin-bottom: 4px; color: #e4e4e4; }
+.callout.warn { background: #2a221c; border: 1px solid #d0877044; }
+.callout.warn strong { color: #d08770; }
+.callout.info { background: #1e2a38; border: 1px solid #599ce744; }
+.callout.info strong { color: #599ce7; }
+.callout.ok { background: #1a241c; border: 1px solid #3fa26644; }
+.callout.ok strong { color: #3fa266; }
+.chart-box {
+  background: #1c1c1c; border: 1px solid #2a2a2a; border-radius: 4px;
+  padding: 12px 12px 8px; margin-bottom: 16px; position: relative; height: 280px;
+}
+.chart-box.tall { height: 380px; }
+.chart-box.short { height: 220px; }
+.grid-2 {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+}
+.grid-3 {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+}
+@media (max-width: 800px) {
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+}
+td { vertical-align: top; }
+table { width: 100%; border-collapse: collapse; font-size: 0.84rem; margin: 8px 0 18px; }
+th, td { padding: 7px 8px; border-bottom: 1px solid #2a2a2a; text-align: left; }
+th {
+  color: #888; font-weight: 600; font-size: 0.75rem; text-transform: uppercase;
+  letter-spacing: 0.3px; cursor: pointer; user-select: none; white-space: nowrap;
+}
+th:hover { color: #e4e4e4; }
+th.sort-asc, th.sort-desc { color: #599ce7; }
+th.sort-asc::after { content: " ▲"; font-size: 0.65em; }
+th.sort-desc::after { content: " ▼"; font-size: 0.65em; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.sort-hint { font-size: 0.75rem; color: #777; margin: -12px 0 18px; }
+tr:hover td { background: #202020; }
+input, select {
+  background: #222; color: #e4e4e4; border: 1px solid #333;
+  padding: 8px 10px; border-radius: 4px; font-size: 0.85rem; width: 100%;
+  margin: 0 0 12px;
+}
+.caption { font-size: 0.75rem; color: #777; margin: -10px 0 18px; }
+.bar {
+  display: flex; height: 14px; border-radius: 3px; overflow: hidden;
+  background: #2a2a2a; margin: 8px 0 6px;
+}
+.bar span { height: 100%; }
+.legend { font-size: 0.78rem; color: #999; margin-bottom: 20px; }
+.home-cards {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px; margin-top: 20px;
+}
+.home-card {
+  display: block; background: #222; border: 1px solid #333; border-radius: 6px;
+  padding: 18px; text-decoration: none; color: inherit;
+}
+.home-card:hover { border-color: #599ce7; }
+.home-card h2 { margin: 0 0 8px; color: #599ce7; }
+p { margin-bottom: 12px; color: #ccc; }

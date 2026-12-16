@@ -112,8 +112,16 @@ describe("computeCommuteScore", () => {
       walkScore: 80,
       mbtaLines: ["red", "green", "orange"],
     });
-    // 90 * 0.5 + 80 * 0.3 + (3/7)*100 * 0.2 = 45 + 24 + 8.57 = 77.57
-    expect(computeCommuteScore(n)).toBeCloseTo(77.57, 0);
+    // Three of eight transit categories, including the separate Mattapan Line.
+    expect(computeCommuteScore(n)).toBeCloseTo(45 + 24 + (3 / 8) * 20);
+  });
+
+  it("caps the coverage contribution at 20 when all eight options are present", () => {
+    const area = makeNeighborhood({
+      name: "All services", transitScore: 100, walkScore: 100,
+      mbtaLines: ["red", "orange", "blue", "green", "mattapan", "silver", "bus", "ferry"],
+    });
+    expect(computeCommuteScore(area)).toBe(100);
   });
 });
 

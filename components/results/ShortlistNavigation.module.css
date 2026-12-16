@@ -1,0 +1,152 @@
+.results {
+  --filter-height: 106px;
+  --below-filters: calc(var(--site-nav-height) + var(--filter-height));
+  --switcher-height: 72px;
+}
+.results main { scroll-margin-top: var(--below-filters); }
+.results :is(main a, main button, main summary):focus-visible, .listDetails > section {
+  scroll-margin-top: calc(var(--below-filters) + var(--switcher-height) + 10px);
+}
+.filters {
+  position: sticky;
+  top: var(--site-nav-height);
+  min-height: var(--filter-height);
+  z-index: 30;
+}
+.map {
+  position: sticky;
+  top: var(--below-filters);
+  height: calc(100dvh - var(--below-filters));
+  isolation: isolate;
+}
+.card {
+  scroll-margin-top: calc(var(--below-filters) + var(--switcher-height) + 10px);
+}
+.listDetails { container-type: inline-size; }
+.comparison th:first-child {
+  position: sticky;
+  left: 0;
+  background: #f7f7f5;
+}
+@container (max-width: 650px) {
+  .comparison { table-layout: fixed; text-align: left; }
+  .comparison[data-count="3"] { min-width: 480px; }
+  .comparison[data-count="4"] { min-width: 600px; }
+  .comparison th, .comparison td {
+    min-width: 0;
+    vertical-align: top;
+    padding: 9px 4px;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+  .comparison th:first-child { width: clamp(68px, 23cqw, 102px); padding-left: 0; }
+  .comparison thead th > div { flex-direction: column-reverse; align-items: flex-start; gap: 3px; }
+  .comparison thead button { margin-left: 0; border: 1px solid #c9cecd; border-radius: 50%; }
+  .comparison thead img { display: none; }
+  .comparison td span { display: block; width: fit-content; margin: 4px 0 0; }
+}
+.nav {
+  position: sticky;
+  top: var(--below-filters);
+  z-index: 20;
+  background: white;
+  padding-block: 8px;
+  container-type: inline-size;
+  margin-bottom: 8px;
+}
+.nav[data-profile=true] {
+  position: static;
+  margin-bottom: 0;
+  padding: 0 16px 14px;
+  flex: none;
+}
+.row, .row button, .current a {
+  display: flex;
+  align-items: center;
+}
+.row {
+  min-height: calc(var(--switcher-height) - 16px);
+  padding: 4px 8px;
+  justify-content: space-between;
+  border-radius: 14px;
+  background: #191a18;
+  color: #fcfbf6;
+  gap: 8px;
+}
+.row button {
+  min-height: 44px;
+  min-width: 96px;
+  padding: 6px 9px;
+  border-radius: 9px;
+  gap: 7px;
+  color: #e9e9e5;
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color .15s;
+}
+.row button:last-child { flex-direction: row-reverse; }
+.row button:hover { background: #ffffff14; }
+.row svg { color: #ffda9c; flex: none; }
+.row :is(a, button):focus-visible { outline: 2px solid #ffda9c; outline-offset: 1px; }
+.current { min-width: 0; }
+.current a { min-height: 44px; justify-content: center; gap: 6px; border-radius: 6px; }
+.current a:hover { color: #ffda9c; }
+.index {
+  white-space: nowrap;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: #ffda9c;
+  margin-inline-end: 4px;
+}
+.name {
+  font: 620 17px/1.16 var(--font-display), sans-serif;
+  letter-spacing: -.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@container (max-width: 490px) {
+  .row { padding-inline: 5px; gap: 4px; }
+  .row button, .row button:last-child {
+    flex-direction: column;
+    justify-content: center;
+    min-width: 58px;
+    padding-inline: 4px;
+    font-size: 11px;
+    gap: 3px;
+  }
+  .current a { flex-wrap: wrap; align-content: center; column-gap: 3px; row-gap: 1px; }
+  .index { width: 100%; margin: 0; text-align: center; font-size: 11px; }
+  .name {
+    max-width: calc(100% - 18px);
+    font-size: clamp(13px, 4cqw, 15px);
+    white-space: normal;
+    text-align: center;
+    text-wrap: balance;
+  }
+}
+@media (max-width: 63.999rem) {
+  .results[data-mobile-map=false] main > aside,
+  .results[data-mobile-map=true] .compare,
+  .results[data-mobile-map=true] .listDetails { display: none; }
+  .results[data-mobile-map=true] main > div:first-child { padding-bottom: 12px; }
+  .map {
+    position: relative;
+    top: auto;
+    height: clamp(320px, 54dvh, 580px);
+    overflow: hidden;
+    border-radius: 16px;
+  }
+  .filters input { font-size: 16px; }
+}
+@media (min-width: 64rem) {
+  .results { --filter-height: 57px; }
+}
+@media (max-width: 480px) {
+  .results[data-mobile-map=false]:has(.compare) { --filter-height: 143px; }
+  .results[data-mobile-map=false]:has(.compare) .quickSpots { flex-basis: 100%; }
+  .filters :has(> .compare) { flex-grow: 1; }
+  .compare { margin-right: auto; }
+}

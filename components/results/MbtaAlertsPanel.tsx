@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { lineTextColor, MBTA_LINE_HEX, MBTA_LINE_NAME } from "@/lib/mbtaLines";
 import type { MbtaAlert, MbtaLine } from "@/lib/types";
 
 interface Props {
@@ -8,26 +9,6 @@ interface Props {
 }
 
 type Status = "loading" | "ok" | "empty" | "error";
-
-const LINE_COLORS: Record<MbtaLine, string> = {
-  red: "#da291c",
-  orange: "#ed8b00",
-  blue: "#003da5",
-  green: "#00843d",
-  silver: "#64748b",
-  bus: "#d97706",
-  ferry: "#0284c7",
-};
-
-const LINE_LABELS: Record<MbtaLine, string> = {
-  red: "Red",
-  orange: "Orange",
-  blue: "Blue",
-  green: "Green",
-  silver: "Silver",
-  bus: "Bus",
-  ferry: "Ferry",
-};
 
 function effectLabel(effect: string): string {
   return effect
@@ -133,9 +114,9 @@ export default function MbtaAlertsPanel({ lines }: Props) {
                     <span
                       key={route}
                       className="text-[10px] font-semibold text-white px-2 py-0.5 rounded"
-                      style={{ backgroundColor: LINE_COLORS[route] }}
+                      style={{ backgroundColor: MBTA_LINE_HEX[route], color: lineTextColor(route) }}
                     >
-                      {LINE_LABELS[route]}
+                      {MBTA_LINE_NAME[route]}
                     </span>
                   ))}
                   <span className="text-[10px] font-semibold uppercase tracking-wider text-amber-800">

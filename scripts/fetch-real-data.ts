@@ -52,7 +52,7 @@ interface Neighborhood {
   };
   mbtaLines: string[];
   centroid: { lat: number; lng: number };
-  mbtaStations: { line: string; name: string }[];
+  mbtaStations: { line: string; name: string; stopId: string }[];
   busRoutes: string[];
   collegeArea: boolean;
 }
@@ -112,7 +112,7 @@ function routeToLine(routeId: string, routeType: number): string | null {
   if (routeType === 4) return "ferry";
   if (routeType === 3) return "bus";
   const id = routeId.toLowerCase();
-  if (id === "red" || id === "mattapan") return "red";
+  if (id === "red" || id === "mattapan") return id;
   if (id.startsWith("green")) return "green";
   if (id === "blue") return "blue";
   if (id === "orange") return "orange";
@@ -361,7 +361,11 @@ async function fetchMbtaData(neighborhoods: Neighborhood[]): Promise<void> {
       if (line) railRoutes.push({ id: route.id, line });
     }
   }
-  console.log(`  Found ${railRoutes.length} rail routes: ${railRoutes.map((r) => r.id).join(", ")}`);
+  // Silver Line routes use the bus route type, including at shared rail hubs.
+  for (const id of ["741", "742", "743", "746", "749", "751"]) {
+    railRoutes.push({ id, line: "silver" });
+  }
+  console.log(`  Found ${railRoutes.length} rapid transit routes: ${railRoutes.map((r) => r.id).join(", ")}`);
 
   // Step 2: For each rail route, get its stops
   for (const route of railRoutes) {
@@ -505,16 +509,16 @@ async function fetchMbtaData(neighborhoods: Neighborhood[]): Promise<void> {
       }
     }
 
-    const stations: { line: string; name: string }[] = [];
+    const stations: Neighborhood["mbtaStations"] = [];
     const lineSet = new Set<string>();
     const stationKeys = new Set<string>();
 
     for (const stop of nearbyRail) {
       for (const line of stop.lines) {
-        const key = `${line}-${stop.name}`;
+        const key = `${line}-${stop.id}`;
         if (!stationKeys.has(key)) {
           stationKeys.add(key);
-          stations.push({ line, name: stop.name });
+          stations.push({ line, name: stop.name, stopId: stop.id });
           lineSet.add(line);
         }
       }
@@ -539,7 +543,7 @@ async function fetchMbtaData(neighborhoods: Neighborhood[]): Promise<void> {
 
       if (routesData.data) {
         for (const route of routesData.data) {
-          busRouteSet.add(route.id);
+          busRouteSet.add(route.attributes.short_name || route.id);
         }
       }
     }

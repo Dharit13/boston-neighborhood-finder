@@ -1,0 +1,210 @@
+.page {
+  --paper: #f4f2eb;
+  --ink: #11110f;
+  --muted: #565853;
+  --red: #b22726;
+  --line: #191a173d;
+  --gutter: max(3.6vw, (100vw - 1600px) / 2);
+  --display: 400 1em/1 var(--font-varsity), Impact, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  flex: 1;
+  font-size: 16px;
+  line-height: 1.45;
+  scroll-margin-top: var(--site-nav-height);
+}
+.page [data-team=celtics] { --bright: #a0dabc; }
+.page [data-team=red-sox] { --bright: #ffa7a3; }
+.page [data-team=patriots] { --bright: #aecefa; }
+.page [data-team=bruins] { --bright: #f7c646; }
+.page :is(a,button,summary):focus-visible { outline: 3px solid #287ce1; outline-offset: 4px; }
+.page a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.cover {
+  --ink: var(--paper);
+  --muted: #c2ded3;
+  --line: #e7f5eb66;
+  color: var(--ink);
+  padding: clamp(18px,2.5vw,42px) var(--gutter) 6px;
+  container-type: inline-size;
+  background: var(--champions-green);
+}
+.cover :is(a,button):focus-visible { outline-color: #baf4d9; }
+.cover h1 {
+  font: 760 11.4cqw/.96 var(--font-display), sans-serif;
+  letter-spacing: -.018em;
+  text-align: center;
+  margin: 0 0 .16em;
+}
+.contents, .jumps, .jumps a, .teams, .club, .caption, .controls, .controls button,
+.score, .links, .links a { display: flex; align-items: center; }
+.contents, .caption { justify-content: space-between; }
+.contents {
+  border-top: 1px solid var(--ink);
+  font-weight: 540;
+  padding-block: clamp(11px,1.05vw,19px);
+  font-size: clamp(16px,1.25vw,21px);
+  letter-spacing: -.025em;
+  gap: 10px;
+}
+.jumps { gap: 10px; }
+.jumps a { gap: 7px; padding: 7px 15px; border: 1px solid var(--ink); border-radius: 99px; }
+.jumps a:hover { background: var(--paper); color: var(--champions-green); text-decoration: none; }
+.teams { gap: clamp(5px,.64vw,12px); align-items: stretch; }
+.team {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-width: 0;
+  text-align: left;
+  color: var(--ink);
+  transition: flex-grow .52s cubic-bezier(.25,.72,.23,1);
+}
+.team[aria-pressed=true] { flex-grow: 2.5; }
+.photo {
+  width: 100%;
+  height: clamp(280px,min(31cqw,46svh),515px);
+  display: block;
+  overflow: hidden;
+  position: relative;
+  border-radius: 20px;
+  background: var(--paper);
+  transition: transform .42s ease;
+}
+.team[aria-pressed=true] .photo {
+  border: clamp(5px,.55vw,9px) solid var(--paper);
+  transform: rotate(-.8deg);
+  box-shadow: 0 4px 12px #001f1840;
+}
+.photo img {
+  object-fit: cover;
+  object-position: 50% 33%;
+  filter: grayscale(.78) contrast(1.09);
+  transition: filter .42s ease, transform .5s ease;
+}
+.team[data-team=celtics] img { object-position: 48% 12%; }
+.team[data-team=red-sox] img { object-position: 50% 14%; }
+.team[data-team=patriots] img { object-position: 46% 35%; }
+.team[data-team=bruins] img { object-position: 52% 26%; }
+.team[aria-pressed=true] img, .team:is(:hover,:focus-visible) img { filter: none; }
+.team[aria-pressed=false]:hover img { transform: scale(1.035); }
+.club {
+  width: 100%;
+  gap: clamp(9px,1vw,18px);
+  font: var(--display);
+  font-size: clamp(24px,2.7cqw,48px);
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--line);
+  padding: .46em 0;
+  white-space: nowrap;
+}
+.team[aria-pressed=true] .club { box-shadow: inset 0 -3px var(--bright); border-color: var(--bright); }
+.total {
+  font: 500 clamp(13px,1.03cqw,18px)/1.25 var(--font-stats), monospace;
+  font-variant-numeric: tabular-nums;
+  text-transform: lowercase;
+  color: var(--muted);
+}
+.total small { font: inherit; }
+.team[aria-pressed=true] .total { color: inherit; }
+@media (min-width: 741px) and (max-width: 1060px) {
+  .team .club { flex-direction: column; align-items: flex-start; gap: 6px; }
+}
+.caption { gap: 16px; padding-block: 10px 16px; font-size: 14px; color: var(--muted); }
+.caption strong { font-weight: 550; color: var(--ink); }
+.controls { flex-shrink: 0; gap: 4px; }
+.controls button { width: 42px; height: 42px; border-radius: 50%; justify-content: center; color: var(--ink); border: 1px solid var(--line); }
+.controls button:hover { background: var(--paper); color: var(--champions-green); }
+.record {
+  padding: clamp(38px,3.8vw,74px) var(--gutter);
+  display: grid;
+  grid-template-columns: 1.33fr 1fr;
+  gap: clamp(30px,4vw,72px);
+  color: var(--paper);
+  background: var(--ink);
+  scroll-margin-top: var(--site-nav-height);
+}
+.seasons h2 {
+  font: var(--display);
+  font-size: clamp(43px,4.25vw,80px);
+  text-transform: uppercase;
+  letter-spacing: -.012em;
+  line-height: 1.08;
+}
+.seasons p, .result p { margin-top: 12px; color: #d2d3ce; font-size: clamp(16px,1.18vw,20px); }
+.years { display: grid; grid-template-columns: repeat(6,1fr); gap: 5px; margin-top: 24px; }
+.years button {
+  padding: 11px 3px;
+  font: 500 clamp(16px,1.28vw,22px)/1.25 var(--font-stats),monospace;
+  border: 1px solid #ffffff3d;
+  border-radius: 99px;
+  font-variant-numeric: tabular-nums;
+}
+.years button:hover { border-color: var(--bright); }
+.years button[aria-pressed=true] { color: var(--ink); border-color: var(--bright); background: var(--bright); }
+.result { border-left: 1px solid #ffffff45; padding-left: clamp(30px,4vw,72px); display: flex; justify-content: center; flex-direction: column; }
+.result h3 { color: var(--bright); text-transform: uppercase; font: 600 clamp(16px,1.32vw,23px)/1.35 var(--font-stats),monospace; letter-spacing: .045em; }
+.score { margin-top: 15px; gap: 12px 24px; flex-wrap: wrap; }
+.score strong { font: var(--display); font-size: clamp(62px,7.5vw,132px); letter-spacing: -.02em; white-space: nowrap; }
+.score span { font-size: clamp(19px,1.55vw,28px); line-height: 1.2; flex: 1; min-width: 11ch; text-wrap: balance; }
+.links { flex-wrap: wrap; font-size: 16px; margin-top: 24px; gap: 14px 22px; }
+.links a { gap: 6px; width: fit-content; }
+.links svg { color: var(--bright); flex: none; }
+@media (max-width: 1040px) {
+  .record { grid-template-columns: 1.18fr 1fr; }
+  .links { gap: 10px 20px; }
+}
+@media (min-width: 741px) and (max-width: 930px) {
+  .jumps a { padding-inline: 9px; }
+  .contents { font-size: 15px; }
+}
+@media (max-width: 830px) {
+  .record { grid-template-columns: 1fr; gap: 25px; }
+  .result { border: 0; padding: 24px 0 0; border-top: 1px solid #ffffff45; }
+  .contents { font-size: 15px; }
+  .jumps { gap: 13px; }
+  .jumps a { gap: 4px; }
+  .team[aria-pressed=true] { flex-grow: 2.1; }
+}
+@media (max-width: 740px) {
+  .page { --gutter: 4.5vw; }
+  .cover h1 { font-size: 17.3cqw; text-wrap: balance; margin: 0 0 .25em; }
+  .contents { flex-wrap: wrap; justify-content: center; gap: 5px 25px; font-size: 16px; padding-block: 10px 12px; }
+  .contents p { text-align: center; text-wrap: balance; }
+  .jumps { gap: 8px; font-size: 15px; }
+  .jumps a { min-height: 36px; padding: 5px 11px; }
+  .teams {
+    --height: clamp(225px,66vw,380px);
+    position: relative;
+    padding-top: var(--height);
+    gap: 7px;
+  }
+  .team { transition: none; }
+  .team[aria-pressed=true] { flex-grow: 1; }
+  .photo { position: absolute; inset: 0 0 auto; height: var(--height); visibility: hidden; opacity: 0; }
+  .team[aria-pressed=true] .photo { visibility: visible; opacity: 1; transition: opacity .3s; pointer-events: none; }
+  .team .club { flex-direction: column; align-items: flex-start; font-size: clamp(20px,5.65vw,29px); gap: 8px; padding: 14px 0; }
+  .total { font: 500 clamp(13px,3.6vw,17px)/1 var(--font-stats),monospace; text-transform: none; }
+  .caption { padding-block: 11px; font-size: 13px; line-height: 1.35; }
+  .caption span { display: none; }
+  .controls button { width: 40px; height: 40px; }
+  .record { padding-block: 30px 32px; }
+  .years { margin-top: 19px; }
+  .score strong { font-size: 65px; }
+  .links { margin-top: 19px; }
+}
+@media (max-width: 510px) {
+  .contents p { font-size: clamp(14px,3.9vw,17px); }
+  .years { grid-template-columns: repeat(5,1fr); }
+  .years button { font-size: 15px; }
+  .seasons h2 { font-size: 10.7vw; }
+}
+@media (max-width: 365px) {
+  .team .club { font-size: 19px; }
+  .total { font-size: 12px; }
+  .jumps { gap: 6px; font-size: 14px; }
+  .jumps a { padding-inline: 7px; }
+  .years { grid-template-columns: repeat(4,1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .team, .team .photo, .photo img { transition: none; }
+}

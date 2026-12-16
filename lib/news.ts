@@ -42,6 +42,8 @@ export function parseRss(xml: string): NewsItem[] {
     const parser = new XMLParser({
       ignoreAttributes: true,
       cdataPropName: "#cdata",
+      // City RSS descriptions contain long, entity-escaped articles. Only read headline metadata.
+      stopNodes: ["rss.channel.item.description", "rss.channel.item.content:encoded"],
     });
     parsed = parser.parse(xml);
   } catch {
@@ -62,7 +64,7 @@ export function parseRss(xml: string): NewsItem[] {
   const items: NewsItem[] = [];
   for (const raw of rawItems) {
     const title = stripHtml(textOf(raw.title));
-    const url = (raw.link ?? "").trim();
+    const url = textOf(raw.link).trim();
     if (!title || !url) continue;
 
     const sourceText = stripHtml(textOf(raw.source));

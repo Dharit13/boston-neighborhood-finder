@@ -1,0 +1,16 @@
+.band {
+  position: relative;
+  pointer-events: none;
+  fill: #121210;
+}
+.band a {
+  pointer-events: all;
+  stroke: transparent;
+  stroke-width: 20px;
+}
+.band a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  fill: #000;
+  stroke: #000;
+  stroke-width: 1px;
+}

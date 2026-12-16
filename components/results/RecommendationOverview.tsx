@@ -9,7 +9,21 @@ interface Props {
   userInput: UserInput;
 }
 
-export default function RecommendationOverview({
+export default function RecommendationOverview(props: Props) {
+  const [requested, setRequested] = useState(false);
+  if (!props.recommendations.length) return null;
+
+  // The card positions stay fixed until the visitor asks for a summary.
+  return (
+    <details className="rounded-xl bg-[#EDF4F8] border border-[#1B4965]/15 text-[#1B4965]"
+      onToggle={event => { if (event.currentTarget.open) setRequested(true); }}>
+      <summary className="px-4 py-3 text-sm font-semibold">Shortlist summary</summary>
+      {requested && <SummaryBody {...props} />}
+    </details>
+  );
+}
+
+function SummaryBody({
   recommendations,
   userInput,
 }: Props) {
@@ -17,14 +31,10 @@ export default function RecommendationOverview({
   const [loading, setLoading] = useState(true);
   const { error, handleResponse, reauth } = useAiErrorState();
 
-  const recKey = recommendations
-    .map((r) => r.neighborhood.neighborhood.id)
-    .join(",");
-
   useEffect(() => {
     if (recommendations.length === 0) return;
 
-    let cancelled = false;
+    const controller = new AbortController();
 
     const recData = recommendations.map((rec) => ({
       name: rec.neighborhood.neighborhood.name,
@@ -37,9 +47,7 @@ export default function RecommendationOverview({
       safety: rec.neighborhood.neighborhood.safety,
       walkScore: rec.neighborhood.neighborhood.walkScore,
       mbtaLines: rec.neighborhood.neighborhood.mbtaLines,
-      stations: rec.neighborhood.neighborhood.mbtaStations
-        .map((s) => s.name)
-        .join(", "),
+      stations: [...new Set(rec.neighborhood.neighborhood.mbtaStations.map(s => s.name))].join(", "),
       description: rec.neighborhood.neighborhood.description,
     }));
 
@@ -47,47 +55,34 @@ export default function RecommendationOverview({
       try {
         const res = await fetch("/api/ai-overview", {
           method: "POST",
+          signal: controller.signal,
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             recommendations: recData,
             userPrefs: userInput,
           }),
         });
+        if (controller.signal.aborted) return;
         const ok = await handleResponse(res);
-        if (cancelled) return;
         if (ok) {
           const data = await res.json();
-          if (!cancelled && data?.overview) setOverview(data.overview);
+          if (!controller.signal.aborted && typeof data?.overview === "string") setOverview(data.overview.trim());
         }
       } catch {
-        // silent fallback
+        // The current top match remains available from local scoring.
       } finally {
-        if (!cancelled) setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
     })();
 
-    return () => {
-      cancelled = true;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [recKey]);
+    return () => controller.abort();
+  }, [recommendations, userInput, handleResponse]);
 
-  const actionableError =
-    error?.kind === "unauthorized" || error?.kind === "rateLimited";
-  if (recommendations.length === 0) return null;
-  if (!loading && !overview && !actionableError) return null;
-
+  const top = recommendations[0].neighborhood;
   return (
-    <section className="rounded-xl bg-[#EDF4F8] border border-[#1B4965]/15 p-4">
-      <div className="text-xs font-semibold text-[#1B4965] mb-1.5">
-        Shortlist Summary
-      </div>
-
+    <div aria-live="polite" className="px-4 pb-4">
       {loading ? (
-        <div className="space-y-2 py-1">
-          <div className="h-3 w-3/4 rounded-full bg-[#1B4965]/10 animate-pulse" />
-          <div className="h-3 w-full rounded-full bg-[#1B4965]/10 animate-pulse" />
-        </div>
+        <p className="text-sm">Summarizing your matches…</p>
       ) : error?.kind === "unauthorized" ? (
         <p className="text-xs text-[#B42318]">
           Session expired.{" "}
@@ -98,6 +93,12 @@ export default function RecommendationOverview({
       ) : error?.kind === "rateLimited" ? (
         <p className="text-xs text-[#5C6166]">
           Hourly AI limit reached. {formatResetAt(error.resetAt)}
+        </p>
+      ) : !overview || error ? (
+        <p className="text-sm leading-relaxed text-[#1D1F21]">
+          {top.neighborhood.name} ranks first with a {Math.round(top.matchScore)}% match.
+          Estimated rent is ${top.perPersonRent.toLocaleString("en-US")} per person each month.
+          {top.commuteMinutes !== null && <> The estimated commute is {top.commuteMinutes} minutes.</>}
         </p>
       ) : (
         (() => {
@@ -134,6 +135,6 @@ export default function RecommendationOverview({
           );
         })()
       )}
-    </section>
+    </div>
   );
 }

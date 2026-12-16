@@ -12,6 +12,7 @@ const MAX_ALERTS = 10;
 
 const LINE_TO_ROUTES: Record<MbtaLine, string[]> = {
   red: ["Red"],
+  mattapan: ["Mattapan"],
   orange: ["Orange"],
   blue: ["Blue"],
   green: ["Green-B", "Green-C", "Green-D", "Green-E"],

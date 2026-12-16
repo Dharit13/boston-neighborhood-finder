@@ -1,3 +1,4 @@
+import styles from "@/components/wizard/Wizard.module.css";
 import { calculateBudgetTiers, getActiveTiers } from "@/lib/budget";
 import type { UserInput, BudgetPriority } from "@/lib/types";
 
@@ -55,45 +56,18 @@ export default function BudgetSelector({
   );
 
   return (
-    <div
-      className={`grid gap-2 ${
-        visibleOptions.length === 1
-          ? "grid-cols-1"
-          : visibleOptions.length === 2
-          ? "grid-cols-2"
-          : "grid-cols-3"
-      }`}
-    >
-      {visibleOptions.map((opt) => {
-        const isSelected = budgetPriority === opt.priority;
-        const amount = tiers ? tiers[opt.tier] : null;
-        return (
-          <button
-            key={opt.priority}
-            type="button"
-            onClick={() => onChange({ budgetPriority: opt.priority })}
-            className={`p-3 rounded-xl border text-left transition-all ${
-              isSelected
-                ? "border-[#1B4965] bg-[#1B4965] text-white"
-                : "border-[#E8E8E5] bg-white text-[#1D1F21] hover:border-[#C5C7C9]"
-            }`}
-          >
-            <div className="text-xs font-semibold">{opt.label}</div>
-            {amount !== null && (
-              <div className="font-mono text-sm font-semibold mt-0.5">
-                ${amount.toLocaleString()}
-              </div>
-            )}
-            <div
-              className={`text-[11px] mt-0.5 ${
-                isSelected ? "text-white/80" : "text-[#8A8F94]"
-              }`}
-            >
-              {opt.desc}
-            </div>
+    <fieldset>
+      <legend>Rent preference</legend>
+      <div className={styles.priorities}>
+        {visibleOptions.map(opt => (
+          <button key={opt.priority} type="button" aria-pressed={budgetPriority === opt.priority}
+            onClick={() => onChange({ budgetPriority: opt.priority })}>
+            <strong>{opt.label}</strong>
+            {tiers && <b>${tiers[opt.tier].toLocaleString("en-US")}</b>}
+            <span>{opt.desc}</span>
           </button>
-        );
-      })}
-    </div>
+        ))}
+      </div>
+    </fieldset>
   );
 }

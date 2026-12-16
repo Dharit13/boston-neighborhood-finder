@@ -1,7 +1,11 @@
 import type { MbtaLine } from "./types";
+import { MBTA_STOPS } from "./mbtaStops";
+import { MBTA_LINE_NAME } from "./mbtaLines";
+export { MBTA_LINE_HEX, MBTA_LINE_NAME } from "./mbtaLines";
 
 export interface MbtaStationNode {
   id: string;
+  route: string;
   name: string;
   line: Exclude<MbtaLine, "bus" | "ferry">;
   lat: number;
@@ -47,258 +51,148 @@ export interface MbtaTripPlan {
   destination: { label: string; lat: number; lng: number };
 }
 
-export const MBTA_LINE_HEX: Record<MbtaLine, string> = {
-  red: "#DA291C",
-  orange: "#ED8B00",
-  green: "#00843D",
-  blue: "#003DA5",
-  silver: "#7C878E",
-  bus: "#FFC72C",
-  ferry: "#008EAA",
-};
+// Ordered parent stops from MBTA GTFS route_patterns.txt and stop_times.txt.
+// Rail uses the canonical pattern, with identical stops in reverse. The Silver
+// Line has loops and direction-specific street stops, so keep both patterns.
+function branch(line: MbtaStationNode["line"], route: string, name: string, ids: string[]) {
+  return {
+    line, route, name,
+    stops: ids.map(id => ({ id, ...MBTA_STOPS[id] })),
+  };
+}
 
-export const MBTA_LINE_NAME: Record<MbtaLine, string> = {
-  red: "Red Line",
-  orange: "Orange Line",
-  green: "Green Line",
-  blue: "Blue Line",
-  silver: "Silver Line Bus (SL1–SL4)",
-  bus: "MBTA Bus",
-  ferry: "Harbor Ferry",
-};
-
-// Ordered branches used both for rendering the T map overlay and building the routing graph.
-export const MBTA_BRANCHES: {
-  line: Exclude<MbtaLine, "bus" | "ferry">;
-  name: string;
-  stops: { name: string; lat: number; lng: number }[];
-}[] = [
-  {
-    line: "red",
-    name: "Red Line (Alewife – Ashmont)",
-    stops: [
-      { name: "Alewife", lat: 42.3954, lng: -71.1425 },
-      { name: "Davis", lat: 42.3967, lng: -71.1218 },
-      { name: "Porter", lat: 42.3884, lng: -71.1191 },
-      { name: "Harvard", lat: 42.3734, lng: -71.1189 },
-      { name: "Central", lat: 42.3655, lng: -71.1036 },
-      { name: "Kendall/MIT", lat: 42.3625, lng: -71.0862 },
-      { name: "Charles/MGH", lat: 42.3612, lng: -71.0706 },
-      { name: "Park Street", lat: 42.3564, lng: -71.0624 },
-      { name: "Downtown Crossing", lat: 42.3555, lng: -71.0605 },
-      { name: "South Station", lat: 42.3523, lng: -71.0552 },
-      { name: "Broadway", lat: 42.3426, lng: -71.057 },
-      { name: "Andrew", lat: 42.3302, lng: -71.0577 },
-      { name: "JFK/UMass", lat: 42.3207, lng: -71.0524 },
-      { name: "Savin Hill", lat: 42.3113, lng: -71.0533 },
-      { name: "Fields Corner", lat: 42.3001, lng: -71.0617 },
-      { name: "Shawmut", lat: 42.2931, lng: -71.0657 },
-      { name: "Ashmont", lat: 42.2847, lng: -71.0645 },
-      { name: "Milton", lat: 42.2703, lng: -71.0676 },
-      { name: "Mattapan", lat: 42.2678, lng: -71.0922 },
-    ],
-  },
-  {
-    line: "red",
-    name: "Red Line (Braintree Branch)",
-    stops: [
-      { name: "JFK/UMass", lat: 42.3207, lng: -71.0524 },
-      { name: "North Quincy", lat: 42.2753, lng: -71.0296 },
-      { name: "Wollaston", lat: 42.2665, lng: -71.0203 },
-      { name: "Quincy Center", lat: 42.2518, lng: -71.0054 },
-      { name: "Quincy Adams", lat: 42.2334, lng: -71.0072 },
-    ],
-  },
-  {
-    line: "orange",
-    name: "Orange Line",
-    stops: [
-      { name: "Oak Grove", lat: 42.4367, lng: -71.0711 },
-      { name: "Malden Center", lat: 42.4266, lng: -71.0741 },
-      { name: "Wellington", lat: 42.4024, lng: -71.0771 },
-      { name: "Assembly", lat: 42.3928, lng: -71.0773 },
-      { name: "Sullivan Square", lat: 42.384, lng: -71.077 },
-      { name: "Community College", lat: 42.3736, lng: -71.0695 },
-      { name: "North Station", lat: 42.3656, lng: -71.0613 },
-      { name: "Haymarket", lat: 42.363, lng: -71.0583 },
-      { name: "State", lat: 42.3589, lng: -71.0576 },
-      { name: "Downtown Crossing", lat: 42.3555, lng: -71.0605 },
-      { name: "Chinatown", lat: 42.3525, lng: -71.0628 },
-      { name: "Tufts Medical Center", lat: 42.3497, lng: -71.0639 },
-      { name: "Back Bay", lat: 42.3474, lng: -71.0757 },
-      { name: "Massachusetts Avenue", lat: 42.3415, lng: -71.0834 },
-      { name: "Ruggles", lat: 42.3364, lng: -71.089 },
-      { name: "Roxbury Crossing", lat: 42.3314, lng: -71.0955 },
-      { name: "Jackson Square", lat: 42.3231, lng: -71.0996 },
-      { name: "Stony Brook", lat: 42.3171, lng: -71.1043 },
-      { name: "Green Street", lat: 42.3105, lng: -71.1074 },
-      { name: "Forest Hills", lat: 42.3005, lng: -71.1137 },
-    ],
-  },
-  {
-    line: "blue",
-    name: "Blue Line",
-    stops: [
-      { name: "Wonderland", lat: 42.4134, lng: -70.9916 },
-      { name: "Revere Beach", lat: 42.4078, lng: -70.9925 },
-      { name: "Beachmont", lat: 42.3975, lng: -70.9923 },
-      { name: "Suffolk Downs", lat: 42.3905, lng: -70.9971 },
-      { name: "Orient Heights", lat: 42.3869, lng: -71.0047 },
-      { name: "Wood Island", lat: 42.3796, lng: -71.0229 },
-      { name: "Airport", lat: 42.3743, lng: -71.0304 },
-      { name: "Maverick", lat: 42.3691, lng: -71.0395 },
-      { name: "Aquarium", lat: 42.3598, lng: -71.0517 },
-      { name: "State", lat: 42.3589, lng: -71.0576 },
-      { name: "Government Center", lat: 42.3597, lng: -71.0592 },
-      { name: "Bowdoin", lat: 42.3614, lng: -71.062 },
-    ],
-  },
-  {
-    line: "green",
-    name: "Green Line (Medford – Copley – Riverside)",
-    stops: [
-      { name: "Medford/Tufts", lat: 42.4079, lng: -71.1171 },
-      { name: "Ball Square", lat: 42.3999, lng: -71.1111 },
-      { name: "East Somerville", lat: 42.3794, lng: -71.0866 },
-      { name: "Lechmere", lat: 42.3708, lng: -71.0765 },
-      { name: "Science Park/West End", lat: 42.3667, lng: -71.0677 },
-      { name: "North Station", lat: 42.3656, lng: -71.0613 },
-      { name: "Haymarket", lat: 42.363, lng: -71.0583 },
-      { name: "Government Center", lat: 42.3597, lng: -71.0592 },
-      { name: "Park Street", lat: 42.3564, lng: -71.0624 },
-      { name: "Boylston", lat: 42.353, lng: -71.0645 },
-      { name: "Arlington", lat: 42.3519, lng: -71.0709 },
-      { name: "Copley", lat: 42.35, lng: -71.0774 },
-      { name: "Hynes Convention Center", lat: 42.3479, lng: -71.0879 },
-      { name: "Kenmore", lat: 42.3489, lng: -71.0952 },
-      { name: "Fenway", lat: 42.3453, lng: -71.1042 },
-      { name: "Longwood", lat: 42.3418, lng: -71.1099 },
-      { name: "Brookline Village", lat: 42.3327, lng: -71.1168 },
-      { name: "Reservoir", lat: 42.335, lng: -71.1488 },
-      { name: "Chestnut Hill", lat: 42.3267, lng: -71.1653 },
-      { name: "Newton Centre", lat: 42.3294, lng: -71.1925 },
-      { name: "Newton Highlands", lat: 42.3217, lng: -71.2061 },
-      { name: "Riverside", lat: 42.337, lng: -71.252 },
-    ],
-  },
-  {
-    line: "green",
-    name: "Green Line (Union Sq & B/C/E Branches)",
-    stops: [
-      { name: "Union Square", lat: 42.3773, lng: -71.0947 },
-      { name: "Lechmere", lat: 42.3708, lng: -71.0765 },
-    ],
-  },
-  {
-    line: "green",
-    name: "Green Line B (Boston College)",
-    stops: [
-      { name: "Kenmore", lat: 42.3489, lng: -71.0952 },
-      { name: "Babcock Street", lat: 42.3518, lng: -71.1213 },
-      { name: "Harvard Avenue", lat: 42.3502, lng: -71.1314 },
-      { name: "Washington Street", lat: 42.3439, lng: -71.1429 },
-      { name: "Boston College", lat: 42.34, lng: -71.1668 },
-    ],
-  },
-  {
-    line: "green",
-    name: "Green Line C (Cleveland Circle)",
-    stops: [
-      { name: "Kenmore", lat: 42.3489, lng: -71.0952 },
-      { name: "Coolidge Corner", lat: 42.3422, lng: -71.1213 },
-      { name: "Washington Square", lat: 42.3394, lng: -71.1353 },
-      { name: "Cleveland Circle", lat: 42.3361, lng: -71.1493 },
-    ],
-  },
-  {
-    line: "green",
-    name: "Green Line E (Heath Street)",
-    stops: [
-      { name: "Copley", lat: 42.35, lng: -71.0774 },
-      { name: "Prudential", lat: 42.3456, lng: -71.0817 },
-      { name: "Symphony", lat: 42.3427, lng: -71.0851 },
-      { name: "Northeastern University", lat: 42.3404, lng: -71.0888 },
-      { name: "Museum of Fine Arts", lat: 42.3377, lng: -71.0955 },
-      { name: "Longwood Medical Area", lat: 42.336, lng: -71.1001 },
-      { name: "Brigham Circle", lat: 42.3342, lng: -71.1046 },
-      { name: "Heath Street", lat: 42.3287, lng: -71.1106 },
-    ],
-  },
-  {
-    line: "silver",
-    name: "Silver Line SL1/SL2/SL3 (Seaport – Airport – Chelsea)",
-    stops: [
-      { name: "South Station", lat: 42.3523, lng: -71.0552 },
-      { name: "Courthouse", lat: 42.3525, lng: -71.0468 },
-      { name: "World Trade Center", lat: 42.3486, lng: -71.0425 },
-      { name: "Silver Line Way", lat: 42.3469, lng: -71.0389 },
-      { name: "Airport", lat: 42.3743, lng: -71.0304 },
-      { name: "Chelsea", lat: 42.3968, lng: -71.0417 },
-    ],
-  },
-  {
-    line: "silver",
-    name: "Silver Line SL4/SL5 (South Station – Nubian)",
-    stops: [
-      { name: "South Station", lat: 42.3523, lng: -71.0552 },
-      { name: "Chinatown", lat: 42.3525, lng: -71.0628 },
-      { name: "Tufts Medical Center", lat: 42.3497, lng: -71.0639 },
-      { name: "Herald Street", lat: 42.345, lng: -71.0663 },
-      { name: "Massachusetts Avenue", lat: 42.3372, lng: -71.0769 },
-      { name: "Nubian", lat: 42.3296, lng: -71.084 },
-    ],
-  },
+export const MBTA_BRANCHES = [
+  branch("red", "Red-Braintree", "Red Line (Alewife – Braintree)", [
+    "place-alfcl", "place-davis", "place-portr", "place-harsq", "place-cntsq", "place-knncl",
+    "place-chmnl", "place-pktrm", "place-dwnxg", "place-sstat", "place-brdwy", "place-andrw",
+    "place-jfk", "place-nqncy", "place-wlsta", "place-qnctr", "place-qamnl", "place-brntn",
+  ]),
+  branch("red", "Red-Ashmont", "Red Line (Alewife – Ashmont)", [
+    "place-alfcl", "place-davis", "place-portr", "place-harsq", "place-cntsq", "place-knncl",
+    "place-chmnl", "place-pktrm", "place-dwnxg", "place-sstat", "place-brdwy", "place-andrw",
+    "place-jfk", "place-shmnl", "place-fldcr", "place-smmnl", "place-asmnl",
+  ]),
+  branch("mattapan", "Mattapan", "Mattapan Line (Ashmont – Mattapan)", [
+    "place-asmnl", "place-cedgr", "place-butlr", "place-miltt", "place-cenav", "place-valrd",
+    "place-capst", "place-matt",
+  ]),
+  branch("orange", "Orange", "Orange Line (Oak Grove – Forest Hills)", [
+    "place-ogmnl", "place-mlmnl", "place-welln", "place-astao", "place-sull", "place-ccmnl",
+    "place-north", "place-haecl", "place-state", "place-dwnxg", "place-chncl", "place-tumnl",
+    "place-bbsta", "place-masta", "place-rugg", "place-rcmnl", "place-jaksn", "place-sbmnl",
+    "place-grnst", "place-forhl",
+  ]),
+  branch("green", "Green-B", "Green Line B (Government Center – Boston College)", [
+    "place-gover", "place-pktrm", "place-boyls", "place-armnl", "place-coecl", "place-hymnl",
+    "place-kencl", "place-bland", "place-buest", "place-bucen", "place-amory", "place-babck",
+    "place-brico", "place-harvd", "place-grigg", "place-alsgr", "place-wrnst", "place-wascm",
+    "place-sthld", "place-chswk", "place-chill", "place-sougr", "place-lake",
+  ]),
+  branch("green", "Green-C", "Green Line C (Government Center – Cleveland Circle)", [
+    "place-gover", "place-pktrm", "place-boyls", "place-armnl", "place-coecl", "place-hymnl",
+    "place-kencl", "place-smary", "place-hwsst", "place-kntst", "place-stpul", "place-cool",
+    "place-sumav", "place-bndhl", "place-bcnwa", "place-tapst", "place-denrd", "place-engav",
+    "place-clmnl",
+  ]),
+  branch("green", "Green-D", "Green Line D (Union Square – Riverside)", [
+    "place-unsqu", "place-lech", "place-spmnl", "place-north", "place-haecl", "place-gover",
+    "place-pktrm", "place-boyls", "place-armnl", "place-coecl", "place-hymnl", "place-kencl",
+    "place-fenwy", "place-longw", "place-bvmnl", "place-brkhl", "place-bcnfd", "place-rsmnl",
+    "place-chhil", "place-newto", "place-newtn", "place-eliot", "place-waban", "place-woodl",
+    "place-river",
+  ]),
+  branch("green", "Green-E", "Green Line E (Medford/Tufts – Heath Street)", [
+    "place-mdftf", "place-balsq", "place-mgngl", "place-gilmn", "place-esomr", "place-lech",
+    "place-spmnl", "place-north", "place-haecl", "place-gover", "place-pktrm", "place-boyls",
+    "place-armnl", "place-coecl", "place-prmnl", "place-symcl", "place-nuniv", "place-mfa",
+    "place-lngmd", "place-brmnl", "place-fenwd", "place-mispk", "place-rvrwy", "place-bckhl",
+    "place-hsmnl",
+  ]),
+  branch("blue", "Blue", "Blue Line (Wonderland – Bowdoin)", [
+    "place-wondl", "place-rbmnl", "place-bmmnl", "place-sdmnl", "place-orhte", "place-wimnl",
+    "place-aport", "place-mvbcl", "place-aqucl", "place-state", "place-gover", "place-bomnl",
+  ]),
+  branch("silver", "SL1", "SL1 (South Station – Logan Airport Terminals)", [
+    "place-sstat", "place-crtst", "place-wtcst", "place-conrd", "17091",
+  ]),
+  branch("silver", "SL1", "SL1 (Logan Airport Terminals – South Station)", [
+    "17091", "27092", "17093", "17094", "17095", "17096",
+    "place-conrd", "place-wtcst", "place-crtst", "place-sstat",
+  ]),
+  branch("silver", "SL2", "SL2 (South Station – Design Center)", [
+    "place-sstat", "place-crtst", "place-wtcst", "place-conrd", "247", "30249",
+    "30250",
+  ]),
+  branch("silver", "SL2", "SL2 (Design Center – South Station)", [
+    "30250", "30251", "31259", "31255", "31257", "31256",
+    "place-conrd", "place-wtcst", "place-crtst", "place-sstat",
+  ]),
+  branch("silver", "SL3", "SL3 (South Station – Chelsea Station)", [
+    "place-sstat", "place-crtst", "place-wtcst", "place-conrd", "place-aport", "place-estav",
+    "place-boxdt", "place-belsq", "place-chels",
+  ]),
+  branch("silver", "SL3", "SL3 (Chelsea Station – South Station)", [
+    "place-chels", "place-belsq", "place-boxdt", "place-estav", "place-aport", "17096",
+    "place-conrd", "place-wtcst", "place-crtst", "place-sstat",
+  ]),
+  branch("silver", "SL4", "SL4 (South Station – Nubian Station)", [
+    "6538", "6555", "49002", "49003", "5098", "5100",
+    "19402", "15176", "55", "60", "61", "place-nubn",
+  ]),
+  branch("silver", "SL4", "SL4 (Nubian Station – South Station)", [
+    "place-nubn", "3", "4", "5", "1787", "1788",
+    "5093", "5095", "15095", "6565", "6537", "6538",
+  ]),
+  branch("silver", "SL5", "SL5 (Temple Place – Nubian Station)", [
+    "49001", "8279", "49002", "49003", "5098", "5100",
+    "19402", "15176", "55", "60", "61", "place-nubn",
+  ]),
+  branch("silver", "SL5", "SL5 (Nubian Station – Temple Place)", [
+    "place-nubn", "3", "4", "5", "1787", "1788",
+    "5093", "5095", "15095", "6565", "6567", "49001",
+  ]),
 ];
 
-// Build unique node table & adjacency list once
+// Route-specific nodes keep a change of branch from becoming a through train.
 const NODES = new Map<string, MbtaStationNode>();
-const ADJ = new Map<
-  string,
-  { to: string; weightMinutes: number; isTransfer: boolean }[]
->();
+const BY_STOP = new Map<string, MbtaStationNode[]>();
+const ADJ = new Map<string, { to: string; weightMinutes: number }[]>();
 
-function nodeKey(line: Exclude<MbtaLine, "bus" | "ferry">, name: string) {
-  return `${line}:${name}`;
+function addEdge(a: string, b: string, weightMinutes: number, bothWays = true) {
+  ADJ.get(a)!.push({ to: b, weightMinutes });
+  if (bothWays) ADJ.get(b)!.push({ to: a, weightMinutes });
 }
 
-function addEdge(a: string, b: string, weightMinutes: number, isTransfer: boolean) {
-  if (!ADJ.has(a)) ADJ.set(a, []);
-  if (!ADJ.has(b)) ADJ.set(b, []);
-  ADJ.get(a)!.push({ to: b, weightMinutes, isTransfer });
-  ADJ.get(b)!.push({ to: a, weightMinutes, isTransfer });
-}
-
-for (const branch of MBTA_BRANCHES) {
-  for (let i = 0; i < branch.stops.length; i++) {
-    const s = branch.stops[i];
-    const id = nodeKey(branch.line, s.name);
+for (const { route, line, stops } of MBTA_BRANCHES) {
+  let previous: string | undefined;
+  for (const stop of stops) {
+    const id = route + ":" + stop.id;
     if (!NODES.has(id)) {
-      NODES.set(id, { id, name: s.name, line: branch.line, lat: s.lat, lng: s.lng });
+      const node = { id, route, name: stop.name, line, lat: stop.lat, lng: stop.lng };
+      NODES.set(id, node);
+      ADJ.set(id, []);
+      const group = BY_STOP.get(stop.id) ?? [];
+      for (const other of group) addEdge(other.id, id, 5);
+      group.push(node);
+      BY_STOP.set(stop.id, group);
     }
-    if (i > 0) {
-      const prev = branch.stops[i - 1];
-      const prevId = nodeKey(branch.line, prev.name);
-      addEdge(prevId, id, 2.2, false);
-    }
+    if (previous) addEdge(previous, id, 2.2, line !== "silver");
+    previous = id;
   }
 }
 
-// Add inter-line transfers at shared MBTA hubs (5 min transfer penalty so single-seat rides win)
-const byStationName = new Map<string, MbtaStationNode[]>();
-for (const n of NODES.values()) {
-  const arr = byStationName.get(n.name) ?? [];
-  arr.push(n);
-  byStationName.set(n.name, arr);
-}
-for (const group of byStationName.values()) {
-  for (let i = 0; i < group.length; i++) {
-    for (let j = i + 1; j < group.length; j++) {
-      addEdge(group[i].id, group[j].id, 5, true);
-    }
+// Walks between separate stops. In particular, SL4 and SL5 pick up at
+// street stops, outside the subway station even when their names are similar.
+function walkTransfer(from: string, to: string) {
+  for (const a of BY_STOP.get(from)!) {
+    for (const b of BY_STOP.get(to)!) addEdge(a.id, b.id, 5.5);
   }
 }
-// Back Bay (Orange) <-> Copley (Green) 3-min pedestrian transfer
-addEdge(nodeKey("orange", "Back Bay"), nodeKey("green", "Copley"), 5.5, true);
+walkTransfer("place-bbsta", "place-coecl"); // Back Bay and Copley
+walkTransfer("place-tumnl", "49002"); // Tufts Medical Center, southbound
+walkTransfer("place-tumnl", "6565"); // Tufts Medical Center, northbound
+walkTransfer("place-sstat", "6538"); // Essex St at Atlantic Ave, SL4
+walkTransfer("place-dwnxg", "49001"); // Temple Pl at Washington St, SL5
 
 export function haversineMiles(
   lat1: number,
@@ -328,7 +222,7 @@ export const BOSTON_DESTINATIONS: {
   { keywords: ["northeastern", "360 huntington", "neu"], label: "Northeastern University", lat: 42.3398, lng: -71.0892 },
   { keywords: ["boston university", "bu ", "commonwealth ave"], label: "Boston University", lat: 42.3505, lng: -71.1054 },
   { keywords: ["boston college", "bc "], label: "Boston College", lat: 42.3355, lng: -71.1685 },
-  { keywords: ["tufts med", "chinatown"], label: "Tufts Medical Center", lat: 42.3497, lng: -71.0639 },
+  { keywords: ["tufts med", "tufts medical", "chinatown"], label: "Tufts Medical Center", lat: 42.3497, lng: -71.0639 },
   { keywords: ["tufts"], label: "Tufts University", lat: 42.4075, lng: -71.119 },
   { keywords: ["umass", "columbia point"], label: "UMass Boston", lat: 42.3134, lng: -71.0384 },
   { keywords: ["berklee"], label: "Berklee College of Music", lat: 42.3467, lng: -71.087 },
@@ -336,7 +230,8 @@ export const BOSTON_DESTINATIONS: {
   { keywords: ["longwood", "brigham", "children's hospital", "dana-farber", "harvard medical"], label: "Longwood Medical Area", lat: 42.336, lng: -71.1001 },
   { keywords: ["mgh", "mass general", "blossom"], label: "Mass General Hospital", lat: 42.3626, lng: -71.0686 },
   { keywords: ["200 clarendon", "prudential", "copley", "back bay", "boylston", "newbury"], label: "Back Bay / Copley", lat: 42.3493, lng: -71.0774 },
-  { keywords: ["financial", "post office", "federal st", "state st", "congress", "downtown"], label: "Financial District", lat: 42.3563, lng: -71.0556 },
+  { keywords: ["downtown crossing", "dtx"], label: "Downtown Crossing", lat: MBTA_STOPS["place-dwnxg"].lat, lng: MBTA_STOPS["place-dwnxg"].lng },
+  { keywords: ["financial", "post office", "federal st", "state st", "congress", "downtown"], label: "Financial District", lat: MBTA_STOPS["place-state"].lat, lng: MBTA_STOPS["place-state"].lng },
   { keywords: ["seaport", "summer st", "fan pier", "world trade", "drydock"], label: "Seaport District", lat: 42.3509, lng: -71.0445 },
   { keywords: ["south station"], label: "South Station", lat: 42.3523, lng: -71.0552 },
   { keywords: ["north station", "td garden", "causeway"], label: "North Station", lat: 42.3662, lng: -71.0621 },
@@ -353,82 +248,74 @@ export async function resolveDestinationCoords(
 ): Promise<{ label: string; lat: number; lng: number } | null> {
   const q = rawAddress.trim();
   if (!q) return null;
-  const lower = q.toLowerCase();
-
+  // Match whole words and favor specific places such as Harvard Medical
+  // over Harvard. Substring matching sent Summit Avenue to MIT.
+  const words = " " + q.toLowerCase().replace(/[^a-z0-9']+/g, " ") + " ";
+  let match: (typeof BOSTON_DESTINATIONS)[number] | undefined;
+  let longest = 0;
   for (const preset of BOSTON_DESTINATIONS) {
-    if (preset.keywords.some((k) => lower.includes(k))) {
-      return { label: q, lat: preset.lat, lng: preset.lng };
-    }
-  }
-
-  // Fallback to free OpenStreetMap Nominatim bounded to Greater Boston
-  try {
-    const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(
-      q.includes("MA") || q.toLowerCase().includes("boston") || q.toLowerCase().includes("cambridge")
-        ? q
-        : `${q}, Greater Boston, MA`
-    )}`;
-    const res = await fetch(url);
-    if (res.ok) {
-      const arr = await res.json();
-      if (Array.isArray(arr) && arr[0]?.lat && arr[0]?.lon) {
-        return {
-          label: q,
-          lat: parseFloat(arr[0].lat),
-          lng: parseFloat(arr[0].lon),
-        };
+    for (const keyword of preset.keywords) {
+      const term = keyword.trim();
+      if (term.length > longest && words.includes(` ${term} `)) {
+        match = preset;
+        longest = term.length;
       }
     }
+  }
+  if (match) return { label: q, lat: match.lat, lng: match.lng };
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8000);
+  try {
+    const query = new URLSearchParams({
+      format: "json", limit: "1", countrycodes: "us",
+      viewbox: "-71.65,42.75,-70.6,42.0", bounded: "1", q,
+    });
+    const res = await fetch(`https://nominatim.openstreetmap.org/search?${query}`, { signal: controller.signal });
+    if (!res.ok) return null;
+    const [place] = await res.json();
+    const lat = parseFloat(place?.lat);
+    const lng = parseFloat(place?.lon);
+    return Number.isFinite(lat) && Number.isFinite(lng) ? { label: q, lat, lng } : null;
   } catch {
-    // fallback below
+    return null;
+  } finally {
+    clearTimeout(timeout);
   }
-
-  // Default to Downtown Crossing if custom text cannot be geocoded offline
-  return { label: q, lat: 42.3555, lng: -71.0605 };
 }
 
-/**
- * Estimates walking minutes from a neighborhood centroid to a named MBTA station.
- */
-export function estimateStationWalkMinutes(
-  lat: number,
-  lng: number,
-  stationName: string
-): number {
-  const clean = stationName.split("·")[0].trim().toLowerCase();
-  let bestMiles: number | null = null;
-  for (const node of NODES.values()) {
-    if (
-      node.name.toLowerCase() === clean ||
-      clean.includes(node.name.toLowerCase()) ||
-      node.name.toLowerCase().includes(clean)
-    ) {
-      const d = haversineMiles(lat, lng, node.lat, node.lng);
-      if (bestMiles === null || d < bestMiles) bestMiles = d;
-    }
-  }
-  if (bestMiles === null) return 6;
-  return Math.min(18, Math.max(3, Math.round(bestMiles * 17)));
+// Count distinct stations, then include all services at each one. A busy
+// interchange should not crowd the other nearby stations out of the search.
+function nearestStations(lat: number, lng: number): MbtaStationNode[] {
+  const nearby = [...BY_STOP.values()]
+    .map(nodes => ({ nodes, distance: haversineMiles(lat, lng, nodes[0].lat, nodes[0].lng) }))
+    .sort((a, b) => a.distance - b.distance);
+  // Keep an explicitly selected station, even if walking to a different one
+  // would save a minute in the approximate travel-time model.
+  if (nearby[0].distance < 0.01) return nearby[0].nodes;
+  return nearby.slice(0, 3).flatMap(({ nodes }) => nodes);
 }
 
-function nearestStations(lat: number, lng: number, count = 3): MbtaStationNode[] {
-
-  return [...NODES.values()]
-    .map((n) => ({ n, dist: haversineMiles(lat, lng, n.lat, n.lng) }))
-    .sort((a, b) => a.dist - b.dist)
-    .slice(0, count)
-    .map((x) => x.n);
-}
-
-function shortestStationPath(startId: string, goalId: string): {
-  path: MbtaStationNode[];
-  minutes: number;
-} | null {
+export function planMbtaTrip(
+  originLat: number,
+  originLng: number,
+  busRoutes: string[],
+  destination: { label: string; lat: number; lng: number }
+): MbtaTripPlan {
+  // One shortest-path search, seeded with the access cost for each service.
+  const startCandidates = nearestStations(originLat, originLng);
+  const endCandidates = nearestStations(destination.lat, destination.lng);
   const dist = new Map<string, number>();
   const prev = new Map<string, string>();
   const visited = new Set<string>();
 
-  dist.set(startId, 0);
+  for (const start of startCandidates) {
+    const miles = haversineMiles(originLat, originLng, start.lat, start.lng);
+    const access = miles > 1.15 && busRoutes.length
+      ? Math.round(6 + miles * 7)
+      : Math.max(3, Math.round(miles * 17));
+    dist.set(start.id, access);
+  }
 
   while (true) {
     let curr: string | null = null;
@@ -440,7 +327,6 @@ function shortestStationPath(startId: string, goalId: string): {
       }
     }
     if (!curr) break;
-    if (curr === goalId) break;
     visited.add(curr);
 
     for (const edge of ADJ.get(curr) ?? []) {
@@ -452,135 +338,67 @@ function shortestStationPath(startId: string, goalId: string): {
     }
   }
 
-  if (!dist.has(goalId)) return null;
-  const path: MbtaStationNode[] = [];
-  let step: string | undefined = goalId;
-  while (step) {
-    path.unshift(NODES.get(step)!);
-    step = prev.get(step);
-  }
-  return { path, minutes: dist.get(goalId)! };
-}
+  const [exit] = endCandidates.map(stop => {
+    const miles = haversineMiles(destination.lat, destination.lng, stop.lat, stop.lng);
+    const walk = Math.max(2, Math.round(miles * 18));
+    return { stop, walk, total: (dist.get(stop.id) ?? Infinity) + walk };
+  }).sort((a, b) => a.total - b.total);
 
-export function planMbtaTrip(
-  originLat: number,
-  originLng: number,
-  busRoutes: string[],
-  destination: { label: string; lat: number; lng: number }
-): MbtaTripPlan {
-  const startCandidates = nearestStations(originLat, originLng, 3);
-  const endCandidates = nearestStations(destination.lat, destination.lng, 3);
-
-  let bestChoice: {
-    path: MbtaStationNode[];
-    totalMinutes: number;
-    originDist: number;
-    destWalkMin: number;
-  } | null = null;
-
-  for (const s of startCandidates) {
-    const originDist = haversineMiles(originLat, originLng, s.lat, s.lng);
-    // Access time: walk if <= 1.0 mi (18 min/mi), else feeder bus (6 min wait + 7 min/mi)
-    const accessMin =
-      originDist <= 1.0 ? Math.max(3, Math.round(originDist * 17)) : Math.round(6 + originDist * 7);
-
-    for (const e of endCandidates) {
-      const destDist = haversineMiles(e.lat, e.lng, destination.lat, destination.lng);
-      const destWalkMin = Math.max(2, Math.round(destDist * 18));
-      const sp = shortestStationPath(s.id, e.id);
-      if (!sp) continue;
-
-      const total = Math.round(accessMin + sp.minutes + destWalkMin);
-      if (!bestChoice || total < bestChoice.totalMinutes) {
-        bestChoice = {
-          path: sp.path,
-          totalMinutes: total,
-          originDist,
-          destWalkMin,
-        };
-      }
-    }
+  const nodes: MbtaStationNode[] = [];
+  for (let id: string | undefined = exit.stop.id; id; id = prev.get(id)) {
+    nodes.unshift(NODES.get(id)!);
   }
 
-  const chosen = bestChoice!;
-  const nodes = chosen.path;
-
-  // Group consecutive nodes on the same line into legs, recording transfers
-  const legs: MbtaRouteLeg[] = [];
-  const transfers: MbtaTransfer[] = [];
-
-  let segStart = 0;
-  for (let i = 1; i < nodes.length; i++) {
-    if (nodes[i].line !== nodes[segStart].line) {
-      const slice = nodes.slice(segStart, i);
-      if (slice.length >= 2) {
-        legs.push({
-          line: slice[0].line,
-          fromStation: slice[0].name,
-          toStation: slice[slice.length - 1].name,
-          stops: slice.length - 1,
-          coords: slice.map((pt) => [pt.lat, pt.lng]),
-        });
-      }
-      transfers.push({
-        station: nodes[i - 1].name === nodes[i].name ? nodes[i].name : `${nodes[i - 1].name} / ${nodes[i].name}`,
-        fromLine: nodes[segStart].line,
-        toLine: nodes[i].line,
-        lat: nodes[i].lat,
-        lng: nodes[i].lng,
-      });
-      segStart = i;
-    }
+  // A trip can switch branches without changing line color, e.g. at JFK/UMass.
+  const rides: MbtaStationNode[][] = [];
+  for (const node of nodes) {
+    const current = rides[rides.length - 1];
+    if (!current || current[0].route !== node.route) rides.push([node]);
+    else current.push(node);
   }
-  const tail = nodes.slice(segStart);
-  if (tail.length >= 2) {
-    legs.push({
-      line: tail[0].line,
-      fromStation: tail[0].name,
-      toStation: tail[tail.length - 1].name,
-      stops: tail.length - 1,
-      coords: tail.map((pt) => [pt.lat, pt.lng]),
-    });
-  } else if (legs.length === 0 && tail.length === 1) {
-    legs.push({
-      line: tail[0].line,
-      fromStation: tail[0].name,
-      toStation: tail[0].name,
-      stops: 0,
-      coords: [[tail[0].lat, tail[0].lng]],
-    });
-  }
-
-  // Drop redundant initial/final zero-stop transfer artifacts if start or end node had two lines
-  const cleanTransfers = transfers.filter((_, idx) => {
-    // Only keep transfers between actual ridden legs
-    return legs.length > 1 && idx < legs.length - 1;
+  const traveled = rides.filter(ride => ride.length > 1);
+  if (!traveled.length) traveled.push(rides[0]);
+  const legs: MbtaRouteLeg[] = traveled.map(ride => ({
+    line: ride[0].line,
+    fromStation: ride[0].name,
+    toStation: ride[ride.length - 1].name,
+    stops: ride.length - 1,
+    coords: ride.map(({ lat, lng }) => [lat, lng]),
+  }));
+  const transfers: MbtaTransfer[] = traveled.slice(1).map(([to], index) => {
+    const previous = traveled[index];
+    const from = previous[previous.length - 1];
+    return {
+      station: from.name === to.name ? to.name : from.name + " / " + to.name,
+      fromLine: from.line, toLine: to.line, lat: to.lat, lng: to.lng,
+    };
   });
-
-  const firstNode = legs[0]
-    ? NODES.get(nodeKey(legs[0].line, legs[0].fromStation))!
-    : nodes[0];
-  const lastLeg = legs[legs.length - 1];
-  const lastNode = lastLeg
-    ? NODES.get(nodeKey(lastLeg.line, lastLeg.toStation))!
-    : nodes[nodes.length - 1];
+  const firstNode = traveled[0][0];
+  const lastRide = traveled[traveled.length - 1];
+  const lastNode = lastRide[lastRide.length - 1];
+  const originDist = haversineMiles(originLat, originLng, firstNode.lat, firstNode.lng);
 
   const busFeeder =
-    chosen.originDist > 1.15 && busRoutes.length > 0
+    originDist > 1.15 && busRoutes.length > 0
       ? { route: busRoutes[0], toStation: firstNode.name }
       : null;
 
-  const walkToBoardMinutes = Math.max(3, Math.round(chosen.originDist * 17));
+  const walkToBoardMinutes = Math.max(3, Math.round(originDist * 17));
 
-  const lineNames = legs.map((l) => MBTA_LINE_NAME[l.line]);
-  const prefix = busFeeder ? `Bus ${busFeeder.route} → ` : "";
-  const routeSummary =
-    cleanTransfers.length > 0
-      ? `${prefix}${lineNames[0]} → Change at ${cleanTransfers[0].station} → ${lineNames[lineNames.length - 1]} · Get off at ${lastNode.name}`
-      : `${prefix}${lineNames[0] || "MBTA"} · Get off at ${lastNode.name}`;
+  const directions = traveled.map(([node], index) => {
+    const change = index ? "Change at " + transfers[index - 1].station + " → " : "";
+    const service = node.line === "silver" ? node.route
+      : node.line === "green" ? node.route.replace("Green-", "Green Line ")
+      : node.line === "red" && transfers.some(t => t.fromLine === "red" && t.toLine === "red")
+        ? "Red Line (" + node.route.slice(4) + " branch)"
+        : MBTA_LINE_NAME[node.line];
+    return change + service;
+  });
+  if (busFeeder) directions.unshift("Bus " + busFeeder.route);
+  const routeSummary = directions.join(" → ") + " · Get off at " + lastNode.name;
 
   return {
-    totalMinutes: chosen.totalMinutes,
+    totalMinutes: Math.round(exit.total),
     routeSummary,
     walkToBoardMinutes,
     busFeeder,
@@ -590,13 +408,13 @@ export function planMbtaTrip(
       lat: firstNode.lat,
       lng: firstNode.lng,
     },
-    transfers: cleanTransfers,
+    transfers,
     exitStation: {
       name: lastNode.name,
       line: lastNode.line,
       lat: lastNode.lat,
       lng: lastNode.lng,
-      walkMinutes: chosen.destWalkMin,
+      walkMinutes: exit.walk,
     },
     legs,
     destination,

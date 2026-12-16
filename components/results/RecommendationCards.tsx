@@ -1,16 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import styles from "./ShortlistNavigation.module.css";
 import type {
   TieredRecommendation,
   ScoredNeighborhood,
   UserInput,
   HobbyId,
 } from "@/lib/types";
-import {
-  estimateStationWalkMinutes,
-  type MbtaTripPlan,
-} from "@/lib/mbtaTransit";
+import type { MbtaTripPlan } from "@/lib/mbtaTransit";
+import { neighborhoodStops } from "@/lib/neighborhoodTransit";
 import { getNeighborhoodCulture } from "@/lib/neighborhoodCulture";
 import TransitDepartureBadge from "@/components/ui/TransitDepartureBadge";
 
@@ -60,12 +59,14 @@ export default function RecommendationCards({
     return (
       <div className="rounded-xl border border-[#EAEAEA] bg-[#FAFAFA] p-8 text-center">
         <h3 className="text-base font-semibold text-[#111111]">
-          No neighborhoods fit under that exact rent cap
+          No neighborhoods fit this rent cap
         </h3>
         <p className="text-sm text-[#666666] mt-1 max-w-md mx-auto">
-          Try nudging your monthly target up slightly, switching to a roommate
-          split, or clicking any price marker on the map.
+          Try a different apartment size or roommate arrangement, or explore prices on the map.
         </p>
+        <Link href="/matchmaker?step=1" className="mt-4 inline-block rounded-lg bg-[#1B4965] px-4 py-3 text-sm font-semibold text-white">
+          Edit housing preferences
+        </Link>
       </div>
     );
   }
@@ -98,34 +99,29 @@ export default function RecommendationCards({
         const isComparing = compareIds.includes(id);
         const plan = tripPlans?.get(id) ?? null;
 
-        const primaryStation = n.neighborhood.mbtaStations[0] ?? null;
-        const primaryBus = n.neighborhood.busRoutes[0] ?? null;
-        const stationWalkMin = primaryStation
-          ? estimateStationWalkMinutes(
-              n.neighborhood.centroid.lat,
-              n.neighborhood.centroid.lng,
-              primaryStation.name
-            )
-          : undefined;
+        const primaryStation = neighborhoodStops(n.neighborhood)[0];
+        const primaryBus = n.neighborhood.busRoutes[0];
 
         const culture = getNeighborhoodCulture(id, n.neighborhood.name);
 
         return (
           <article
             key={id}
+            id={`match-${id}`}
+            aria-current={isSelected ? "true" : undefined}
             onMouseEnter={() => onHover?.(id)}
             onMouseLeave={() => onHover?.(null)}
-            className="group flex flex-col"
+            className={`${styles.card} group flex flex-col`}
           >
             {/* Unobstructed 4:3 Gallery Frame */}
             <div
               className={`relative aspect-[4/3] w-full rounded-xl overflow-hidden bg-[#F2F2F0] transition-all duration-300 ${
-                isSelected ? "ring-2 ring-[#111111]" : ""
+                isSelected ? "ring-2 ring-offset-2 ring-[#1B4965]" : ""
               }`}
             >
               <Link
                 href={`/neighborhood/${id}`}
-                className="block w-full h-full focus:outline-none"
+                className="block w-full h-full focus-visible:outline-3 focus-visible:-outline-offset-4 focus-visible:outline-white"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -152,6 +148,8 @@ export default function RecommendationCards({
                 {onToggleCompare && (
                   <button
                     type="button"
+                    aria-label={`Compare ${n.neighborhood.name}`}
+                    aria-pressed={isComparing}
                     onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();
@@ -163,7 +161,7 @@ export default function RecommendationCards({
                         : "bg-white/92 text-[#111111] hover:bg-white"
                     }`}
                   >
-                    {isComparing ? "✓ Saved" : "+ Compare"}
+                    {isComparing ? "✓ Selected" : "+ Compare"}
                   </button>
                 )}
               </div>
@@ -172,10 +170,10 @@ export default function RecommendationCards({
             {/* Clean Un-Squeezed Halvor Caption (Opens Full Neighborhood Page) */}
             <Link
               href={`/neighborhood/${id}`}
-              className="pt-3.5 space-y-1.5 focus:outline-none"
+              className="pt-3.5 space-y-1.5 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B4965]"
             >
               <div className="flex items-baseline justify-between gap-2">
-                <h3 className="text-[17px] font-semibold tracking-[-0.02em] text-[#111111] truncate group-hover:opacity-70 transition-opacity">
+                <h3 className="text-[17px] font-semibold tracking-[-0.02em] text-[#111111] leading-tight text-balance group-hover:opacity-70 transition-opacity">
                   {n.neighborhood.name}
                 </h3>
                 <div className="flex-shrink-0 text-right">
@@ -195,23 +193,22 @@ export default function RecommendationCards({
               <div className="flex items-center justify-between gap-2 pt-0.5">
                 {plan ? (
                   <TransitDepartureBadge
-                    line={plan.boardStation.line}
+                    lines={[plan.boardStation.line]}
                     stationName={plan.boardStation.name}
                     walkMinutes={plan.walkToBoardMinutes}
                     compact
                   />
                 ) : primaryStation ? (
                   <TransitDepartureBadge
-                    line={primaryStation.line}
+                    lines={primaryStation.lines}
                     stationName={primaryStation.name}
-                    walkMinutes={stationWalkMin}
+                    walkMinutes={primaryStation.walkMinutes}
                     compact
                   />
                 ) : primaryBus ? (
                   <TransitDepartureBadge
-                    line={primaryBus.startsWith("SL") ? "silver" : "bus"}
+                    lines={[primaryBus.startsWith("SL") ? "silver" : "bus"]}
                     stationName={`Route ${primaryBus}`}
-                    walkMinutes={3}
                     compact
                   />
                 ) : (

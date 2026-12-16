@@ -2,6 +2,9 @@
 @import "leaflet/dist/leaflet.css";
 
 :root {
+  --site-nav-height: 80px;
+  --guide-tracking: -.035em;
+  --champions-green: #08493b;
   --canvas: #ffffff;
   --surface-subtle: #f4f4f2;
   --photo-placeholder: #efece6;
@@ -17,23 +20,67 @@
   color-scheme: light;
 }
 
+@media (max-width: 680px) {
+  :root { --site-nav-height: 68px; }
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-body);
 }
 
 body {
   background-color: var(--canvas);
   color: var(--ink);
-  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-body), -apple-system, BlinkMacSystemFont, sans-serif;
   text-rendering: optimizeLegibility;
 }
+
+h1, h2, h3 {
+  font-family: var(--font-display), var(--font-body), sans-serif;
+}
+
+.font-mono { font-variant-numeric: tabular-nums; }
+
+:where(main, main :focus-visible) { scroll-margin-top: calc(var(--site-nav-height) + 10px); }
+
+.skip-content {
+  position: fixed;
+  z-index: 1000;
+  top: 12px;
+  left: 12px;
+  transform: translateY(calc(-100% - 22px));
+  padding: 12px 18px;
+  border-radius: 30px;
+  background: #11110f;
+  color: white;
+  font: 600 16px/1.35 var(--font-body), sans-serif;
+  box-shadow: 0 0 0 3px white;
+}
+.skip-content:focus { transform: none; }
 
 ::selection {
   background: #1b4965;
   color: #ffffff;
+}
+
+/* The left claw points at the target. Let text fields and map drags keep their own cursors. */
+@media (any-pointer: fine) and (forced-colors: none) {
+  :root {
+    --lobster-cursor: url("/lobster-cursor.svg?v=9") 2 5;
+    cursor: var(--lobster-cursor), auto;
+  }
+
+  /* Override explicit pointer styles, including inline Leaflet markers. */
+  :is(
+    a[href], button, summary, [role="option"], .pac-item,
+    .leaflet-marker-icon.leaflet-interactive,
+    .leaflet-marker-icon.leaflet-interactive > div
+  ):not(:disabled, [aria-disabled="true"], .leaflet-disabled, .leaflet-dragging *, .leaflet-crosshair *) {
+    cursor: var(--lobster-cursor), pointer !important;
+  }
 }
 
 /* Harmonized editorial color grading across all 44 real neighborhood photographs */
@@ -84,7 +131,7 @@ input[type="number"] {
   border-radius: 12px !important;
   margin-top: 6px !important;
   box-shadow: 0 12px 32px rgba(29, 31, 33, 0.08) !important;
-  font-family: var(--font-geist-sans), sans-serif !important;
+  font-family: var(--font-body), sans-serif !important;
   padding: 4px !important;
 }
 .pac-container::after {
@@ -110,9 +157,26 @@ input[type="number"] {
   color: #1b4965 !important;
 }
 
+:is(html, body):has([data-page="matchmaker"], [data-page="explore"]) {
+  background-color: #101110;
+  color-scheme: dark;
+}
+html:has([data-page="matchmaker"], [data-page="explore"])::-webkit-scrollbar-thumb { background: #555750; }
+
+/* The Places popup is mounted on body, outside the matchmaker. */
+body:has([data-page="matchmaker"]) .pac-container {
+  background-color: #1b1c1a !important;
+  border-color: #373835 !important;
+  box-shadow: 0 12px 32px #0005 !important;
+}
+body:has([data-page="matchmaker"]) .pac-item { color: #adafa8 !important; }
+body:has([data-page="matchmaker"]) .pac-item:is(:hover, .pac-item-selected) { background-color: #30291e !important; }
+body:has([data-page="matchmaker"]) .pac-item-query { color: #fcfbf6 !important; }
+body:has([data-page="matchmaker"]) .pac-matched { color: #ffda9c !important; }
+
 /* Desaturated Architectural Map Canvas (Positron-style silver-gray so T lines & pins never clash) */
 .leaflet-container {
-  font-family: var(--font-geist-sans), sans-serif !important;
+  font-family: var(--font-body), sans-serif !important;
   background: #eceeed !important;
 }
 .leaflet-tile-pane {

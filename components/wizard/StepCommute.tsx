@@ -1,6 +1,10 @@
-import { useState } from "react";
+import { useState, type ReactElement } from "react";
 import { Autocomplete, useJsApiLoader } from "@react-google-maps/api";
-import type { UserInput, OfficeDays, MbtaLine } from "@/lib/types";
+import type { UserInput, OfficeDays } from "@/lib/types";
+import { Icon } from "@/components/gallery/Artwork";
+import LineBadges from "@/components/ui/LineBadges";
+import styles from "./Wizard.module.css";
+import { MBTA_LINE_OPTIONS } from "@/lib/mbtaLines";
 import { GOOGLE_MAPS_LIBRARIES } from "@/lib/googleMapsLoader";
 
 interface Props {
@@ -26,6 +30,7 @@ const POPULAR_DESTINATIONS = [
   "Kendall Square / MIT",
   "Back Bay / Prudential",
   "Financial District",
+  "Downtown Crossing",
   "Seaport District",
   "Northeastern University",
   "Boston University",
@@ -33,206 +38,84 @@ const POPULAR_DESTINATIONS = [
   "Harvard Square",
 ];
 
-const MBTA_LINES: { value: MbtaLine; label: string; color: string }[] = [
-  { value: "red", label: "Red Line", color: "#da291c" },
-  { value: "green", label: "Green Line", color: "#00843d" },
-  { value: "orange", label: "Orange Line", color: "#ed8b00" },
-  { value: "blue", label: "Blue Line", color: "#003da5" },
-  { value: "silver", label: "Silver Line", color: "#64748b" },
-  { value: "bus", label: "Bus", color: "#d97706" },
-  { value: "ferry", label: "Ferry", color: "#0284c7" },
-];
-
-export default function StepCommute({ input, onChange }: Props) {
-  const hasMapsKey = Boolean(process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY);
-
+function AddressSearch({ children, onChange }: { children: ReactElement; onChange: Props["onChange"] }) {
   const { isLoaded: placesLoaded } = useJsApiLoader({
     googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || "",
     libraries: GOOGLE_MAPS_LIBRARIES,
   });
 
-  const [autocomplete, setAutocomplete] =
-    useState<google.maps.places.Autocomplete | null>(null);
+  const [autocomplete, setAutocomplete] = useState<google.maps.places.Autocomplete | null>(null);
 
-  const handlePlaceChanged = () => {
-    if (!autocomplete) return;
-    const place = autocomplete.getPlace();
-    const address = place.formatted_address || place.name || "";
+  function handlePlaceChanged() {
+    const place = autocomplete?.getPlace();
+    const address = place?.formatted_address || place?.name;
     if (address) onChange({ officeAddress: address });
-  };
+  }
 
-  const toggleMbtaLine = (line: MbtaLine) => {
-    const current = input.mbtaPreference;
-    if (current.includes(line)) {
-      onChange({ mbtaPreference: current.filter((l) => l !== line) });
-    } else {
-      onChange({ mbtaPreference: [...current, line] });
-    }
-  };
+  if (!placesLoaded) return children;
+  return (
+    <Autocomplete onLoad={setAutocomplete} onPlaceChanged={handlePlaceChanged}
+      options={{ componentRestrictions: { country: "us" }, fields: ["formatted_address", "name", "geometry"],
+        types: ["address"], bounds: BOSTON_BOUNDS, strictBounds: false }}>
+      {children}
+    </Autocomplete>
+  );
+}
+
+export default function StepCommute({ input, onChange }: Props) {
+  const addressField = (
+    <input id="office-address" type="text" value={input.officeAddress || ""}
+      onChange={e => onChange({ officeAddress: e.target.value || null })}
+      placeholder="Office, campus or street address" required={input.officeDays > 2} />
+  );
 
   return (
-    <div className="space-y-5">
+    <div className={styles.form}>
+      <div className={styles.intro}>
+        <h2>Where are you headed?</h2>
+        <p>We’ll compare your commute, including walks to the T and transfers.</p>
+      </div>
+      <div className={styles.choices} role="group" aria-label="Days on site">
+        {DISPLAY_OPTIONS.map(opt => (
+          <button key={opt.value} type="button" aria-pressed={input.officeDays === opt.value}
+            onClick={() => onChange({ officeDays: opt.value })}>
+            <strong>{opt.label}</strong><span>{opt.sub}</span>
+          </button>
+        ))}
+      </div>
       <div>
-        <h2 className="text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#1D1F21]">
-          Daily commute &amp; T routing
-        </h2>
-        <p className="text-sm text-[#5C6166] mt-1">
-          Add an office or campus and we&apos;ll calculate walk times to your
-          boarding station, exact line transfers, and exit stop.
-        </p>
-      </div>
-
-      <div className="grid grid-cols-2 gap-2.5">
-        {DISPLAY_OPTIONS.map((opt) => {
-          const active = input.officeDays === opt.value;
-          return (
-            <button
-              key={opt.value}
-              type="button"
-              onClick={() => onChange({ officeDays: opt.value })}
-              className={`p-3.5 rounded-xl border text-left transition-all ${
-                active
-                  ? "border-[#1B4965] bg-[#EDF4F8] ring-1 ring-[#1B4965]"
-                  : "border-[#E8E8E5] bg-white hover:border-[#C5C7C9]"
-              }`}
-            >
-              <div className="text-sm font-semibold text-[#1D1F21]">
-                {opt.label}
-              </div>
-              <div className="text-xs text-[#5C6166] mt-0.5">{opt.sub}</div>
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="rounded-xl bg-white border border-[#E8E8E5] p-4 space-y-3">
-        <div className="flex items-baseline justify-between">
-          <label
-            htmlFor="office-address"
-            className="text-xs font-semibold text-[#5C6166]"
-          >
-            Office or campus destination{" "}
-            {input.officeDays <= 2 && (
-              <span className="text-[#8A8F94] font-normal">(optional)</span>
-            )}
-          </label>
-          {input.officeAddress && (
-            <button
-              type="button"
-              onClick={() => onChange({ officeAddress: null })}
-              className="text-[11px] font-semibold text-[#1B4965] hover:underline"
-            >
-              Clear
-            </button>
-          )}
+        <div className={styles.labelRow}>
+          <label htmlFor="office-address">Office or campus {input.officeDays <= 2 ? "(optional)" : "(required)"}</label>
         </div>
-
-        {hasMapsKey && placesLoaded ? (
-          <Autocomplete
-            onLoad={setAutocomplete}
-            onPlaceChanged={handlePlaceChanged}
-            options={{
-              componentRestrictions: { country: "us" },
-              fields: ["formatted_address", "name", "geometry"],
-              types: ["address"],
-              bounds: BOSTON_BOUNDS,
-              strictBounds: false,
-            }}
-          >
-            <input
-              id="office-address"
-              type="text"
-              value={input.officeAddress || ""}
-              onChange={(e) =>
-                onChange({ officeAddress: e.target.value || null })
-              }
-              placeholder="Enter an office, hospital, university, or street address…"
-              className="w-full px-3.5 py-2.5 rounded-lg bg-[#F4F4F2] border border-[#E8E8E5] text-sm font-medium text-[#1D1F21] placeholder:text-[#8A8F94] focus:outline-none focus:border-[#1B4965] focus:bg-white"
-            />
-          </Autocomplete>
-        ) : (
-          <input
-            id="office-address"
-            type="text"
-            value={input.officeAddress || ""}
-            onChange={(e) =>
-              onChange({ officeAddress: e.target.value || null })
-            }
-            placeholder="Enter an office, hospital, university, or street address…"
-            className="w-full px-3.5 py-2.5 rounded-lg bg-[#F4F4F2] border border-[#E8E8E5] text-sm font-medium text-[#1D1F21] placeholder:text-[#8A8F94] focus:outline-none focus:border-[#1B4965] focus:bg-white"
-          />
-        )}
-
-        <div className="flex flex-wrap gap-1.5">
-          {POPULAR_DESTINATIONS.map((spot) => {
-            const active = input.officeAddress === spot;
-            return (
-              <button
-                key={spot}
-                type="button"
-                onClick={() =>
-                  onChange({
-                    officeAddress: spot,
-                    officeDays: input.officeDays === 0 ? 3 : input.officeDays,
-                  })
-                }
-                className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all ${
-                  active
-                    ? "bg-[#1B4965] text-white"
-                    : "bg-[#F4F4F2] text-[#5C6166] hover:text-[#1D1F21]"
-                }`}
-              >
-                {spot}
-              </button>
-            );
-          })}
+        <div className={styles.search}>
+          <Icon name="pin" />
+          {process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY ?
+            <AddressSearch onChange={onChange}>{addressField}</AddressSearch> : addressField}
+          {input.officeAddress && <button type="button" onClick={() => onChange({ officeAddress: null })}
+            aria-label="Clear destination"><Icon name="close" size={17} /></button>}
+        </div>
+        <div className={styles.destinations}>
+          {POPULAR_DESTINATIONS.map(spot => (
+            <button key={spot} type="button" aria-pressed={input.officeAddress === spot}
+              onClick={() => onChange({ officeAddress: spot, officeDays: input.officeDays || 3 })}>
+              {spot}
+            </button>
+          ))}
         </div>
       </div>
-
       <div>
-        <div className="flex items-baseline justify-between mb-2">
-          <label className="text-xs font-semibold text-[#5C6166]">
-            Preferred MBTA lines
-          </label>
-          <a
-            href="https://www.mbta.com/schedules/subway"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-xs font-medium text-[#111111] underline underline-offset-4 hover:opacity-70"
-          >
-            Official MBTA Map ↗
-          </a>
+        <div className={styles.labelRow}>
+          <span id="line-preference">Preferred MBTA lines</span>
+          <a href="https://www.mbta.com/schedules/subway" target="_blank" rel="noopener noreferrer">T map ↗</a>
         </div>
-        <div className="flex flex-wrap gap-2">
-          {MBTA_LINES.map((line) => {
-            const selected = input.mbtaPreference.includes(line.value);
+        <div className={styles.lineChoices} role="group" aria-labelledby="line-preference">
+          {MBTA_LINE_OPTIONS.map(({ value, label }) => {
+            const selected = input.mbtaPreference.includes(value);
             return (
-              <button
-                key={line.value}
-                type="button"
-                onClick={() => toggleMbtaLine(line.value)}
-                style={
-                  selected
-                    ? {
-                        backgroundColor: line.color,
-                        borderColor: line.color,
-                        color: "#ffffff",
-                      }
-                    : undefined
-                }
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 border transition-all ${
-                  selected
-                    ? "shadow-xs"
-                    : "border-[#E8E8E5] bg-white text-[#1D1F21] hover:border-[#C5C7C9]"
-                }`}
-              >
-                <span
-                  className="w-2 h-2 rounded-full flex-shrink-0"
-                  style={{
-                    backgroundColor: selected ? "#ffffff" : line.color,
-                  }}
-                />
-                {line.label}
+              <button type="button" key={value} aria-pressed={selected} aria-label={label}
+                onClick={() => onChange({ mbtaPreference: selected
+                  ? input.mbtaPreference.filter(line => line !== value) : [...input.mbtaPreference, value] })}>
+                <LineBadges lines={[value]} />{label.replace(" Line", "")}
               </button>
             );
           })}

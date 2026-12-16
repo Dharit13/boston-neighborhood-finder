@@ -1,0 +1,242 @@
+[
+  {
+    "name": "Atrium School",
+    "city": "Watertown",
+    "address": "69 Grove Street",
+    "sector": "Private",
+    "grades": "K–6",
+    "url": "https://profiles.doe.mass.edu/profiles/general.aspx?orgcode=03140810",
+    "lat": 42.369461,
+    "lng": -71.153142
+  },
+  {
+    "name": "Beachmont Veterans Memorial School",
+    "city": "Revere",
+    "address": "15 Everard Street",
+    "sector": "Public",
+    "grades": "Pre-K–5",
+    "url": "https://profiles.doe.mass.edu/profiles/general.aspx?orgcode=02480013",
+    "lat": 42.394877,
+    "lng": -70.992169
+  },
+  {
+    "name": "Boston Arts Academy",
+    "city": "Boston",
+    "address": "174 Ipswich Street",
+    "sector": "Public",
+    "grades": "9–12",
+    "url": "https://profiles.doe.mass.edu/profiles/general.aspx?orgcode=00350546",
+    "lat": 42.356558,
+    "lng": -71.069423
+  },
+  {
+    "name": "Boston Latin School",
+    "city": "Boston",
+    "address": "78 Avenue Louis Pasteur",
+    "sector": "Public",
+    "grades": "7–12",
+    "url": "https://profiles.doe.mass.edu/profiles/general.aspx?orgcode=00350560",
+    "lat": 42.337899,
+    "lng": -71.101691
+  },
+  {
+    "name": "British International School of Boston",
+    "city": "Boston",
+    "address": "416 Pond Street, Jamaica Plain",
+    "sector": "Private",
+    "grades": "Pre-K–12",
+    "url": "https://profiles.doe.mass.edu/profiles/general.aspx?orgcode=00350950",
+    "lat": 42.306578,
+    "lng": -71.130091
+  },
+  {
+    "name": "Brooke Charter School East Boston",
+    "city": "Boston",
+    "address": "94 Horace Street",
+    "sector": "Charter",
+    "grades": "K–8",
+    "url": "https://profiles.doe.mass.edu/profiles/general.aspx?orgcode=04280305",
+    "lat": 42.382757,
+    "lng": -71.01624
+  },
+  {
+    "name": "Brookline High School",
+    "city": "Brookline",
+    "address": "115 Greenough Street",
+    "sector": "Public",
+    "grades": "9–12",
+    "url": "https://profiles.doe.mass.edu/profiles/general.aspx?orgcode=00460505",
+    "lat": 42.332957,
+    "lng": -71.129689
+  },
+  {
+    "name": "Cambridge Rindge and Latin School",
+    "city": "Cambridge",
+    "address": "459 Broadway Avenue",
+    "sector": "Public",
+    "grades": "9–12",
+    "url": "https://profiles.doe.mass.edu/profiles/general.aspx?orgcode=00490506",
+    "lat": 42.374458,
+    "lng": -71.111882
+  },
+  {
+    "name": "Chelsea High School",
+    "city": "Chelsea",
+    "address": "299 Everett Avenue",
+    "sector": "Public",
+    "grades": "9–12",
+    "url": "https://profiles.doe.mass.edu/profiles/general.aspx?orgcode=00570505",
+    "lat": 42.400073,
+    "lng": -71.040054
+  },
+  {
+    "name": "Community Charter School of Cambridge",
+    "city": "Cambridge",
+    "address": "245 Bent Street",
+    "sector": "Charter",
+    "grades": "6–12",
+    "url": "https://profiles.doe.mass.edu/profiles/general.aspx?orgcode=04360305",
+    "lat": 42.367698,
+    "lng": -71.085157
+  },
+  {
+    "name": "Conservatory Lab Charter School",
+    "city": "Boston",
+    "address": "395 Columbia Road, Dorchester",
+    "sector": "Charter",
+    "grades": "Pre-K–8",
+    "url": "https://profiles.doe.mass.edu/profiles/general.aspx?orgcode=04390050",
+    "lat": 42.311361,
+    "lng": -71.069481
+  },
+  {
+    "name": "Dual Language School",
+    "city": "Waltham",
+    "address": "617 Lexington Street",
+    "sector": "Public",
+    "grades": "K–5",
+    "url": "https://profiles.doe.mass.edu/profiles/general.aspx?orgcode=03080001",
+    "lat": 42.394661,
+    "lng": -71.229409
+  },
+  {
+    "name": "East Somerville Community School",
+    "city": "Somerville",
+    "address": "50 Cross Street",
+    "sector": "Public",
+    "grades": "Pre-K–8",
+    "url": "https://profiles.doe.mass.edu/profiles/general.aspx?orgcode=02740111",
+    "lat": 42.385965,
+    "lng": -71.086392
+  },
+  {
+    "name": "Eliot K-8 Innovation School",
+    "city": "Boston",
+    "address": "16 Charter Street",
+    "sector": "Public",
+    "grades": "Pre-K–8",
+    "url": "https://profiles.doe.mass.edu/profiles/general.aspx?orgcode=00350096",
+    "lat": 42.366109,
+    "lng": -71.053371
+  },
+  {
+    "name": "Florida Ruffin Ridley School",
+    "city": "Brookline",
+    "address": "345 Harvard Street",
+    "sector": "Public",
+    "grades": "Pre-K–8",
+    "url": "https://profiles.doe.mass.edu/profiles/general.aspx?orgcode=00460015",
+    "lat": 42.344743,
+    "lng": -71.123785
+  },
+  {
+    "name": "Graham and Parks School",
+    "city": "Cambridge",
+    "address": "44 Linnaean Street",
+    "sector": "Public",
+    "grades": "Pre-K–5",
+    "url": "https://profiles.doe.mass.edu/profiles/general.aspx?orgcode=00490080",
+    "lat": 42.382889,
+    "lng": -71.123588
+  },
+  {
+    "name": "John J. McGlynn Middle School",
+    "city": "Medford",
+    "address": "3004 Mystic Valley Parkway",
+    "sector": "Public",
+    "grades": "6–8",
+    "url": "https://profiles.doe.mass.edu/profiles/general.aspx?orgcode=01760320",
+    "lat": 42.408559,
+    "lng": -71.098248
+  },
+  {
+    "name": "Mather Elementary School",
+    "city": "Boston",
+    "address": "1 Parish Street, Dorchester",
+    "sector": "Public",
+    "grades": "Pre-K–6",
+    "url": "https://profiles.doe.mass.edu/profiles/general.aspx?orgcode=00350227",
+    "lat": 42.308397,
+    "lng": -71.061017
+  },
+  {
+    "name": "Milton Academy",
+    "city": "Milton",
+    "address": "170 Centre Street",
+    "sector": "Private",
+    "grades": "K–12",
+    "url": "https://profiles.doe.mass.edu/profiles/general.aspx?orgcode=01890835",
+    "lat": 42.256696,
+    "lng": -71.070049
+  },
+  {
+    "name": "Mystic Valley Regional Charter School",
+    "city": "Malden",
+    "address": "770 Salem Street",
+    "sector": "Charter",
+    "grades": "K–12",
+    "url": "https://profiles.doe.mass.edu/profiles/general.aspx?orgcode=04700105",
+    "lat": 42.434433,
+    "lng": -71.044015
+  },
+  {
+    "name": "Newton North High School",
+    "city": "Newton",
+    "address": "457 Walnut Street, Newtonville",
+    "sector": "Public",
+    "grades": "9–12",
+    "url": "https://profiles.doe.mass.edu/profiles/general.aspx?orgcode=02070505",
+    "lat": 42.344876,
+    "lng": -71.20785
+  },
+  {
+    "name": "Pioneer Charter School of Science",
+    "city": "Everett",
+    "address": "51 Summer Street",
+    "sector": "Charter",
+    "grades": "K–12",
+    "url": "https://profiles.doe.mass.edu/profiles/general.aspx?orgcode=04940205",
+    "lat": 42.408123,
+    "lng": -71.051285
+  },
+  {
+    "name": "Quincy High School",
+    "city": "Quincy",
+    "address": "100 Coddington Street",
+    "sector": "Public",
+    "grades": "9–12",
+    "url": "https://profiles.doe.mass.edu/profiles/general.aspx?orgcode=02430505",
+    "lat": 42.253864,
+    "lng": -71.000253
+  },
+  {
+    "name": "The Winsor School",
+    "city": "Boston",
+    "address": "103 Pilgrim Road",
+    "sector": "Private",
+    "grades": "5–12",
+    "url": "https://profiles.doe.mass.edu/profiles/general.aspx?orgcode=00350910",
+    "lat": 42.340919,
+    "lng": -71.107101
+  }
+]

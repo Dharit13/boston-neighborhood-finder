@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Greater Boston</title>
+  <defs>
+    <clipPath id="disc"><circle cx="32" cy="32" r="32"/></clipPath>
+  </defs>
+  <g clip-path="url(#disc)">
+    <path fill="#f04b25" d="M0 0h64v64H0z"/>
+    <g fill="none" stroke="#fffaf1" stroke-width="2.45" stroke-linejoin="round">
+      <path d="M-2 43 21 16l19 27M9 43l12-24 9 24"/>
+      <path d="m31 43 14-18 21 18M39 43l6-16 10 16"/>
+    </g>
+    <path fill="#fffaf1" d="M18.5 50V11L21 6l2.5 5v39zM43 50V20l2-4 2 4v30zM0 41h64v4H0z"/>
+    <path fill="#fffaf1" d="M7 51q8-5 16-2t16 0 18 1v3q-10-4-18-1t-16 0-16 2z"/>
+  </g>
+</svg>

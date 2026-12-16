@@ -1,0 +1,190 @@
+{
+  "allston": {
+    "place": "Allston",
+    "author": "Zixi Zhou",
+    "source": "https://unsplash.com/photos/a-row-of-houses-with-a-clock-tower-Nop4X4NEH2o",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license"
+  },
+  "back-bay": {
+    "place": "Back Bay",
+    "author": "Derek Thomson",
+    "source": "https://unsplash.com/photos/a-body-of-water-with-a-bunch-of-boats-in-it-tbhk4-wb_Kc",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license"
+  },
+  "back-bay-skyline": {
+    "place": "Back Bay Skyline",
+    "author": "Andrea Sun",
+    "source": "https://unsplash.com/photos/an-aerial-view-of-a-city-at-sunset-a8t_xj6bYvs",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license"
+  },
+  "beacon-hill": {
+    "place": "Beacon Hill",
+    "author": "Mike Bryant",
+    "source": "https://unsplash.com/photos/cobblestone-street-lined-with-historic-brick-buildings-5aSGI7qPx5I",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license"
+  },
+  "brookline": {
+    "place": "Brookline",
+    "author": "Brett Wharton",
+    "source": "https://unsplash.com/photos/a-city-street-with-a-church-steeple-in-the-background-sa1LNSRY-qg",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license"
+  },
+  "cambridge-harvard": {
+    "place": "Cambridge - Harvard Square",
+    "author": "EandJsFilmCrew",
+    "source": "https://commons.wikimedia.org/wiki/File:Autumn_night_in_Harvard_Square_(4102878068).jpg",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "title": "Autumn night in Harvard Square (4102878068)"
+  },
+  "cambridge-kendall": {
+    "place": "Cambridge - Kendall Square",
+    "author": "Chris Rycroft",
+    "source": "https://commons.wikimedia.org/wiki/File:Looking_along_Main_Street_in_Kendall_Square_at_sunset,_December_2021.jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "title": "Looking along Main Street in Kendall Square at sunset, December 2021"
+  },
+  "charles-river": {
+    "place": "Charles River",
+    "author": "Rackeem Borges",
+    "source": "https://unsplash.com/photos/an-aerial-view-of-a-city-with-sailboats-in-the-water-Xp7PDP9SkMk",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license"
+  },
+  "chinatown-leather-district": {
+    "place": "Chinatown / Leather District",
+    "author": "Gadiel Lazcano",
+    "source": "https://unsplash.com/photos/cars-parked-along-a-city-street-with-buildings-tKQpiUtsokg",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license"
+  },
+  "commonwealth-avenue": {
+    "place": "Commonwealth Avenue",
+    "author": "Mohit Singh",
+    "source": "https://unsplash.com/photos/aerial-shot-of-concrete-structures-during-nighttime-oc9Mi40XY-0",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license"
+  },
+  "dorchester-north": {
+    "place": "Dorchester North",
+    "author": "Daniel Kraus",
+    "source": "https://unsplash.com/photos/us-a-flag-on-black-metal-frame-qKxSy0SlW5M",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license"
+  },
+  "downtown-crossing": {
+    "place": "Downtown Crossing",
+    "author": "Josef Kali",
+    "source": "https://unsplash.com/photos/black-and-white-city-street-with-paramount-sign-and-pedestrian-wf3MvMPmm5M",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license"
+  },
+  "east-boston": {
+    "place": "East Boston",
+    "author": "Eric Kilby",
+    "source": "https://commons.wikimedia.org/wiki/File:Boston_View_from_Piers_Park_(19806799856).jpg",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "title": "Boston View from Piers Park (19806799856)"
+  },
+  "fenway-kenmore": {
+    "place": "Fenway/Kenmore",
+    "author": "Vegasjon",
+    "source": "https://commons.wikimedia.org/wiki/File:Fenway_under_the_lights.JPG",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "title": "Fenway under the lights"
+  },
+  "financial-district": {
+    "place": "Financial District",
+    "author": "Philippe Murray-Pietsch",
+    "source": "https://unsplash.com/photos/a-city-street-with-tall-buildings-and-a-clock-tower-hxoogyV16K0",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license"
+  },
+  "jamaica-plain": {
+    "place": "Jamaica Plain",
+    "author": "NewtonCourt",
+    "source": "https://commons.wikimedia.org/wiki/File:Jamaica_Pond_P1030873b.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "title": "Jamaica Pond P1030873b"
+  },
+  "newton": {
+    "place": "Newton",
+    "author": "Henry Dixon",
+    "source": "https://unsplash.com/photos/aerial-view-of-city-during-daytime-9C2YcppQVNA",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license"
+  },
+  "north-end": {
+    "place": "North End",
+    "author": "Frederick Wallace",
+    "source": "https://unsplash.com/photos/neon-sign-for-modern-pastry-at-night--_TItKCaPAA",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license"
+  },
+  "revere": {
+    "place": "Revere",
+    "author": "ziwen Chen",
+    "source": "https://unsplash.com/photos/a-clock-on-a-pole-8GbzqBxTwE0",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license"
+  },
+  "roslindale": {
+    "place": "Roslindale",
+    "author": "Mark Olsen",
+    "source": "https://unsplash.com/photos/green-trees-near-city-buildings-during-daytime-I68zamqgzIo",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license"
+  },
+  "seaport": {
+    "place": "Seaport",
+    "author": "@stasideepglam",
+    "source": "https://unsplash.com/photos/brown-and-white-concrete-building-near-body-of-water-during-daytime-9GrA6Yk8zZo",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license"
+  },
+  "somerville-union": {
+    "place": "Somerville - Union Square",
+    "author": "4300streetcar",
+    "source": "https://commons.wikimedia.org/wiki/File:Union_Square_Somerville_Oct_2024_1.jpg",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "title": "Union Square Somerville Oct 2024 1"
+  },
+  "south-boston": {
+    "place": "South Boston",
+    "author": "Rishi Barbhaya",
+    "source": "https://unsplash.com/photos/body-of-water-under-blue-sky-during-daytime-jBKaX-PAxeI",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license"
+  },
+  "south-end": {
+    "place": "South End",
+    "author": "Daderot",
+    "source": "https://commons.wikimedia.org/wiki/File:Stairways,_Concord_Square_-_Boston,_MA_-_DSC06838.jpg",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "west-end": {
+    "place": "West End",
+    "author": "Ethan Hansen",
+    "source": "https://unsplash.com/photos/a-view-of-a-city-street-at-night-dHuMcqVaxCw",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license"
+  },
+  "zakim-bridge": {
+    "place": "Zakim Bridge",
+    "author": "Carlos Rodriguez",
+    "source": "https://unsplash.com/photos/sunset-illuminates-the-zakim-bridge-in-boston-lv8wO8_3BAI",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license"
+  }
+}

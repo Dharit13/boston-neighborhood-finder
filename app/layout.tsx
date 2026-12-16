@@ -1,26 +1,21 @@
 import type { Metadata } from "next";
-import { Instrument_Sans, JetBrains_Mono } from "next/font/google";
-import { headers } from "next/headers";
+import { Bricolage_Grotesque, DM_Sans } from "next/font/google";
 import { getUser } from "@/lib/supabase/server";
 import UserMenu from "@/components/UserMenu";
+import SearchShortcut from "@/components/saved/SearchShortcut";
 import "./globals.css";
 
-const instrumentSans = Instrument_Sans({
-  variable: "--font-geist-sans",
+const body = DM_Sans({ variable: "--font-body", subsets: ["latin"] });
+const display = Bricolage_Grotesque({
+  variable: "--font-display",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  axes: ["opsz"],
 });
 
 export const metadata: Metadata = {
-  title: "Greater Boston — 44 Neighborhood Guides, MBTA & Local Living",
+  title: "Greater Boston — City Guide, Neighborhoods & Local Living",
   description:
-    "Explore all 44 Greater Boston neighborhoods: apartments, MBTA & Commuter Rail, gyms, groceries, farmers markets, museums, food halls, and theaters.",
+    "Explore 44 Greater Boston neighborhoods, plan museum visits and tours, find library passes and see the city through its public data.",
 };
 
 export default async function RootLayout({
@@ -29,17 +24,15 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const user = await getUser();
-  const headerList = await headers();
-  const pathname = headerList.get("x-pathname") ?? "";
-  const hideMenu = pathname === "/sign-in" || pathname === "/auth/callback";
 
   return (
     <html
       lang="en"
-      className={`${instrumentSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${body.variable} ${display.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-white text-[#111111]">
-        {!hideMenu && <UserMenu email={user?.email ?? ""} />}
+        <SearchShortcut />
+        <UserMenu email={user?.email ?? ""} guest={!user} />
         {children}
       </body>
     </html>

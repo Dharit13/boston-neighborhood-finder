@@ -1,22 +1,24 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import type { ScoredNeighborhood, UserInput, Region } from "@/lib/types";
 import { getRentAsPercentOfIncome } from "@/lib/budget";
 import {
   MBTA_LINE_HEX,
   MBTA_LINE_NAME,
-  estimateStationWalkMinutes,
   type MbtaTripPlan,
 } from "@/lib/mbtaTransit";
 import { getNeighborhoodExtra, HOBBY_OPTIONS } from "@/lib/neighborhoodExtras";
+import { neighborhoodStops } from "@/lib/neighborhoodTransit";
+import RegionalTravel from "@/components/neighborhood/RegionalTravel";
 import TransitDepartureBadge from "@/components/ui/TransitDepartureBadge";
 import MbtaAlertsPanel from "./MbtaAlertsPanel";
 import { useAiErrorState, formatResetAt } from "./useAiErrorState";
 
 interface Props {
   scored: ScoredNeighborhood;
+  navigation?: React.ReactNode;
   tripPlan?: MbtaTripPlan | null;
   userInput: UserInput;
   monthlyIncome: number;
@@ -161,6 +163,7 @@ function ScoreBar({ label, score }: { label: string; score: number }) {
 
 export default function NeighborhoodProfile({
   scored,
+  navigation,
   tripPlan,
   userInput,
   monthlyIncome,
@@ -184,14 +187,21 @@ export default function NeighborhoodProfile({
     setError(null);
   }
 
-  // Close drawer on Escape
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+    const dialog = dialogRef.current!;
+    const previousOverflow = document.body.style.overflow;
+    const trigger = document.activeElement;
+    dialog.showModal();
+    closeRef.current?.focus({ preventScroll: true });
+    document.body.style.overflow = "hidden";
+    return () => {
+      dialog.close();
+      document.body.style.overflow = previousOverflow;
+      if (trigger instanceof HTMLElement) trigger.focus({ preventScroll: true });
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -243,21 +253,22 @@ export default function NeighborhoodProfile({
   const extra = getNeighborhoodExtra(n.id);
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex justify-end bg-black/25 backdrop-blur-[1px]"
-      onClick={onClose}
+    <dialog
+      ref={dialogRef}
+      aria-label={`${n.name} neighborhood guide`}
+      className="fixed inset-0 m-0 w-full max-w-none h-dvh max-h-none bg-transparent p-0 border-0 overflow-hidden backdrop:bg-black/25 backdrop:backdrop-blur-[1px]"
+      onCancel={onClose}
+      onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}
     >
-      <motion.aside
+      <motion.div
         initial={{ x: "100%" }}
         animate={{ x: 0 }}
         exit={{ x: "100%" }}
         transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-        onClick={(e) => e.stopPropagation()}
-        aria-label={`${n.name} neighborhood guide`}
-        className="w-full max-w-[560px] h-full bg-white border-l border-[#E8E8E5] shadow-2xl overflow-y-auto flex flex-col"
+        className="ml-auto w-full max-w-[560px] h-full bg-white border-l border-[#E8E8E5] shadow-2xl overflow-hidden flex flex-col"
       >
         {/* Sticky Clean Drawer Header */}
-        <div className="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-[#E8E8E5] px-5 py-3.5 flex items-center justify-between gap-3">
+        <div className="shrink-0 px-5 py-3.5 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <span className="text-[11px] font-semibold text-[#5C6166]">
@@ -276,6 +287,8 @@ export default function NeighborhoodProfile({
             {onToggleCompare && (
               <button
                 type="button"
+                aria-pressed={isComparing}
+                aria-label={`Compare ${n.name}`}
                 onClick={() => onToggleCompare(n.id)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
                   isComparing
@@ -283,12 +296,13 @@ export default function NeighborhoodProfile({
                     : "bg-white border-[#E8E8E5] text-[#1D1F21] hover:border-[#1B4965]"
                 }`}
               >
-                {isComparing ? "✓ Saved" : "+ Compare"}
+                {isComparing ? "✓ Selected" : "+ Compare"}
               </button>
             )}
             <button
               type="button"
               onClick={onClose}
+              ref={closeRef}
               aria-label="Close neighborhood guide"
               className="w-8 h-8 rounded-lg border border-[#E8E8E5] bg-[#F4F4F2] hover:bg-[#E8E8E5] text-[#1D1F21] flex items-center justify-center text-base leading-none"
             >
@@ -297,7 +311,8 @@ export default function NeighborhoodProfile({
           </div>
         </div>
 
-        <div className="p-5 sm:p-6 space-y-6">
+        {navigation}
+        <div key={n.id} className="min-h-0 overflow-y-auto border-t border-[#E8E8E5] p-5 sm:p-6 space-y-6">
           {/* Unobstructed 16:10 Neighborhood Photograph + Clean Description Below */}
           <div className="space-y-3">
             <div className="aspect-[16/10] w-full rounded-xl overflow-hidden bg-[#EFECE6] ring-1 ring-black/[0.06]">
@@ -358,7 +373,7 @@ export default function NeighborhoodProfile({
                 href={rentalUrls.apartments}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="py-2.5 px-3 rounded-lg bg-white border border-[#E8E8E5] hover:border-[#1D1F21] text-[#1D1F21] text-xs font-semibold text-center transition-colors"
+                className="py-2.5 px-3 rounded-lg bg-[#15803D] border border-transparent hover:bg-[#166534] text-white text-xs font-semibold text-center transition-colors"
               >
                 Apartments.com ↗
               </a>
@@ -386,7 +401,7 @@ export default function NeighborhoodProfile({
                 {tripPlan.busFeeder && (
                   <div className="flex items-center gap-3 p-2.5 rounded-lg bg-white border border-[#E8E8E5]">
                     <TransitDepartureBadge
-                      line="bus"
+                      lines={["bus"]}
                       stationName={`Bus ${tripPlan.busFeeder.route}`}
                       actionLabel="Feeder"
                     />
@@ -401,7 +416,7 @@ export default function NeighborhoodProfile({
 
                 <div className="flex flex-wrap items-center gap-2.5 p-2.5 rounded-lg bg-white border border-[#E8E8E5]">
                   <TransitDepartureBadge
-                    line={tripPlan.boardStation.line}
+                    lines={[tripPlan.boardStation.line]}
                     stationName={tripPlan.boardStation.name}
                     actionLabel="1 · Board"
                     walkMinutes={tripPlan.walkToBoardMinutes}
@@ -429,7 +444,7 @@ export default function NeighborhoodProfile({
                     className="flex flex-wrap items-center gap-2.5 p-2.5 rounded-lg bg-[#EDF4F8] border border-[#1B4965]/20"
                   >
                     <TransitDepartureBadge
-                      line={tr.toLine}
+                      lines={[tr.toLine]}
                       stationName={tr.station}
                       actionLabel="2 · Transfer"
                     />
@@ -469,6 +484,34 @@ export default function NeighborhoodProfile({
               </div>
             </div>
           )}
+
+          {/* Nearby Stations & Walk Times */}
+          <div className="space-y-2.5">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#5C6166]">
+              Nearby MBTA Stations &amp; Bus Lines
+            </h3>
+            <div className="flex flex-wrap gap-1.5">
+              {neighborhoodStops(n).slice(0, 6).map(stop => (
+                <TransitDepartureBadge
+                  key={stop.id}
+                  lines={stop.lines}
+                  stationName={stop.name}
+                  walkMinutes={stop.walkMinutes}
+                  compact
+                />
+              ))}
+              {n.busRoutes.slice(0, 4).map((route) => (
+                <TransitDepartureBadge
+                  key={route}
+                  lines={[route.startsWith("SL") ? "silver" : "bus"]}
+                  stationName={`Route ${route}`}
+                  compact
+                />
+              ))}
+            </div>
+          </div>
+
+          <RegionalTravel center={n.centroid} />
 
           {/* Groceries, Boutique Studios & Walk Times */}
           {extra && (
@@ -540,37 +583,6 @@ export default function NeighborhoodProfile({
               </div>
             </div>
           )}
-
-          {/* Nearby Stations & Walk Times */}
-          <div className="space-y-2.5">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#5C6166]">
-              Nearby MBTA Stations &amp; Bus Lines
-            </h3>
-            <div className="flex flex-wrap gap-1.5">
-              {n.mbtaStations.slice(0, 6).map((s) => (
-                <TransitDepartureBadge
-                  key={`${s.line}-${s.name}`}
-                  line={s.line}
-                  stationName={s.name}
-                  walkMinutes={estimateStationWalkMinutes(
-                    n.centroid.lat,
-                    n.centroid.lng,
-                    s.name
-                  )}
-                  compact
-                />
-              ))}
-              {n.busRoutes.slice(0, 4).map((route) => (
-                <TransitDepartureBadge
-                  key={route}
-                  line="bus"
-                  stationName={`Bus ${route}`}
-                  walkMinutes={3}
-                  compact
-                />
-              ))}
-            </div>
-          </div>
 
           {/* Landlords, Building Mix & Street Reality */}
           {extra && (
@@ -692,7 +704,7 @@ export default function NeighborhoodProfile({
 
           <MbtaAlertsPanel lines={n.mbtaLines} />
         </div>
-      </motion.aside>
-    </div>
+      </motion.div>
+    </dialog>
   );
 }

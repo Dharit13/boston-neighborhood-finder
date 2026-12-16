@@ -305,7 +305,7 @@ function makeNeighborhood(overrides: Partial<Neighborhood> = {}): Neighborhood {
     communityScore: 70,
     amenities: { restaurants: 10, nightlife: 5, gyms: 3, grocery: 4, parks: 3 },
     mbtaLines: ["red"],
-    mbtaStations: [{ line: "red", name: "Test Station" }],
+    mbtaStations: [{ line: "red", name: "Test Station", stopId: "test" }],
     busRoutes: [],
     collegeArea: false,
     parkingFriendly: true,

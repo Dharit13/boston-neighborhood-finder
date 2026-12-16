@@ -8,6 +8,7 @@ import { requireUser } from "@/lib/auth";
 
 const VALID_LINES: ReadonlySet<MbtaLine> = new Set<MbtaLine>([
   "red",
+  "mattapan",
   "orange",
   "blue",
   "green",

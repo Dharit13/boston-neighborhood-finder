@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
 function GoogleIcon() {
@@ -32,36 +31,42 @@ function GoogleIcon() {
   );
 }
 
-export default function SignInButtons() {
-  const searchParams = useSearchParams();
-  const next = searchParams.get("next") ?? "/";
-  const [loading, setLoading] = useState(false);
+export default function SignInButtons({ nextPath }: { nextPath: string }) {
+  const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
+  const loading = status === "loading";
 
   const signIn = async () => {
-    setLoading(true);
-    const supabase = createClient();
-    const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(
-      next
-    )}`;
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo },
-    });
-    if (error) {
-      setLoading(false);
-      window.location.href = "/sign-in?error=oauth_failed";
+    setStatus("loading");
+    try {
+      const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(
+        nextPath
+      )}`;
+      const { error } = await createClient().auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo },
+      });
+      if (error) setStatus("error");
+    } catch {
+      setStatus("error");
     }
   };
 
   return (
-    <button
-      type="button"
-      onClick={signIn}
-      disabled={loading}
-      className="w-full px-5 py-3.5 bg-[#141311] text-[#FCFBF8] hover:bg-[#2a2824] disabled:opacity-50 font-mono text-xs font-semibold uppercase tracking-wider transition-colors flex items-center justify-center gap-3"
-    >
-      <GoogleIcon />
-      {loading ? "Redirecting…" : "Continue with Google"}
-    </button>
+    <>
+      <button
+        type="button"
+        onClick={signIn}
+        disabled={loading}
+        className="flex h-[46px] w-full cursor-pointer items-center justify-center gap-3 rounded-[10px] bg-white px-5 text-[15px] font-medium text-[#111] transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white disabled:cursor-wait disabled:opacity-60"
+      >
+        <GoogleIcon />
+        {loading ? "Redirecting…" : "Continue with Google"}
+      </button>
+      {status === "error" && (
+        <p role="alert" className="mt-3 text-sm text-red-300">
+          Couldn’t start Google sign-in. Please try again.
+        </p>
+      )}
+    </>
   );
 }

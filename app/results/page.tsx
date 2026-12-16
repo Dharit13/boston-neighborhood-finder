@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { AnimatePresence } from "framer-motion";
@@ -35,9 +35,13 @@ import {
   resolveDestinationCoords,
   type MbtaTripPlan,
 } from "@/lib/mbtaTransit";
+import { readSavedInput, saveInput } from "@/components/wizard/savedInput";
 import RecommendationOverview from "@/components/results/RecommendationOverview";
 import RecommendationCards from "@/components/results/RecommendationCards";
 import NeighborhoodProfile from "@/components/results/NeighborhoodProfile";
+import ShortlistNavigation from "@/components/results/ShortlistNavigation";
+import styles from "@/components/results/ShortlistNavigation.module.css";
+import { Icon } from "@/components/gallery/Artwork";
 import NewsPanel from "@/components/results/NewsPanel";
 import ChatPanel from "@/components/results/ChatPanel";
 import CompareView from "@/components/results/CompareView";
@@ -95,6 +99,7 @@ function ResultsInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const focusParam = searchParams.get("spot");
+  const openGuide = useCallback((id: string) => router.push(`/neighborhood/${id}`), [router]);
 
   const [input, setInput] = useState<UserInput | null>(null);
   const [destDraft, setDestDraft] = useState("");
@@ -106,41 +111,53 @@ function ResultsInner() {
   const [recommendations, setRecommendations] = useState<
     TieredRecommendation[]
   >([]);
-  const [selectedId, setSelectedId] = useState<string | null>(focusParam);
-  const [prevFocusParam, setPrevFocusParam] = useState<string | null>(
-    focusParam
-  );
-  if (focusParam !== prevFocusParam) {
-    setPrevFocusParam(focusParam);
-    if (focusParam) setSelectedId(focusParam);
-  }
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [mobileMap, setMobileMap] = useState(false);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const [isSample, setIsSample] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [retry, setRetry] = useState(0);
+
   useEffect(() => {
-    const stored = sessionStorage.getItem("wizardInput");
-    if (!stored) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setInput(SAMPLE_PROFILE);
-      setDestDraft(SAMPLE_PROFILE.officeAddress ?? "");
-      return;
-    }
-    try {
-      const parsed: UserInput = JSON.parse(stored);
-      setInput(parsed);
-      setDestDraft(parsed.officeAddress ?? "");
-    } catch {
-      setInput(SAMPLE_PROFILE);
-      setDestDraft(SAMPLE_PROFILE.officeAddress ?? "");
-    }
+    const saved = readSavedInput();
+    const profile = saved ?? SAMPLE_PROFILE;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setIsSample(!saved);
+    setInput(profile);
+    setDestDraft(profile.officeAddress ?? "");
   }, []);
 
   useEffect(() => {
-    fetch("/data/neighborhoods.json")
-      .then((r) => r.json())
-      .then(setNeighborhoods);
-  }, []);
+    const controller = new AbortController();
+    fetch("/data/neighborhoods.json", { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error("Neighborhood data unavailable");
+        return response.json();
+      })
+      .then((data) => {
+        if (!Array.isArray(data) || !data.length) throw new Error("Empty neighborhood data");
+        if (!controller.signal.aborted) setNeighborhoods(data);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setLoadFailed(true);
+      });
+    return () => controller.abort();
+  }, [retry]);
+
+  const updateProfile = (updated: UserInput) => {
+    setInput(updated);
+    if (!isSample) setSaveFailed(!saveInput(updated));
+  };
+
+  // Match the tier amount displayed by the rent preference selector.
+  const rentLimits = input && calculateBudgetTiers(input.monthlyIncome, input.maxRent);
+  const rentCap = rentLimits && input
+    ? rentLimits[input.budgetPriority === "spend" ? "stretched" : input.budgetPriority === "save" ? "saver" : "balanced"]
+    : 0;
 
   const applyDestination = (addr: string | null) => {
     if (!input) return;
@@ -150,9 +167,8 @@ function ResultsInner() {
       officeAddress: cleaned,
       officeDays: cleaned && input.officeDays === 0 ? 3 : input.officeDays,
     };
-    setInput(updated);
+    updateProfile(updated);
     setDestDraft(cleaned ?? "");
-    sessionStorage.setItem("wizardInput", JSON.stringify(updated));
   };
 
   const toggleHobbyFilter = (hobbyId: HobbyId) => {
@@ -162,8 +178,7 @@ function ResultsInner() {
       ? curr.filter((h) => h !== hobbyId)
       : [...curr, hobbyId];
     const updated: UserInput = { ...input, hobbies: next };
-    setInput(updated);
-    sessionStorage.setItem("wizardInput", JSON.stringify(updated));
+    updateProfile(updated);
   };
 
   useEffect(() => {
@@ -174,14 +189,6 @@ function ResultsInner() {
     async function scoreAll() {
       setLoading(true);
       const hasDest = Boolean(input!.officeAddress?.trim());
-      const weights = deriveWeights(
-        input!.sliders,
-        input!.officeDays > 2 || hasDest,
-        input!.budgetPriority,
-        input!.vibeStrength
-      );
-      const tiers = calculateBudgetTiers(input!.monthlyIncome, input!.maxRent);
-
       const plans = new Map<string, MbtaTripPlan>();
       if (hasDest && input!.officeAddress) {
         const destCoords = await resolveDestinationCoords(input!.officeAddress);
@@ -203,7 +210,13 @@ function ResultsInner() {
       if (cancelled) return;
       setTripPlans(plans);
 
-      const budgetForScoring = tiers.stretched;
+      const weights = deriveWeights(
+        input!.sliders,
+        plans.size > 0,
+        input!.budgetPriority,
+        input!.vibeStrength
+      );
+      const budgetForScoring = rentCap;
 
       const dimensionData = neighborhoods.map((n) => {
         const perPersonRent = getPerPersonRent(
@@ -332,11 +345,13 @@ function ResultsInner() {
       setLoading(false);
     }
 
-    scoreAll();
+    scoreAll().catch(() => {
+      if (!cancelled) setLoadFailed(true);
+    });
     return () => {
       cancelled = true;
     };
-  }, [input, neighborhoods]);
+  }, [input, neighborhoods, rentCap]);
 
   const toggleCompare = (id: string) => {
     setCompareIds((prev) => {
@@ -355,9 +370,28 @@ function ResultsInner() {
       .slice(0, 5);
   }, [scored, recommendations]);
 
-  if (loading) {
+  if (loadFailed) {
     return (
-      <div className="flex-1 flex items-center justify-center py-24">
+      <main className="mx-auto max-w-lg px-6 py-20 text-center">
+        <h1 role="alert" className="text-2xl font-bold">We couldn’t load the neighborhoods.</h1>
+        <p className="mt-3 text-[#5C6166]">Check your connection or browse the guides while you wait.</p>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-5">
+          <button type="button" className="rounded-lg bg-[#1B4965] px-4 py-3 font-semibold text-white"
+            onClick={() => {
+              setLoadFailed(false);
+              setLoading(true);
+              setNeighborhoods([]);
+              setRetry(value => value + 1);
+            }}>Try again</button>
+          <Link href="/dashboard" className="font-semibold underline">Browse all neighborhoods</Link>
+        </div>
+      </main>
+    );
+  }
+
+  if (loading && !scored.length) {
+    return (
+      <div role="status" className="flex-1 flex items-center justify-center py-24">
         <div className="text-center space-y-2.5">
           <div className="w-7 h-7 rounded-full border-2 border-[#1B4965] border-t-transparent animate-spin mx-auto" />
           <p className="text-sm font-medium text-[#5C6166]">
@@ -368,23 +402,38 @@ function ResultsInner() {
     );
   }
 
-  const selectedNeighborhood = selectedId
-    ? scored.find((s) => s.neighborhood.id === selectedId) ?? null
+  const shortlist = [
+    ...recommendations.map(({ neighborhood }) => neighborhood),
+    ...extraMatches,
+  ];
+  const activeMatch = shortlist.find(item => item.neighborhood.id === activeId) ?? shortlist[0];
+  const selectedNeighborhood = focusParam
+    ? scored.find(item => item.neighborhood.id === focusParam)
     : null;
+  const selectedId = selectedNeighborhood?.neighborhood.id ?? activeMatch?.neighborhood.id ?? null;
 
-  const focusRouteId =
-    hoveredId ||
-    selectedId ||
-    recommendations[0]?.neighborhood.neighborhood.id ||
-    null;
+  function showMatch(id: string) {
+    setActiveId(id);
+    setHoveredId(null);
+    document.getElementById(`match-${id}`)?.scrollIntoView?.({ block: "start" });
+  }
+
+  function changeProfile(id: string | null) {
+    const url = new URL(window.location.href);
+    if (id) url.searchParams.set("spot", id);
+    else url.searchParams.delete("spot");
+    window.history.replaceState(null, "", url);
+  }
+
+  const focusRouteId = hoveredId || selectedId;
   const activeTripPlan = focusRouteId
     ? tripPlans.get(focusRouteId) ?? null
     : null;
 
   return (
-    <div className="flex-1 flex flex-col">
+    <div className={`${styles.results} flex-1 flex flex-col`} data-mobile-map={mobileMap}>
       {/* SLIM STICKY FILTER STRIP (Airbnb / StreetEasy Single-Bar Pattern) */}
-      <div className="sticky top-[58px] z-30 bg-white/95 backdrop-blur-md border-b border-[#E8E8E5]">
+      <div className={`${styles.filters} bg-white/95 backdrop-blur-md border-b border-[#E8E8E5]`}>
         <div className="max-w-[1440px] mx-auto px-4 sm:px-8 py-2.5 flex flex-wrap lg:flex-nowrap items-center justify-between gap-3">
           {/* Compact Inline Commute Destination Form */}
           <form
@@ -394,16 +443,17 @@ function ResultsInner() {
             }}
             className="flex items-center gap-1.5 w-full lg:w-auto lg:min-w-[360px]"
           >
-            <div className="relative flex-1">
+            <div className="relative min-w-0 flex-1">
               <span className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-[#1D1F21] text-white text-[9px] font-black flex items-center justify-center">
                 T
               </span>
               <input
                 type="text"
+                aria-label="Office or campus for transit directions"
                 value={destDraft}
                 onChange={(e) => setDestDraft(e.target.value)}
-                placeholder="Office or campus for T route & walk times…"
-                className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-[#F4F4F2] border border-transparent focus:border-[#1B4965] focus:bg-white text-xs font-medium text-[#1D1F21] placeholder:text-[#8A8F94] focus:outline-none"
+                placeholder="Office or campus"
+                className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-[#F4F4F2] border border-transparent focus:border-[#1B4965] focus:bg-white text-sm font-medium text-[#1D1F21] placeholder:text-[#5C6166] focus:outline-none"
               />
             </div>
             <button
@@ -424,13 +474,14 @@ function ResultsInner() {
           </form>
 
           {/* Compact Scrollable Quick Destinations & Hobby Pills */}
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-1 min-w-0">
+          <div className={`${styles.quickSpots} flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-1 min-w-0`}>
             {QUICK_SPOTS.slice(0, 4).map((spot) => {
               const active = input?.officeAddress === spot;
               return (
                 <button
                   key={spot}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => applyDestination(spot)}
                   className={`px-2.5 py-1 rounded-full text-[11px] font-medium whitespace-nowrap transition-colors flex-shrink-0 ${
                     active
@@ -451,6 +502,7 @@ function ResultsInner() {
                 <button
                   key={h.id}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => toggleHobbyFilter(h.id)}
                   className={`px-2.5 py-1 rounded-full text-[11px] font-medium whitespace-nowrap transition-colors flex-shrink-0 ${
                     active
@@ -465,17 +517,38 @@ function ResultsInner() {
           </div>
 
           {/* Right Criteria Summary + Edit */}
-          <div className="hidden xl:flex items-center gap-2 flex-shrink-0">
+          <div className="flex items-center gap-2 flex-shrink-0">
+            {compareIds.length >= 2 && (
+              <button type="button" aria-label={`Compare ${compareIds.length} neighborhoods`}
+                className={`${styles.compare} min-h-9 rounded-lg bg-[#1B4965] px-3 text-sm font-semibold text-white`}
+                onClick={() => {
+                  const comparison = document.getElementById("comparison-table");
+                  comparison?.focus({ preventScroll: true });
+                  comparison?.closest("section")?.scrollIntoView?.({ block: "start" });
+                }}>
+                Compare {compareIds.length}
+              </button>
+            )}
+            <button type="button" aria-controls="shortlist-map shortlist-list"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-[#191a18] px-3 text-sm font-semibold text-white lg:hidden"
+              onClick={() => {
+                setMobileMap(!mobileMap);
+                const destination = mobileMap && activeMatch ? "match-" + activeMatch.neighborhood.id : "shortlist";
+                requestAnimationFrame(() => document.getElementById(destination)?.scrollIntoView?.({ block: "start" }));
+              }}>
+              <Icon name={mobileMap ? "list" : "map"} size={16} />
+              {mobileMap ? "List" : "Map"}
+            </button>
             {input && (
-              <span className="text-xs font-medium text-[#5C6166]">
-                ≤${input.maxRent.toLocaleString()}/mo ·{" "}
+              <span className="hidden xl:inline text-xs font-medium text-[#5C6166]">
+                ≤${rentCap.toLocaleString()}/mo ·{" "}
                 {ARRANGEMENT_SHORT[input.livingArrangement]}
               </span>
             )}
             <button
               type="button"
-              onClick={() => router.push("/?step=0")}
-              className="px-3 py-1.5 rounded-lg border border-[#E8E8E5] hover:border-[#1D1F21] text-xs font-semibold text-[#1D1F21] transition-colors"
+              onClick={() => router.push("/matchmaker?step=0")}
+              className="min-h-9 px-3 py-1.5 rounded-lg border border-[#E8E8E5] hover:border-[#1D1F21] text-sm font-semibold text-[#1D1F21] transition-colors"
             >
               Filters
             </button>
@@ -484,116 +557,136 @@ function ResultsInner() {
       </div>
 
       {/* MAIN SPLIT-SCREEN: Left 2-Column Photo Stream + Right Sticky Desaturated T-Map */}
-      <main className="flex-1 w-full max-w-[1440px] mx-auto lg:grid lg:grid-cols-12">
+      <main id="shortlist" className="flex-1 w-full max-w-[1440px] mx-auto lg:grid lg:grid-cols-12">
         {/* LEFT 58% (7 cols): Breathable 2-Column Unobstructed Photo Grid */}
-        <div className="lg:col-span-7 px-4 sm:px-8 py-6 pb-20 space-y-6">
-          <div className="flex items-baseline justify-between gap-3">
+        <div className="lg:col-span-7 min-w-0 px-4 sm:px-8 pb-6 space-y-6">
+          {activeMatch && (
+            <ShortlistNavigation
+              items={shortlist}
+              currentId={activeMatch.neighborhood.id}
+              onChange={showMatch}
+            />
+          )}
+          <div className="flex items-baseline justify-between gap-3 first:pt-6">
             <div>
               <h1 className="text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#1D1F21]">
-                Top neighborhoods for your criteria
+                {isSample ? "Sample shortlist" : "Your neighborhood matches"}
               </h1>
-              <p className="text-xs sm:text-[13px] text-[#5C6166] mt-0.5">
-                Click any neighborhood for step-by-step T transfers, all nearby
-                markets &amp; studios, and landlord notes.
+              <p className="text-sm text-[#5C6166] mt-1">
+                {isSample ? (
+                  <>These examples use a ${rentCap.toLocaleString()}/month rent cap.{" "}
+                    <Link href="/matchmaker" className="font-semibold underline">Get your own matches</Link>
+                  </>
+                ) : (
+                  <>Up to ${rentCap.toLocaleString()}/month. Rents are estimates. Check current listings for availability.</>
+                )}
               </p>
-            </div>
-            <Link
-              href="/dashboard"
-              className="text-xs font-semibold text-[#1B4965] hover:underline whitespace-nowrap flex-shrink-0"
-            >
-              All 44 areas →
-            </Link>
-          </div>
-
-          {input && recommendations.length > 0 && (
-            <RecommendationOverview
-              recommendations={recommendations}
-              userInput={input}
-            />
-          )}
-
-          {/* Compare Notice / Table */}
-          {compareIds.length === 1 && (
-            <div className="px-3.5 py-2 rounded-lg bg-[#EDF4F8] text-xs font-medium text-[#1D1F21] flex items-center justify-between">
-              <span>
-                1 neighborhood saved — select <strong>+ Compare</strong> on one
-                more card to compare side by side.
-              </span>
-              <button
-                type="button"
-                onClick={() => setCompareIds([])}
-                className="text-[#1B4965] font-semibold ml-3 hover:underline"
-              >
-                Cancel
-              </button>
-            </div>
-          )}
-
-          {compareIds.length >= 2 && input && (
-            <CompareView
-              items={scored.filter((s) =>
-                compareIds.includes(s.neighborhood.id)
+              {loading ? (
+                <p role="status" className="mt-2 text-sm">Updating matches…</p>
+              ) : input?.officeAddress && !tripPlans.size ? (
+                <p role="status" className="mt-2 text-sm text-[#8a390c]">
+                  We couldn’t locate that destination. Commute times are excluded. Try a nearby station or a full address.
+                </p>
+              ) : null}
+              {saveFailed && (
+                <p role="alert" className="mt-2 text-sm text-[#8a390c]">Browser storage is unavailable. Changes will be lost when you leave this page.</p>
               )}
-              livingArrangement={input.livingArrangement}
-              onRemove={(id) =>
-                setCompareIds((prev) => prev.filter((x) => x !== id))
-              }
-              onClear={() => setCompareIds([])}
-            />
-          )}
-
-          {/* Harmonious 2-Column Unobstructed 4:3 Photo Grid */}
-          {input && (
-            <RecommendationCards
-              recommendations={recommendations}
-              extraMatches={extraMatches}
-              tripPlans={tripPlans}
-              selectedHobbies={input.hobbies ?? []}
-              selectedId={selectedId}
-              compareIds={compareIds}
-              onToggleCompare={toggleCompare}
-              onHover={setHoveredId}
-              onSelect={(id) => router.push(`/neighborhood/${id}`)}
-              livingArrangement={input.livingArrangement}
-            />
-          )}
-
-          {/* Mobile Map Placement */}
-          <div className="lg:hidden h-[400px] rounded-2xl overflow-hidden border border-[#E8E8E5]">
-            <NeighborhoodMap
-              recommendations={recommendations}
-              allNeighborhoods={scored}
-              selectedId={selectedId}
-              hoveredId={hoveredId}
-              onSelect={(id) => router.push(`/neighborhood/${id}`)}
-              activeTripPlan={activeTripPlan}
-            />
+            </div>
+            <div className="flex shrink-0 flex-col items-end gap-2">
+              <Link href="/dashboard" className="text-sm font-semibold text-[#1B4965] hover:underline whitespace-nowrap">
+                All 44 areas →
+              </Link>
+              <ChatPanel userInput={input} recommendations={recommendations} />
+            </div>
           </div>
 
-          <NewsPanel />
+          <div id="shortlist-list" className={`${styles.listDetails} space-y-6`}>
+            {input && !loading && recommendations.length > 0 && (
+              <RecommendationOverview
+                key={JSON.stringify(input)}
+                recommendations={recommendations}
+                userInput={input}
+              />
+            )}
+
+            {/* Compare Notice / Table */}
+            {compareIds.length === 1 && (
+              <div className="px-3.5 py-2 rounded-lg bg-[#EDF4F8] text-xs font-medium text-[#1D1F21] flex items-center justify-between">
+                <span>
+                  Select <strong>+ Compare</strong> on one more card to see the neighborhoods side by side.
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setCompareIds([])}
+                  className="text-[#1B4965] font-semibold ml-3 hover:underline"
+                >
+                  Cancel
+                </button>
+              </div>
+            )}
+
+            {compareIds.length >= 2 && input && (
+              <CompareView
+                items={scored.filter((s) =>
+                  compareIds.includes(s.neighborhood.id)
+                )}
+                livingArrangement={input.livingArrangement}
+                onRemove={(id) =>
+                  setCompareIds((prev) => prev.filter((x) => x !== id))
+                }
+                onClear={() => setCompareIds([])}
+              />
+            )}
+
+            {/* Harmonious 2-Column Unobstructed 4:3 Photo Grid */}
+            {input && (
+              <RecommendationCards
+                recommendations={recommendations}
+                extraMatches={extraMatches}
+                tripPlans={tripPlans}
+                selectedHobbies={input.hobbies ?? []}
+                selectedId={selectedId}
+                compareIds={compareIds}
+                onToggleCompare={toggleCompare}
+                onHover={setHoveredId}
+                onSelect={openGuide}
+                livingArrangement={input.livingArrangement}
+              />
+            )}
+          </div>
         </div>
 
-        {/* RIGHT 42% (5 cols): Sticky Full-Height Desaturated Architectural T-Map */}
-        <aside className="hidden lg:block lg:col-span-5 border-l border-[#E8E8E5]">
-          <div className="sticky top-[109px] h-[calc(100vh-109px)]">
+        <aside id="shortlist-map" aria-label="Neighborhood map" className="mx-4 sm:mx-8 lg:mx-0 lg:col-span-5 lg:row-span-2 lg:border-l border-[#E8E8E5]">
+          <div className={styles.map}>
             <NeighborhoodMap
               recommendations={recommendations}
               allNeighborhoods={scored}
               selectedId={selectedId}
               hoveredId={hoveredId}
-              onSelect={(id) => router.push(`/neighborhood/${id}`)}
+              onSelect={openGuide}
               activeTripPlan={activeTripPlan}
             />
           </div>
         </aside>
+        <div className="lg:col-span-7 min-w-0 px-4 sm:px-8 pt-6 lg:pt-0 pb-20">
+          <NewsPanel />
+        </div>
       </main>
 
       {/* SLIDE-OVER NEIGHBORHOOD DETAIL DRAWER (Progressive Disclosure) */}
       <AnimatePresence>
         {selectedNeighborhood && input && (
           <NeighborhoodProfile
-            key={selectedNeighborhood.neighborhood.id}
+            key="neighborhood-profile"
             scored={selectedNeighborhood}
+            navigation={
+              <ShortlistNavigation
+                items={scored}
+                currentId={selectedNeighborhood.neighborhood.id}
+                onChange={changeProfile}
+                inProfile
+              />
+            }
             tripPlan={
               tripPlans.get(selectedNeighborhood.neighborhood.id) ?? null
             }
@@ -603,12 +696,11 @@ function ResultsInner() {
               selectedNeighborhood.neighborhood.id
             )}
             onToggleCompare={toggleCompare}
-            onClose={() => setSelectedId(null)}
+            onClose={() => changeProfile(null)}
           />
         )}
       </AnimatePresence>
 
-      <ChatPanel userInput={input} recommendations={recommendations} />
     </div>
   );
 }

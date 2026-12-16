@@ -1,9 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
+import Image, { getImageProps } from "next/image";
+import { Icon } from "@/components/gallery/Artwork";
+import styles from "./Wizard.module.css";
+import { readSavedInput, saveInput } from "./savedInput";
 import StepAboutYou from "./StepAboutYou";
 import StepHousing from "./StepHousing";
 import StepCommute from "./StepCommute";
@@ -17,30 +20,31 @@ import type {
   BudgetPriority,
 } from "@/lib/types";
 
+const panorama = "(max-width: 920px), (max-aspect-ratio: 11/10)";
+const skyline = getImageProps({
+  src: "/images/boston/back-bay-skyline.jpg", alt: "", fill: true, sizes: "100vw",
+}).props;
+
 const STEPS = [
   {
-    num: "01",
-    label: "Budget",
-    photo: "/images/neighborhoods/back-bay.jpg",
-    spot: "Back Bay & Charles River Esplanade",
+    label: "Budget", title: "Find your", highlight: "Boston.",
+    photo: "/images/neighborhoods/back-bay.jpg", position: "52% 39%",
+    spot: "Back Bay skyline", component: StepAboutYou,
   },
   {
-    num: "02",
-    label: "Apartment",
-    photo: "/images/neighborhoods/south-end.jpg",
-    spot: "South End Brick Rowhouses",
+    label: "Apartment", title: "A place to", highlight: "call home.",
+    photo: "/images/boston/commonwealth-avenue.jpg", position: "55% 54%",
+    spot: "Commonwealth Avenue · Back Bay", component: StepHousing,
   },
   {
-    num: "03",
-    label: "Commute",
-    photo: "/images/neighborhoods/cambridge-harvard.jpg",
-    spot: "Cambridge · Red Line Corridor",
+    label: "Commute", title: "Your daily", highlight: "route.",
+    photo: "/images/boston/zakim-bridge.jpg", position: "61% 53%",
+    spot: "Zakim Bridge · Charles River", component: StepCommute,
   },
   {
-    num: "04",
-    label: "Lifestyle",
-    photo: "/images/neighborhoods/brookline.jpg",
-    spot: "Coolidge Corner · Brookline",
+    label: "Lifestyle", title: "After", highlight: "hours.",
+    photo: "/images/neighborhoods/north-end.jpg", position: "51% 48%",
+    spot: "Hanover Street · North End", component: StepPreferences,
   },
 ];
 
@@ -76,21 +80,15 @@ export default function WizardContainer() {
   const [step, setStep] = useState(0);
   const [input, setInput] = useState<UserInput>(DEFAULT_INPUT);
 
+  const [saveFailed, setSaveFailed] = useState(false);
+
   useEffect(() => {
-    const stored = sessionStorage.getItem("wizardInput");
-    if (stored) {
-      try {
-        const parsed: Partial<UserInput> = JSON.parse(stored);
-        if (typeof parsed.roommates === "number") {
-          if (parsed.livingArrangement === "own-room") {
-            parsed.roommates = 1;
-          } else if (parsed.livingArrangement === "shared-room") {
-            parsed.roommates = parsed.roommates === 3 ? 3 : 1;
-          }
-        }
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        setInput((prev) => ({ ...prev, ...parsed }));
-      } catch {}
+    const parsed = readSavedInput();
+    if (parsed) {
+      if (parsed.livingArrangement === "own-room") parsed.roommates = 1;
+      if (parsed.livingArrangement === "shared-room") parsed.roommates = parsed.roommates === 3 ? 3 : 1;
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setInput((prev) => ({ ...prev, ...parsed }));
     }
     const startStep = parseInt(searchParams.get("step") || "0");
     if (startStep >= 0 && startStep <= 3) {
@@ -102,11 +100,20 @@ export default function WizardContainer() {
     setInput((prev) => ({ ...prev, ...partial }));
   };
 
-  const next = () => setStep((s) => Math.min(s + 1, 3));
-  const prev = () => setStep((s) => Math.max(s - 1, 0));
+  const main = useRef<HTMLElement>(null);
+
+  function goTo(index: number) {
+    setSaveFailed(false);
+    setStep(index);
+    main.current?.scrollIntoView?.({ block: "start" });
+    main.current?.focus({ preventScroll: true });
+  }
 
   const submit = () => {
-    sessionStorage.setItem("wizardInput", JSON.stringify(input));
+    if (!saveInput(input)) {
+      setSaveFailed(true);
+      return;
+    }
     router.push("/results");
   };
 
@@ -117,7 +124,7 @@ export default function WizardContainer() {
       case 1:
         return isMaxRentValid(input.maxRent, input.monthlyIncome);
       case 2:
-        return input.officeDays <= 2 || !!input.officeAddress;
+        return input.officeDays <= 2 || !!input.officeAddress?.trim();
       case 3:
         return true;
       default:
@@ -125,179 +132,71 @@ export default function WizardContainer() {
     }
   };
 
-  const currentHero = STEPS[step];
+  const current = STEPS[step];
+  const Step = current.component;
+  const last = step === STEPS.length - 1;
 
   return (
-    <main className="flex-1 w-full max-w-[1280px] mx-auto px-4 sm:px-8 py-8 lg:py-12">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-        {/* LEFT COLUMN: Clean Headline + Unobstructed 4:3 Editorial Photograph */}
-        <div className="lg:col-span-6 space-y-6">
-          <div className="space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#1B4965]">
-              Greater Boston Relocation Guide
-            </p>
-            <h1 className="text-3xl sm:text-4xl lg:text-[40px] font-bold tracking-[-0.025em] text-[#1D1F21] leading-[1.12]">
-              Find the Boston neighborhood that fits your daily routine.
-            </h1>
-            <p className="text-[15px] text-[#5C6166] leading-relaxed max-w-lg">
-              Compare 44 neighborhoods across Boston, Cambridge, Somerville, and
-              Brookline by monthly rent, exact MBTA transfers, and walk times to
-              markets and studios.
-            </p>
-          </div>
-
-          {/* Unobstructed 4:3 Neighborhood Photograph (Zero dark overlay or text clutter) */}
-          <div className="relative aspect-[4/3] w-full rounded-2xl overflow-hidden bg-[#EFECE6] ring-1 ring-black/[0.06]">
-            <AnimatePresence mode="wait">
-              <motion.img
-                key={currentHero.photo}
-                src={currentHero.photo}
-                alt={currentHero.spot}
-                initial={{ opacity: 0.25 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0.25 }}
-                transition={{ duration: 0.35, ease: "easeOut" }}
-                className="neighborhood-photo w-full h-full object-cover"
-              />
-            </AnimatePresence>
-
-            <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
-              <span className="px-3 py-1.5 rounded-lg bg-white/95 backdrop-blur-sm text-xs font-semibold text-[#1D1F21] shadow-xs">
-                {currentHero.spot}
-              </span>
-              <Link
-                href="/dashboard"
-                className="px-3 py-1.5 rounded-lg bg-white/95 hover:bg-white backdrop-blur-sm text-xs font-semibold text-[#1B4965] shadow-xs transition-colors"
-              >
-                Browse all 44 areas →
-              </Link>
-            </div>
-          </div>
-
-          {/* Quiet Editorial Key Facts Below Image */}
-          <div className="grid grid-cols-3 gap-4 pt-1 border-t border-[#E8E8E5]">
-            <div>
-              <div className="text-sm font-bold text-[#1D1F21]">44 Areas</div>
-              <div className="text-xs text-[#5C6166] mt-0.5">
-                Real street photography
-              </div>
-            </div>
-            <div>
-              <div className="text-sm font-bold text-[#1D1F21]">
-                MBTA + Walk
-              </div>
-              <div className="text-xs text-[#5C6166] mt-0.5">
-                Exact line transfers
-              </div>
-            </div>
-            <div>
-              <div className="text-sm font-bold text-[#1D1F21]">
-                Daily Errands
-              </div>
-              <div className="text-xs text-[#5C6166] mt-0.5">
-                Markets, gyms &amp; landlords
-              </div>
-            </div>
-          </div>
+    <main data-page="matchmaker" ref={main} tabIndex={-1} className={styles.wizard}>
+      <div className={styles.scene}>
+        {STEPS.map((scene, i) => (
+          <picture key={scene.photo}>
+            {i === 0 && <source media={panorama} srcSet={skyline.srcSet} sizes={skyline.sizes} />}
+            <Image src={scene.photo} alt="" fill data-active={i === step}
+              sizes="(max-width: 920px) 100vw, (max-aspect-ratio: 11/10) 100vw, 46vw"
+              fetchPriority={i === 0 ? "high" : "low"} loading={i === 0 ? "eager" : "lazy"}
+              style={{ objectPosition: scene.position }} />
+          </picture>
+        ))}
+        <h1 key={current.title}>{current.title} <em>{current.highlight}</em></h1>
+        <div className={styles.photoFoot}>
+          <span><Icon name="pin" size={17} />{current.spot}</span>
+          <Link href="/dashboard">Explore 44 areas <Icon name="arrow" size={16} /></Link>
         </div>
+      </div>
 
-        {/* RIGHT COLUMN: Clean Structured 4-Step Form */}
-        <div className="lg:col-span-6 rounded-2xl bg-[#F7F7F5] border border-[#E8E8E5] p-6 sm:p-8 flex flex-col justify-between">
-          <div>
-            {/* Minimal Underlined Stepper */}
-            <div className="mb-7 border-b border-[#E8E8E5]">
-              <div className="grid grid-cols-4 gap-2">
-                {STEPS.map((s, i) => {
-                  const isCurrent = i === step;
-                  const isDone = i < step;
-                  return (
-                    <button
-                      key={s.label}
-                      type="button"
-                      onClick={() => i <= step && setStep(i)}
-                      disabled={i > step}
-                      className={`pb-3 text-left border-b-2 -mb-[1px] transition-colors ${
-                        isCurrent
-                          ? "border-[#1B4965] text-[#1D1F21]"
-                          : isDone
-                          ? "border-[#1B4965]/35 text-[#1D1F21] hover:border-[#1B4965] cursor-pointer"
-                          : "border-transparent text-[#8A8F94] cursor-default"
-                      }`}
-                    >
-                      <span className="block font-mono text-[10px] uppercase tracking-wider text-[#8A8F94]">
-                        {isDone ? "✓ Done" : `Step ${s.num}`}
-                      </span>
-                      <span className="text-xs sm:text-[13px] font-semibold">
-                        {s.label}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Step Content */}
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={step}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.16, ease: "easeOut" }}
-              >
-                {step === 0 && (
-                  <StepAboutYou input={input} onChange={updateInput} />
-                )}
-                {step === 1 && (
-                  <StepHousing input={input} onChange={updateInput} />
-                )}
-                {step === 2 && (
-                  <StepCommute input={input} onChange={updateInput} />
-                )}
-                {step === 3 && (
-                  <StepPreferences input={input} onChange={updateInput} />
-                )}
-              </motion.div>
-            </AnimatePresence>
+      <div className={styles.panel}>
+        <div className={styles.inner}>
+          <nav className={styles.steps} aria-label="Matchmaker steps">
+            {STEPS.map((item, i) => (
+              <button key={item.label} type="button" onClick={() => goTo(i)}
+                disabled={i > step} aria-current={i === step ? "step" : undefined}
+                data-done={i < step}>
+                <span aria-hidden="true">{i < step ? <Check /> : i + 1}</span>
+                {item.label}
+              </button>
+            ))}
+          </nav>
+          <div key={current.label} className={styles.content}>
+            <Step input={input} onChange={updateInput} />
           </div>
-
-          {/* Action Bar */}
-          <div className="flex items-center justify-between pt-6 mt-8 border-t border-[#E8E8E5]">
+          {saveFailed && (
+            <p role="alert" className={styles.error}>
+              We couldn’t save your answers. Enable browser storage for this site and try again.
+            </p>
+          )}
+          <div className={styles.actions}>
             {step > 0 ? (
-              <button
-                type="button"
-                onClick={prev}
-                className="px-4 py-2.5 rounded-lg text-sm font-semibold text-[#1D1F21] border border-[#E8E8E5] bg-white hover:bg-[#F4F4F2] transition-colors"
-              >
-                ← Back
+              <button className={styles.back} onClick={() => goTo(step - 1)} type="button">
+                <Icon name="left" size={18} />Back
               </button>
             ) : (
-              <span className="text-xs text-[#8A8F94]">
-                Takes ~30 seconds · no sign-in required
-              </span>
+              <span>Step 1 of 4</span>
             )}
-
-            {step < 3 ? (
-              <button
-                type="button"
-                onClick={next}
-                disabled={!canProceed()}
-                className="px-6 py-2.5 rounded-lg text-sm font-semibold bg-[#1B4965] text-white hover:bg-[#13364B] disabled:opacity-35 disabled:cursor-not-allowed transition-colors"
-              >
-                Continue →
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={submit}
-                className="px-6 py-2.5 rounded-lg text-sm font-semibold bg-[#1B4965] text-white hover:bg-[#13364B] transition-colors"
-              >
-                See Matched Neighborhoods →
-              </button>
-            )}
+            <button type="button" className={styles.primary} disabled={!canProceed()}
+              onClick={last ? submit : () => goTo(step + 1)}>
+              {last ? "See matches" : "Continue"} <Icon name={last ? "arrow" : "right"} size={19} />
+            </button>
           </div>
         </div>
       </div>
     </main>
+  );
+}
+
+function Check() {
+  return (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"
+      strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 4 4L19 6" /></svg>
   );
 }

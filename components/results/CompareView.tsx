@@ -1,4 +1,6 @@
-import type { ScoredNeighborhood, MbtaLine, UserInput } from "@/lib/types";
+import { MBTA_LINE_NAME } from "@/lib/mbtaLines";
+import styles from "./ShortlistNavigation.module.css";
+import type { ScoredNeighborhood, UserInput } from "@/lib/types";
 
 interface Props {
   items: ScoredNeighborhood[];
@@ -6,16 +8,6 @@ interface Props {
   onRemove: (id: string) => void;
   onClear?: () => void;
 }
-
-const MBTA_LABELS: Record<MbtaLine, string> = {
-  red: "Red",
-  green: "Green",
-  blue: "Blue",
-  orange: "Orange",
-  silver: "Silver",
-  bus: "Bus",
-  ferry: "Ferry",
-};
 
 function CellHighlight({
   values,
@@ -27,7 +19,7 @@ function CellHighlight({
   higherIsBetter: boolean;
 }) {
   const nums = values.filter((v): v is number => v !== null);
-  if (nums.length < 2) return null;
+  if (new Set(nums).size < 2) return null;
   const best = higherIsBetter ? Math.max(...nums) : Math.min(...nums);
   if (values[index] === best) {
     return (
@@ -106,38 +98,40 @@ export default function CompareView({
       label: "MBTA Lines",
       values: items.map(
         (i) =>
-          i.neighborhood.mbtaLines.map((l) => MBTA_LABELS[l]).join(", ") || "—"
+          i.neighborhood.mbtaLines.map((l) => MBTA_LINE_NAME[l]).join(", ") || "—"
       ),
     },
   ];
 
   return (
-    <section className="rounded-xl border border-[#E8E8E5] bg-[#F7F7F5] p-5">
+    <section className="rounded-xl border border-[#E8E8E5] bg-[#F7F7F5] p-3 sm:p-5">
       <div className="flex items-center justify-between gap-3 mb-4">
         <h2 className="text-base font-bold text-[#1D1F21]">
-          Side-by-Side Compare ({items.length})
+          Compare neighborhoods ({items.length})
         </h2>
         {onClear && (
           <button
             type="button"
             onClick={onClear}
-            className="text-xs font-semibold text-[#8A8F94] hover:text-[#1D1F21]"
+            className="shrink-0 min-h-9 text-sm font-semibold text-[#5C6166] hover:text-[#1D1F21]"
           >
             Clear all
           </button>
         )}
       </div>
 
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm border-collapse">
+      <div id="comparison-table" className="overflow-x-auto" role="region" aria-label="Neighborhood comparison" tabIndex={0}>
+        <table aria-label="Compare neighborhoods" data-count={items.length}
+          className={`${styles.comparison} w-full text-sm border-collapse`}>
           <thead>
             <tr className="border-b border-[#E8E8E5]">
-              <th className="text-left py-2 pr-4 text-xs font-semibold text-[#8A8F94] w-32">
+              <th scope="col" className="text-left py-2 pr-4 text-xs font-semibold text-[#5C6166] w-32">
                 Metric
               </th>
               {items.map((item) => (
                 <th
                   key={item.neighborhood.id}
+                  scope="col"
                   className="text-left py-2 px-3 min-w-[145px]"
                 >
                   <div className="flex items-center gap-2">
@@ -147,13 +141,14 @@ export default function CompareView({
                       alt=""
                       className="neighborhood-photo w-7 h-7 rounded-md object-cover flex-shrink-0"
                     />
-                    <span className="text-xs font-semibold text-[#1D1F21] truncate">
+                    <span className="text-sm font-semibold text-[#1D1F21]">
                       {item.neighborhood.name}
                     </span>
                     <button
                       type="button"
+                      aria-label={`Remove ${item.neighborhood.name} from comparison`}
                       onClick={() => onRemove(item.neighborhood.id)}
-                      className="text-[#8A8F94] hover:text-[#B42318] ml-auto"
+                      className="text-[#5C6166] hover:text-[#B42318] ml-auto min-w-8 min-h-8 text-lg"
                     >
                       &times;
                     </button>
@@ -162,12 +157,12 @@ export default function CompareView({
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#E8E8E5] text-xs">
+          <tbody className="divide-y divide-[#E8E8E5] text-sm">
             {rows.map((row) => (
               <tr key={row.label}>
-                <td className="py-2 pr-4 font-medium text-[#5C6166]">
+                <th scope="row" className="py-2 pr-4 text-left font-medium text-[#5C6166]">
                   {row.label}
-                </td>
+                </th>
                 {row.values.map((value, idx) => (
                   <td
                     key={idx}

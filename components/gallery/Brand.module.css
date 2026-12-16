@@ -1,0 +1,25 @@
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: .4em;
+  color: #0a0a08;
+  font: 800 19px/.89 var(--font-body), sans-serif;
+  letter-spacing: -.052em;
+  white-space: nowrap;
+}
+.wordmark img {
+  width: 2em;
+  height: auto;
+  flex: none;
+}
+.name { display: var(--brand-name, block); }
+.name span { display: block; letter-spacing: -.033em; }
+@media (max-width: 860px) {
+  .wordmark { font-size: 17px; }
+}
+@media (max-width: 480px) {
+  .wordmark { font-size: 16px; }
+}
+@media (max-width: 365px) {
+  .wordmark { font-size: 15px; }
+}

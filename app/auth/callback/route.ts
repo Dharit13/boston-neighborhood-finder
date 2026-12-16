@@ -34,21 +34,19 @@ export async function GET(request: NextRequest) {
   const next = searchParams.get("next") ?? "/";
 
   const safeNext = safeRedirectPath(next);
+  const retrySignIn = (reason: "missing_code" | "oauth_failed") => {
+    const url = new URL("/sign-in", origin);
+    url.searchParams.set("error", reason);
+    url.searchParams.set("next", safeNext);
+    return NextResponse.redirect(url);
+  };
 
-  if (!code) {
-    return NextResponse.redirect(
-      new URL("/sign-in?error=missing_code", origin)
-    );
-  }
+  if (!code) return retrySignIn("missing_code");
 
   const supabase = await createClient();
   const { error } = await supabase.auth.exchangeCodeForSession(code);
 
-  if (error) {
-    return NextResponse.redirect(
-      new URL("/sign-in?error=oauth_failed", origin)
-    );
-  }
+  if (error) return retrySignIn("oauth_failed");
 
   return NextResponse.redirect(new URL(safeNext, origin));
 }

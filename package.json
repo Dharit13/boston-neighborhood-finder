@@ -23,6 +23,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "sync:city-data": "node scripts/sync-city-data.mjs",
     "test": "jest",
     "test:watch": "jest --watch"
   },
@@ -34,6 +35,8 @@
     "@types/leaflet": "^1.9.21",
     "@upstash/ratelimit": "^2.0.8",
     "@upstash/redis": "^1.37.0",
+    "chart.js": "4.4.1",
+    "cheerio": "^1.2.0",
     "clsx": "^2.1.1",
     "fast-xml-parser": "^5.5.11",
     "framer-motion": "^12.38.0",

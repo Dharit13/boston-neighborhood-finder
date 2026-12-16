@@ -1,0 +1,8 @@
+.bookmark {
+  display: inline-grid; place-items: center; flex: none; align-self: center; padding: 0;
+  width: 42px; height: 42px; color: #151513; border: 1px solid #17160f35;
+  background: #fffef7; border-radius: 50%; transition: color .18s, background .18s;
+}
+.bookmark[aria-pressed=true] { background: #181815; color: #ff946d; }
+.bookmark:hover { background: #ff986c; color: #151513; }
+.bookmark:focus-visible { outline: 3px solid #215dd5; outline-offset: 3px; }
